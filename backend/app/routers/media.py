@@ -14,7 +14,7 @@ def pastikan_media_ada(db: Session, media_id: int | None):
 
 @router.get("", response_model=list[MediaResponse])
 def list_media(db: Session = Depends(get_db), current_user: str = Depends(get_current_user)):
-    return db.query(Media).order_by(Media.tanggal.desc()).all()
+    return db.query(Media).order_by(Media.tanggal.desc(), Media.id.desc()).all()
 
 @router.post("", response_model=MediaResponse)
 def upload_media(
@@ -56,7 +56,7 @@ def delete_media(media_id: int, db: Session = Depends(get_db), current_user: str
     if jumlah_produk > 0:
         raise HTTPException(status_code=400, detail=f"Gambar ini masih dipakai oleh {jumlah_produk} produk, ganti gambar produknya dulu")
 
-    jumlah_konten = db.query(KontenSitus).filter(KontenSitus.gambar_id == media_id).count()
+    jumlah_konten = db.query(KontenSitus).filter((KontenSitus.gambar_id == media_id) | (KontenSitus.gambar2_id == media_id)).count()
     if jumlah_konten > 0:
         raise HTTPException(status_code=400, detail=f"Gambar ini masih dipakai oleh {jumlah_konten} konten situs, ganti atau hapus kontennya dulu")
 
@@ -65,4 +65,3 @@ def delete_media(media_id: int, db: Session = Depends(get_db), current_user: str
     db.commit()
     hapus_file(nama_file)
     return {"pesan": "Gambar berhasil dihapus"}
-

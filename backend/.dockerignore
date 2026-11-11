@@ -1,6 +1,13 @@
 .env
+.env.*
+!.env.example
 .git
+.venv/
 venv/
-__pycache__/
+data/
 uploads/
-*.pyc
+uploads-e2e/
+.pytest_cache/
+
+**/__pycache__
+**/*.pyc

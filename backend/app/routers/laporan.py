@@ -23,6 +23,7 @@ def laporan_penjualan(db: Session = Depends(get_db), current_user: str = Depends
         .join(Order, Order.id == OrderItem.order_id)
         .filter(Order.status_konfirmasi == "dikonfirmasi")
         .group_by(ProdukVarian.id, Produk.nama, ProdukVarian.berat)
+        .order_by(Produk.nama, ProdukVarian.berat, ProdukVarian.id)
         .all()
     )
 
@@ -41,6 +42,7 @@ def laporan_stok_rendah(
         )
         .join(Produk, Produk.id == ProdukVarian.produk_id)
         .filter(ProdukVarian.stok <= batas)
+        .order_by(ProdukVarian.stok, Produk.nama, ProdukVarian.berat, ProdukVarian.id)
         .all()
     )
     return [

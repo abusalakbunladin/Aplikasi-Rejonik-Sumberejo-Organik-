@@ -13,7 +13,7 @@ def list_produk(kategori_id: int | None = None, db: Session = Depends(get_db)):
     query = db.query(Produk).options(selectinload(Produk.varian), selectinload(Produk.gambar))
     if kategori_id is not None:
         query = query.filter(Produk.kategori_id == kategori_id)
-    return query.all()
+    return query.order_by(Produk.id).all()
 
 @router.get("/{produk_id}", response_model=ProdukResponse)
 def get_produk(produk_id: int, db: Session = Depends(get_db)):

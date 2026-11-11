@@ -9,7 +9,7 @@ router = APIRouter(prefix="/penyesuaian-stok", tags=["Penyesuaian Stok"])
 
 @router.get("", response_model=list[PenyesuaianStokResponse])
 def list_penyesuaian(db: Session = Depends(get_db), current_user: str = Depends(get_current_user)):
-    return db.query(PenyesuaianStok).order_by(PenyesuaianStok.tanggal.desc()).all()
+    return db.query(PenyesuaianStok).order_by(PenyesuaianStok.tanggal.desc(), PenyesuaianStok.id.desc()).all()
 
 @router.post("", response_model=PenyesuaianStokResponse)
 def create_penyesuaian(data: PenyesuaianStokCreate, db: Session = Depends(get_db), current_user: str = Depends(get_current_user)):

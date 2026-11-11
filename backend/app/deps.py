@@ -6,7 +6,7 @@ from app.database import SessionLocal
 from app.models import User
 from app.security import verify_token
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/login")
 
 def get_db():
     db = SessionLocal()

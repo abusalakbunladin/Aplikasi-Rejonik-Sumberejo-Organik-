@@ -5,7 +5,7 @@ from pathlib import Path
 from fastapi import HTTPException, UploadFile
 
 UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR") or "uploads").resolve()
-URL_PREFIX = "/uploads"
+URL_PREFIX = "/api/uploads"
 UKURAN_CHUNK = 1024 * 1024
 
 def _maks_mb() -> float:

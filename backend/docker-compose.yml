@@ -3,7 +3,7 @@ services:
     image: mysql:8.0
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD}"
+      MYSQL_ROOT_PASSWORD: "${DB_ROOT_PASSWORD:?Isi DB_ROOT_PASSWORD di backend/.env}"
       MYSQL_DATABASE: rejonik
     ports:
       - "127.0.0.1:3308:3306"
@@ -30,7 +30,6 @@ services:
     depends_on:
       db:
         condition: service_healthy
-
 
 volumes:
   mysql_data:

@@ -1,5 +1,5 @@
 from datetime import datetime, UTC
-from sqlalchemy import Boolean, Column, Integer, String, Float, ForeignKey, DateTime, Index, Text
+from sqlalchemy import Boolean, Column, Integer, String, Double, ForeignKey, DateTime, Index, JSON, Text
 from sqlalchemy.orm import relationship
 from app.database import Base
 from app.storage import url_media
@@ -18,7 +18,6 @@ class Kategori(Base):
     produk = relationship("Produk", back_populates="kategori")
 
 class Media(Base):
-    """File gambar yang diupload admin. File aslinya ada di disk (UPLOAD_DIR), di sini cuma metadata."""
     __tablename__ = "media"
     id = Column(Integer, primary_key=True, index=True)
     nama_file = Column(String(100), unique=True, nullable=False)
@@ -32,6 +31,11 @@ class Media(Base):
     def url(self) -> str:
         return url_media(self.nama_file)
 
+class Pengaturan(Base):
+    __tablename__ = "pengaturan"
+    kunci = Column(String(50), primary_key=True)
+    nilai = Column(Text, nullable=True)
+
 class KontenSitus(Base):
     __tablename__ = "konten_situs"
     id = Column(Integer, primary_key=True, index=True)
@@ -42,9 +46,12 @@ class KontenSitus(Base):
     subjudul = Column(String(150), nullable=True)
     deskripsi = Column(Text, nullable=True)
     gambar_id = Column(Integer, ForeignKey("media.id"), nullable=True)
+    gambar2_id = Column(Integer, ForeignKey("media.id"), nullable=True)
+    data = Column(JSON, nullable=True)
     aktif = Column(Boolean, nullable=False, default=True, server_default="1")
 
-    gambar = relationship("Media")
+    gambar = relationship("Media", foreign_keys=[gambar_id])
+    gambar2 = relationship("Media", foreign_keys=[gambar2_id])
 
     __table_args__ = (Index("ix_konten_situs_halaman_bagian", "halaman", "bagian"),)
 
@@ -56,6 +63,24 @@ class KontenSitus(Base):
     def gambar_alt(self) -> str | None:
         return self.gambar.alt_text if self.gambar else None
 
+    @property
+    def gambar2_url(self) -> str | None:
+        return self.gambar2.url if self.gambar2 else None
+
+    @property
+    def gambar2_alt(self) -> str | None:
+        return self.gambar2.alt_text if self.gambar2 else None
+
+class PesanKontak(Base):
+    __tablename__ = "pesan_kontak"
+    id = Column(Integer, primary_key=True, index=True)
+    nama = Column(String(100), nullable=False)
+    kontak = Column(String(100), nullable=False)
+    subjek = Column(String(150), nullable=True)
+    pesan = Column(Text, nullable=False)
+    tanggal = Column(DateTime, default=lambda: datetime.now(UTC))
+    sudah_dibaca = Column(Boolean, nullable=False, default=False, server_default="0")
+
 class Produk(Base):
     __tablename__ = "produk"
     id = Column(Integer, primary_key=True, index=True)
@@ -65,7 +90,7 @@ class Produk(Base):
     gambar_id = Column(Integer, ForeignKey("media.id"), nullable=True)
 
     kategori = relationship("Kategori", back_populates="produk")
-    varian = relationship("ProdukVarian", back_populates="produk", cascade="all, delete-orphan")
+    varian = relationship("ProdukVarian", back_populates="produk", cascade="all, delete-orphan", order_by="(ProdukVarian.berat, ProdukVarian.id)")
     gambar = relationship("Media")
 
     @property
@@ -81,7 +106,7 @@ class ProdukVarian(Base):
     __tablename__ = "produk_varian"
     id = Column(Integer, primary_key=True, index=True)
     produk_id = Column(Integer, ForeignKey("produk.id"), nullable=False)
-    berat = Column(Float, nullable=False)
+    berat = Column(Double, nullable=False)
     harga = Column(Integer, nullable=False)
     stok = Column(Integer, default=0)
 
@@ -94,12 +119,11 @@ class Pemasok(Base):
     kontak = Column(String(100), nullable=False)
 
 class PenerimaanBahanBaku(Base):
-    """Bahan baku (gabah) yang masuk dari pemasok, dicatat dalam kg."""
     __tablename__ = "penerimaan_bahan_baku"
     id = Column(Integer, primary_key=True, index=True)
     pemasok_id = Column(Integer, ForeignKey("pemasok.id"), nullable=False)
     produk_id = Column(Integer, ForeignKey("produk.id"), nullable=False)
-    berat_kg = Column(Float, nullable=False)
+    berat_kg = Column(Double, nullable=False)
     harga_per_kg = Column(Integer, nullable=True)
     status_mutu = Column(String(20), nullable=False, default="menunggu", server_default="menunggu")
     catatan = Column(String(255), nullable=True)
@@ -107,7 +131,7 @@ class PenerimaanBahanBaku(Base):
 
     pemasok = relationship("Pemasok")
     produk = relationship("Produk")
-    penggilingan = relationship("Penggilingan", back_populates="penerimaan", cascade="all, delete-orphan")
+    penggilingan = relationship("Penggilingan", back_populates="penerimaan", cascade="all, delete-orphan", order_by="Penggilingan.id")
 
     @property
     def berat_sudah_digiling(self) -> float:
@@ -121,8 +145,8 @@ class Penggilingan(Base):
     __tablename__ = "penggilingan"
     id = Column(Integer, primary_key=True, index=True)
     penerimaan_id = Column(Integer, ForeignKey("penerimaan_bahan_baku.id"), nullable=False)
-    berat_masuk_kg = Column(Float, nullable=False)
-    berat_hasil_kg = Column(Float, nullable=False)
+    berat_masuk_kg = Column(Double, nullable=False)
+    berat_hasil_kg = Column(Double, nullable=False)
     tanggal = Column(DateTime, default=lambda: datetime.now(UTC))
 
     penerimaan = relationship("PenerimaanBahanBaku", back_populates="penggilingan")
@@ -169,8 +193,9 @@ class Order(Base):
     status_konfirmasi = Column(String(20), nullable=False, default="menunggu", server_default="menunggu")
 
     ongkir = Column(Integer, nullable=False, default=0, server_default="0")
+    metode = Column(String(10), nullable=False, default="kirim", server_default="kirim")
 
-    items = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan")
+    items = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan", order_by="OrderItem.id")
 
 class OrderItem(Base):
     __tablename__ = "order_items"

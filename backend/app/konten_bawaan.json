@@ -1,0 +1,2576 @@
+{
+ "versi": 1,
+ "halaman": [
+  {
+   "kode": "home",
+   "label": "Beranda"
+  },
+  {
+   "kode": "produk",
+   "label": "Produk"
+  },
+  {
+   "kode": "keunggulan",
+   "label": "Keunggulan"
+  },
+  {
+   "kode": "sertifikasi",
+   "label": "Sertifikat"
+  },
+  {
+   "kode": "tentang",
+   "label": "Tentang Kami"
+  },
+  {
+   "kode": "kontak",
+   "label": "Kontak"
+  },
+  {
+   "kode": "faq",
+   "label": "FAQ"
+  },
+  {
+   "kode": "umum",
+   "label": "Umum (menu, footer, kontak)"
+  }
+ ],
+ "bagian": [
+  {
+   "halaman": "home",
+   "nama": "hero",
+   "label": "Bagian utama (hero)",
+   "petunjuk": "Judul besar di paling atas beranda beserta tombol dan foto beras di sisi kanan.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "subjudul",
+     "label": "Teks kecil di atas judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Judul besar",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Paragraf pengantar",
+     "jenis": "teks_panjang"
+    },
+    {
+     "nama": "data.tombol",
+     "label": "Tulisan tombol pesan",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.judul_pencapaian",
+     "label": "Judul kotak pencapaian",
+     "jenis": "teks"
+    },
+    {
+     "nama": "gambar",
+     "label": "Foto beras (sisi kanan)",
+     "jenis": "gambar"
+    }
+   ],
+   "item": [
+    {
+     "judul": "Sumberejo Organik",
+     "subjudul": "Beras Organik Bersertifikat",
+     "deskripsi": "Lorem ipsum dolor sit, amet consectetur adipisicing elit. Voluptates itaque veniam dolorem eius atque ipsum in aut consectetur amet eligendi.",
+     "gambar": "brand-beras.webp",
+     "data": {
+      "tombol": "Pesan Sekarang",
+      "judul_pencapaian": "Pencapaian"
+     }
+    }
+   ]
+  },
+  {
+   "halaman": "home",
+   "nama": "pencapaian",
+   "label": "Angka pencapaian",
+   "petunjuk": "Tiga angka di kotak pencapaian (mis. jumlah karung terjual).",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Angka",
+     "jenis": "teks"
+    },
+    {
+     "nama": "subjudul",
+     "label": "Keterangan angka",
+     "jenis": "teks"
+    }
+   ],
+   "item": [
+    {
+     "judul": "1.300.000",
+     "subjudul": "Karung Terjual"
+    },
+    {
+     "judul": "90%",
+     "subjudul": "Kepuasan Pelanggan"
+    },
+    {
+     "judul": "50+",
+     "subjudul": "Petani Mitra"
+    }
+   ]
+  },
+  {
+   "halaman": "home",
+   "nama": "produk_kepala",
+   "label": "Produk: judul bagian",
+   "petunjuk": "Teks kecil dan judul di atas bagian ini.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "subjudul",
+     "label": "Teks kecil di atas judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.tombol_pesan",
+     "label": "Tulisan tombol 'Pesan' di kartu produk",
+     "jenis": "teks"
+    }
+   ],
+   "item": [
+    {
+     "subjudul": "Products",
+     "judul": "Produk dari Rejonik",
+     "data": {
+      "tombol_pesan": "Pesan"
+     }
+    }
+   ]
+  },
+  {
+   "halaman": "home",
+   "nama": "keunggulan_kepala",
+   "label": "Keunggulan: judul bagian",
+   "petunjuk": "Teks kecil dan judul di atas bagian ini.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "subjudul",
+     "label": "Teks kecil di atas judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    }
+   ],
+   "item": [
+    {
+     "subjudul": "Advantages",
+     "judul": "Keunggulan Rejonik"
+    }
+   ]
+  },
+  {
+   "halaman": "home",
+   "nama": "keunggulan",
+   "label": "Keunggulan: enam kartu",
+   "petunjuk": "Enam kartu keunggulan di beranda. Teks dan ikon bisa diganti; jumlahnya tetap enam.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Judul kartu",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Penjelasan singkat",
+     "jenis": "teks_panjang"
+    },
+    {
+     "nama": "gambar",
+     "label": "Ikon",
+     "jenis": "gambar"
+    }
+   ],
+   "item": [
+    {
+     "judul": "Organik",
+     "deskripsi": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Reiciendis vitae deserunt beatae soluta quo autem natus odio ipsum ut expedita error labore corporis pariatur vel nemo, ab necessitatibus iste modi.",
+     "gambar": "advantages-organik.svg"
+    },
+    {
+     "judul": "Bebas Bahan Kimia",
+     "deskripsi": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Reiciendis vitae deserunt beatae soluta quo autem natus odio ipsum ut expedita error labore corporis pariatur vel nemo, ab necessitatibus iste modi.",
+     "gambar": "advantages-bebas-kimia.svg"
+    },
+    {
+     "judul": "Kemasan Higienis",
+     "deskripsi": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Reiciendis vitae deserunt beatae soluta quo autem natus odio ipsum ut expedita error labore corporis pariatur vel nemo, ab necessitatibus iste modi.",
+     "gambar": "advantages-higienis.webp"
+    },
+    {
+     "judul": "Langsung Dari Petani",
+     "deskripsi": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Reiciendis vitae deserunt beatae soluta quo autem natus odio ipsum ut expedita error labore corporis pariatur vel nemo, ab necessitatibus iste modi.",
+     "gambar": "advantages-dari-petani.svg"
+    },
+    {
+     "judul": "Harga Terjangkau",
+     "deskripsi": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Reiciendis vitae deserunt beatae soluta quo autem natus odio ipsum ut expedita error labore corporis pariatur vel nemo, ab necessitatibus iste modi.",
+     "gambar": "advantages-terjangkau.svg"
+    },
+    {
+     "judul": "Pengiriman Cepat",
+     "deskripsi": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Reiciendis vitae deserunt beatae soluta quo autem natus odio ipsum ut expedita error labore corporis pariatur vel nemo, ab necessitatibus iste modi.",
+     "gambar": "advantages-pengiriman-cepat.svg"
+    }
+   ]
+  },
+  {
+   "halaman": "home",
+   "nama": "tentang",
+   "label": "Tentang kami (ringkas)",
+   "petunjuk": "Cuplikan tentang kelompok tani di beranda.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "subjudul",
+     "label": "Teks kecil di atas judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.label_sejarah",
+     "label": "Subjudul 'Sejarah'",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Isi",
+     "jenis": "teks_panjang"
+    },
+    {
+     "nama": "gambar",
+     "label": "Foto",
+     "jenis": "gambar"
+    }
+   ],
+   "item": [
+    {
+     "subjudul": "About Us",
+     "judul": "Kelompok Tani Bahagia",
+     "deskripsi": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Ea, nemo incidunt qui reprehenderit atque quia accusantium animi ipsam consequuntur voluptatem fuga dolorum hic quibusdam? Omnis enim praesentium assumenda sit. Eaque cum voluptatum consequatur nemo aliquam quibusdam tempora! Delectus eum, nihil, ipsa explicabo suscipit exercitationem, fuga veniam possimus natus magni vel voluptatum quis commodi ducimus. Officia, deleniti amet. Ad temporibus iusto est pariatur magnam nihil, quod, recusandae obcaecati optio laboriosam veniam, consectetur dicta aspernatur ducimus eaque magni praesentium et consequatur? Dolorum unde maxime eveniet neque vel, itaque tempore eaque ab ex ipsam cupiditate natus quam animi vero modi est at labore!",
+     "gambar": "about-sawah.webp",
+     "data": {
+      "label_sejarah": "Sejarah"
+     }
+    }
+   ]
+  },
+  {
+   "halaman": "home",
+   "nama": "sertifikasi_kepala",
+   "label": "Sertifikasi: judul bagian",
+   "petunjuk": "Teks kecil dan judul di atas bagian ini.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "subjudul",
+     "label": "Teks kecil di atas judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.lencana",
+     "label": "Tulisan lencana di tiap kartu",
+     "jenis": "teks"
+    }
+   ],
+   "item": [
+    {
+     "subjudul": "Certificate",
+     "judul": "Sertifikasi Rejonik",
+     "data": {
+      "lencana": "Certified"
+     }
+    }
+   ]
+  },
+  {
+   "halaman": "home",
+   "nama": "sertifikasi",
+   "label": "Sertifikasi: empat kartu",
+   "petunjuk": "Empat kartu sertifikat di beranda. Daftar lengkap sertifikat ada di halaman Sertifikat.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Nama sertifikat",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Keterangan",
+     "jenis": "teks_panjang"
+    },
+    {
+     "nama": "gambar",
+     "label": "Logo",
+     "jenis": "gambar"
+    },
+    {
+     "nama": "gambar2",
+     "label": "Logo kedua (dipakai tampilan layar kecil kartu ke-3)",
+     "jenis": "gambar"
+    }
+   ],
+   "item": [
+    {
+     "judul": "SNI",
+     "deskripsi": "Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ut ipsam aspernatur ex alias sequi. Ab recusandae reiciendis eveniet. Repudiandae, laboriosam.",
+     "gambar": "certificate-logo-sni.svg"
+    },
+    {
+     "judul": "Halal",
+     "deskripsi": "Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ut ipsam aspernatur ex alias sequi. Ab recusandae reiciendis eveniet. Repudiandae, laboriosam.",
+     "gambar": "certificate-halal-indonesia-logo.png"
+    },
+    {
+     "judul": "BPOM",
+     "deskripsi": "Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ut ipsam aspernatur ex alias sequi. Ab recusandae reiciendis eveniet. Repudiandae, laboriosam.",
+     "gambar": "certificate-bpom-logo.png",
+     "gambar2": "certificate-bpom-icon.png"
+    },
+    {
+     "judul": "LeSOS",
+     "deskripsi": "Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ut ipsam aspernatur ex alias sequi. Ab recusandae reiciendis eveniet. Repudiandae, laboriosam.",
+     "gambar": "certificate-lesos.png"
+    }
+   ]
+  },
+  {
+   "halaman": "home",
+   "nama": "ulasan_kepala",
+   "label": "Ulasan: judul bagian",
+   "petunjuk": "Teks kecil dan judul di atas bagian ini.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "subjudul",
+     "label": "Teks kecil di atas judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    }
+   ],
+   "item": [
+    {
+     "subjudul": "Reviews",
+     "judul": "Ulasan Pelanggan Rejonik"
+    }
+   ]
+  },
+  {
+   "halaman": "home",
+   "nama": "ulasan",
+   "label": "Ulasan pelanggan (tiga kartu)",
+   "petunjuk": "Tiga kartu ulasan pelanggan di beranda.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Nama pelanggan",
+     "jenis": "teks"
+    },
+    {
+     "nama": "subjudul",
+     "label": "Tanggal",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Isi ulasan",
+     "jenis": "teks_panjang"
+    },
+    {
+     "nama": "gambar",
+     "label": "Foto pelanggan",
+     "jenis": "gambar"
+    }
+   ],
+   "item": [
+    {
+     "judul": "Bocchi Guy",
+     "subjudul": "31/02/2045",
+     "deskripsi": "Lorem ipsum dolor sit, amet consectetur adipisicing elit. Doloremque blanditiis porro omnis quaerat unde fugit laudantium, totam, quos placeat magnam veniam voluptatem optio et ipsum?",
+     "gambar": "review-bocchiencok.png"
+    },
+    {
+     "judul": "Rio Guy",
+     "subjudul": "31/02/2045",
+     "deskripsi": "Lorem ipsum dolor sit, amet consectetur adipisicing elit. Doloremque blanditiis porro omnis quaerat unde fugit laudantium, totam, quos placeat magnam veniam voluptatem optio et ipsum?",
+     "gambar": "review-rio.png"
+    },
+    {
+     "judul": "Bocchi Guy",
+     "subjudul": "31/02/2045",
+     "deskripsi": "Lorem ipsum dolor sit, amet consectetur adipisicing elit. Doloremque blanditiis porro omnis quaerat unde fugit laudantium, totam, quos placeat magnam veniam voluptatem optio et ipsum?",
+     "gambar": "review-bocchiencok.png"
+    }
+   ]
+  },
+  {
+   "halaman": "produk",
+   "nama": "hero",
+   "label": "Bagian atas halaman",
+   "petunjuk": "Judul besar di atas halaman Produk, lencana, tombol, dan gambar latar.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "subjudul",
+     "label": "Lencana di atas judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Judul baris 1",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.baris2",
+     "label": "Judul baris 2",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.baris3",
+     "label": "Judul baris 3",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Paragraf pengantar",
+     "jenis": "teks_panjang"
+    },
+    {
+     "nama": "data.tombol",
+     "label": "Tulisan tombol",
+     "jenis": "teks"
+    },
+    {
+     "nama": "gambar",
+     "label": "Gambar latar",
+     "jenis": "gambar"
+    }
+   ],
+   "item": [
+    {
+     "subjudul": "100% Tersertifikasi Organik Indonesia",
+     "judul": "Beras Sehat Penuh Berkah",
+     "deskripsi": "Koleksi varian beras organik terbaik hasil keringat para petani mitra binaan di Desa Sumberejo. Tanpa Kimia, serat nutrisi alami, dikemas higienis untuk kesehatan keluarga Anda.",
+     "gambar": "brand-padi-geming.webp",
+     "data": {
+      "baris2": "Langsung Dari Sawah",
+      "baris3": "Sumberejo",
+      "tombol": "Lihat Produk Unggulan"
+     }
+    }
+   ]
+  },
+  {
+   "halaman": "produk",
+   "nama": "panduan_kepala",
+   "label": "Panduan memesan: judul bagian",
+   "petunjuk": "",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "subjudul",
+     "label": "Teks kecil di atas judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Kalimat pengantar",
+     "jenis": "teks_panjang"
+    }
+   ],
+   "item": [
+    {
+     "subjudul": "Guide",
+     "judul": "Panduan Memesan Beras Rejonik",
+     "deskripsi": "Ikuti panduan berikut untuk memesan beras organik dari Rejonik dengan cepat dan aman."
+    }
+   ]
+  },
+  {
+   "halaman": "produk",
+   "nama": "panduan",
+   "label": "Panduan memesan: empat langkah",
+   "petunjuk": "Empat langkah memesan (nomor urut otomatis).",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Judul langkah",
+     "jenis": "teks"
+    },
+    {
+     "nama": "subjudul",
+     "label": "Ringkasan",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Penjelasan",
+     "jenis": "teks_panjang"
+    }
+   ],
+   "item": [
+    {
+     "judul": "Pilih Varian Beras",
+     "subjudul": "Pilih varian beras seauai keinginan",
+     "deskripsi": "Lihat katalog beras yang kami punya dan pilih varian beras yang diinginkan sesuai selera."
+    },
+    {
+     "judul": "Tentukan Jumlah",
+     "subjudul": "Atur kuantitas sesuai kebutuhan",
+     "deskripsi": "Tentukan jumlah kemasan yang akan dibeli, seperti 1, 2, atau lebih sesuai kebutuhan."
+    },
+    {
+     "judul": "Konfirmasi Via WhatsApp",
+     "subjudul": "Konfirmasi pesanan melalui WhatsApp",
+     "deskripsi": "Hubungi tim kami untuk konfirmasi pesanan dan memastikan stok serta alamat pengiriman."
+    },
+    {
+     "judul": "Terima di Rumah",
+     "subjudul": "Beras dikirim ke rumah Anda",
+     "deskripsi": "Pesanan Anda akan langsung dikirim ke rumah Anda dengan jasa pengiriman cepat."
+    }
+   ]
+  },
+  {
+   "halaman": "produk",
+   "nama": "katalog",
+   "label": "Katalog: judul & tulisan kartu",
+   "petunjuk": "Judul katalog dan tulisan pada kartu produk. Nama, foto, harga, dan stok produk diatur di menu Produk & Varian.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "subjudul",
+     "label": "Teks kecil di atas judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Kalimat pengantar",
+     "jenis": "teks_panjang"
+    },
+    {
+     "nama": "data.lencana",
+     "label": "Lencana kartu",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.tersedia",
+     "label": "Tulisan bila stok cukup",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.terbatas",
+     "label": "Tulisan bila stok menipis",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.habis",
+     "label": "Tulisan bila stok habis",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.tombol_pesan",
+     "label": "Tulisan tombol pesan",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.kosong",
+     "label": "Tulisan bila belum ada produk",
+     "jenis": "teks"
+    }
+   ],
+   "item": [
+    {
+     "subjudul": "Catalogue",
+     "judul": "Katalog Beras Rejonik",
+     "deskripsi": "Pilih varian terbaik yang cocok dengan selera dan kebutuhan nutrisi harian keluarga tercinta Anda.",
+     "data": {
+      "lencana": "Organik",
+      "tersedia": "Tersedia",
+      "terbatas": "Stok Terbatas",
+      "habis": "Habis",
+      "tombol_pesan": "Pesan",
+      "kosong": "Produk akan segera tersedia."
+     }
+    }
+   ]
+  },
+  {
+   "halaman": "produk",
+   "nama": "nutrisi_kepala",
+   "label": "Tabel nutrisi: judul & kepala kolom",
+   "petunjuk": "",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "subjudul",
+     "label": "Teks kecil di atas judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Kalimat pengantar",
+     "jenis": "teks_panjang"
+    },
+    {
+     "nama": "data.kolom_varian",
+     "label": "Kepala kolom varian",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.kolom_kalori",
+     "label": "Kepala kolom kalori",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.kolom_serat",
+     "label": "Kepala kolom serat",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.kolom_gi",
+     "label": "Kepala kolom indeks glikemik",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.kolom_saran",
+     "label": "Kepala kolom saran",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.kolom_manfaat",
+     "label": "Kepala kolom manfaat",
+     "jenis": "teks"
+    }
+   ],
+   "item": [
+    {
+     "subjudul": "Nutrition Table",
+     "judul": "Tabel Nutrisi Setiap Beras Rejonik",
+     "deskripsi": "Anda dapat melihat kandungan nutrisi dari beras yang kami jual.",
+     "data": {
+      "kolom_varian": "Varian Beras",
+      "kolom_kalori": "Kalori (Per 100g)",
+      "kolom_serat": "Kandungan Serat",
+      "kolom_gi": "Indeks Glikemik (GI)",
+      "kolom_saran": "Saran Penggunaan",
+      "kolom_manfaat": "Manfaat"
+     }
+    }
+   ]
+  },
+  {
+   "halaman": "produk",
+   "nama": "nutrisi",
+   "label": "Tabel nutrisi: baris per varian",
+   "petunjuk": "Satu baris per varian beras. Tambah baris bila ada varian baru.",
+   "daftar": true,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Nama varian",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.kalori",
+     "label": "Kalori (per 100g)",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.serat",
+     "label": "Kandungan serat",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.gi",
+     "label": "Indeks glikemik",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.saran",
+     "label": "Saran penggunaan",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.manfaat",
+     "label": "Manfaat",
+     "jenis": "teks_panjang"
+    }
+   ],
+   "item": [
+    {
+     "judul": "Beras Original",
+     "data": {
+      "kalori": "180 kkal",
+      "serat": "Sedang",
+      "gi": "Sedang",
+      "saran": "Sehari-hari",
+      "manfaat": "Sumber energi, mudah dicerna, bebas gluten, kandungan mineral"
+     }
+    },
+    {
+     "judul": "Beras Merah",
+     "data": {
+      "kalori": "110 kkal",
+      "serat": "Sangat Tinggi",
+      "gi": "Rendah",
+      "saran": "Diet",
+      "manfaat": "Kaya akan serat, antioksidan, menjaga kesehatan jantung, membantu menurunkan berat badan, mengontrol gula darah, melancarkan pencernaan, menangkal radikal bebas"
+     }
+    },
+    {
+     "judul": "Beras Aromatik",
+     "data": {
+      "kalori": "175 kkal",
+      "serat": "Sedang",
+      "gi": "Sedang",
+      "saran": "Hidangan Spesial",
+      "manfaat": "Menambah nafsu makan, sumber energi, membantu pencernaan, efek menenangkan, potensi kontrol gula darah"
+     }
+    }
+   ]
+  },
+  {
+   "halaman": "keunggulan",
+   "nama": "hero",
+   "label": "Bagian atas halaman",
+   "petunjuk": "Judul besar di atas halaman Keunggulan, gambar latar, dan hiasan padi.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "subjudul",
+     "label": "Teks kecil di atas judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Judul baris pertama",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.judul_baris2",
+     "label": "Judul baris kedua",
+     "jenis": "teks"
+    },
+    {
+     "nama": "gambar",
+     "label": "Gambar latar",
+     "jenis": "gambar"
+    },
+    {
+     "nama": "gambar2",
+     "label": "Hiasan padi",
+     "jenis": "gambar"
+    }
+   ],
+   "item": [
+    {
+     "subjudul": "Beras Organik Premium",
+     "judul": "Nikmati di Setiap",
+     "gambar": "brand-sawah-senjah.webp",
+     "gambar2": "brand-wheat2.png",
+     "data": {
+      "judul_baris2": "Suapannya"
+     }
+    }
+   ]
+  },
+  {
+   "halaman": "keunggulan",
+   "nama": "atribusi",
+   "label": "Atribusi ikon (syarat lisensi Flaticon)",
+   "petunjuk": "Kalimat kredit untuk ikon padi. Lisensi Flaticon mewajibkan kredit ini tetap tampil; ubah hanya bila ikonnya diganti.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "data.awal",
+     "label": "Awal kalimat",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Nama pembuat ikon",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.akhir",
+     "label": "Akhir kalimat",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.url",
+     "label": "Tautan",
+     "jenis": "url"
+    },
+    {
+     "nama": "data.judul_tautan",
+     "label": "Judul tautan (tooltip)",
+     "jenis": "teks"
+    }
+   ],
+   "item": [
+    {
+     "judul": "DinosoftLabs",
+     "data": {
+      "awal": "Wheat icons created by",
+      "akhir": "- Flaticon",
+      "url": "https://www.flaticon.com/free-icons/wheat",
+      "judul_tautan": "wheat icons"
+     }
+    }
+   ]
+  },
+  {
+   "halaman": "keunggulan",
+   "nama": "kepala",
+   "label": "Daftar keunggulan: judul bagian",
+   "petunjuk": "Judul dan kalimat pengantar di atas keenam keunggulan.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Kalimat pengantar",
+     "jenis": "teks_panjang"
+    }
+   ],
+   "item": [
+    {
+     "judul": "Keunggulan Beras Rejonik",
+     "deskripsi": "Lihat beberapa alasan mengapa beras Rejonik lebih unggul daripada beras lain."
+    }
+   ]
+  },
+  {
+   "halaman": "keunggulan",
+   "nama": "keunggulan",
+   "label": "Enam keunggulan",
+   "petunjuk": "Enam keunggulan beserta ikon dan fotonya. Jumlahnya tetap enam sesuai tata letak halaman.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Penjelasan",
+     "jenis": "teks_panjang"
+    },
+    {
+     "nama": "gambar",
+     "label": "Ikon",
+     "jenis": "gambar"
+    },
+    {
+     "nama": "gambar2",
+     "label": "Foto",
+     "jenis": "gambar"
+    }
+   ],
+   "item": [
+    {
+     "judul": "100% Organik",
+     "deskripsi": "Beras kami diproduksi dari varietas unggul yang ditanam sepenuhnya dengan pupuk alami tanpa campuran bahan kimia. Mengandung serat alami serta kaebohidrat kompleks yang dicerna secara berkala, membantu menjaga tingkat gula darah tetap stabil, melancarkan pencernaan, dan memberikan energi berkelanjutan tanpa efek lemas.",
+     "gambar": "advantages-organik.svg",
+     "gambar2": "advantages-img-asli-organik.png"
+    },
+    {
+     "judul": "Tanpa Pestisida Kimia",
+     "deskripsi": "Setiap bulir dibudidayakan tanpa menyentuh pestisida, herbisida, dan bahan kimia berbahaya. Kami mengandalkan ekosistem hayati dan metode alami untuk mengendalikan hama. Hasilnya adalah beras murni yang aman dikonsumsi seluruh anggota keluarga, sekaligus menjaga kesuburan tanah dan lingkungan sekitar.",
+     "gambar": "advantages-bebas-kimia.svg",
+     "gambar2": "advantages-img-tanpa-pestisida-kimia.webp"
+    },
+    {
+     "judul": "Kemasan Higienis",
+     "deskripsi": "Beras dikemas menggunakan teknologi vacuum sealing terkini yang menjaga kesegaran, aroma, dan kelembapan beras secara optimal. Proses pengemasan dilakukan secara steril tanpa sentuhan tangan langsung, memastikan produk beras bebas debu, kutu, maupun kontaminasi luar hingga sampai ke dapur Anda.",
+     "gambar": "advantages-higienis.webp",
+     "gambar2": "advantages-img-kemasan-higienis.webp"
+    },
+    {
+     "judul": "Langsung dari Petani",
+     "deskripsi": "Kami bekerja sama langsung dengan kelompok petani lokal Sumberejo melalui jalur distribusi yang transparan dan adil. Tanpa keterlibatan tengkulakatau rantai perantara yang panjang, kami memastikan petani mendapatkan apresiasi harga yang layak sekaligus menjamin Anda menerima beras segar hasil panen terbaru.",
+     "gambar": "advantages-dari-petani.svg",
+     "gambar2": "advantages-img-langsung-dari-petani.webp"
+    },
+    {
+     "judul": "Harga Terjangkau",
+     "deskripsi": "Kami percaya bahwa gaya hidup sehat dan konsumsi makanan organik berkualitas harus dapat diakses oleh semua lapisan masyarakat. Dengan memotong rantai distribusi berlebih dan mnegoptimalkan pengelolaan koperasi, kami mampu menghadirkan beras organik premium dengan harga yang bersahabat.",
+     "gambar": "advantages-terjangkau.svg",
+     "gambar2": "advantages-img-harga-terjangkau.webp"
+    },
+    {
+     "judul": "Pengiriman Cepat",
+     "deskripsi": "Sistem logistik dan perdagangan kami terintegrasi untuk memastikan pesanan Anda diproses dengan sigap. Beras dikemas rapi dan dikirimkan secara aman menggunakan layanan ekspedisi terpercaya, memastikan pasokan beras segar keluarga Anda tiba tepat waktu tanpa kendala.",
+     "gambar": "advantages-pengiriman-cepat.svg",
+     "gambar2": "advantages-img-pengiriman-cepat.webp"
+    }
+   ]
+  },
+  {
+   "halaman": "sertifikasi",
+   "nama": "hero",
+   "label": "Bagian atas halaman",
+   "petunjuk": "Judul besar di atas halaman Sertifikat beserta gambar latarnya.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "subjudul",
+     "label": "Teks kecil di atas judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Paragraf pengantar",
+     "jenis": "teks_panjang"
+    },
+    {
+     "nama": "gambar",
+     "label": "Gambar latar",
+     "jenis": "gambar"
+    }
+   ],
+   "item": [
+    {
+     "subjudul": "Sertifikasi Rejonik",
+     "judul": "Sertifikasi & Jaminan Mutu",
+     "deskripsi": "Setiap beras Rejonik telah melalui proses sertifikasi resmi dari Lembaga terpacaya untuk memastikan kualitas, keamanan, dan keaslian produk organik kami.",
+     "gambar": "brand-sertifikasi-polos.webp"
+    }
+   ]
+  },
+  {
+   "halaman": "sertifikasi",
+   "nama": "pengantar",
+   "label": "Pengantar halaman",
+   "petunjuk": "Teks kecil, judul, dan kalimat pengantar bagian ini.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "subjudul",
+     "label": "Teks kecil di atas judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Kalimat pengantar",
+     "jenis": "teks_panjang"
+    }
+   ],
+   "item": [
+    {
+     "subjudul": "Certificate",
+     "judul": "Sertifikat yang dimiliki Rejonik",
+     "deskripsi": "Rejonik memiliki halaman khusus untuk tempat dimana pengunjung dapat melihat sertifikat yang dimiliki oleh Rejonik. Terdapat jenis jaminan, nomor dokumen, masa berlaku, dan Lembaga penerbit tanpa membuka dokumen sama sekali."
+    }
+   ]
+  },
+  {
+   "halaman": "sertifikasi",
+   "nama": "alur_kepala",
+   "label": "Cara membaca: judul bagian",
+   "petunjuk": "Teks kecil, judul, dan kalimat pengantar bagian ini.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "subjudul",
+     "label": "Teks kecil di atas judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Kalimat pengantar",
+     "jenis": "teks_panjang"
+    }
+   ],
+   "item": [
+    {
+     "subjudul": "Reading Flow",
+     "judul": "Cara Membaca Halaman Sertifikat",
+     "deskripsi": "Berikut alur membaca halaman sertifikat supaya Anda tidak terasa sedang membaca halaman dokumen yang padat."
+    }
+   ]
+  },
+  {
+   "halaman": "sertifikasi",
+   "nama": "alur",
+   "label": "Cara membaca: empat langkah",
+   "petunjuk": "Empat langkah membaca halaman sertifikat (nomor urut otomatis).",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Judul langkah",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Penjelasan",
+     "jenis": "teks_panjang"
+    }
+   ],
+   "item": [
+    {
+     "judul": "Kenali Sertifikat",
+     "deskripsi": "Lihat semua jenis sertifikat yang dimiliki oleh Rejonik."
+    },
+    {
+     "judul": "Pilih Sertifikat",
+     "deskripsi": "Pilih sertifikat yang ingin dilihat lebih lengkap."
+    },
+    {
+     "judul": "Periksa Dokumen",
+     "deskripsi": "Periksa dari nomor, lembaga, masa berlaku, dan gambar yang tertara pada sertifikat."
+    },
+    {
+     "judul": "Verifikasi",
+     "deskripsi": "Verifikasi semua sertifikat untuk memastikan keasliannya disetiap sertifikat yang ada."
+    }
+   ]
+  },
+  {
+   "halaman": "sertifikasi",
+   "nama": "alasan_kepala",
+   "label": "Alasan dipublikasikan: judul bagian",
+   "petunjuk": "Teks kecil, judul, dan kalimat pengantar bagian ini.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "subjudul",
+     "label": "Teks kecil di atas judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Kalimat pengantar",
+     "jenis": "teks_panjang"
+    }
+   ],
+   "item": [
+    {
+     "subjudul": "Why was it published?",
+     "judul": "Informasi Penting Dalam Satu Pandangan",
+     "deskripsi": "Bagian ini bisa menjadi penghubung antara sertifikasi dan kepercayaan Anda sebagai konsumen."
+    }
+   ]
+  },
+  {
+   "halaman": "sertifikasi",
+   "nama": "alasan",
+   "label": "Alasan dipublikasikan: tiga poin",
+   "petunjuk": "Tiga poin alasan.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Judul poin",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Penjelasan",
+     "jenis": "teks_panjang"
+    }
+   ],
+   "item": [
+    {
+     "judul": "Informasi Ringkas",
+     "deskripsi": "Semua informasi ditampilkan lengkap dangan versi yang lebih ringkas."
+    },
+    {
+     "judul": "Validasi Terjamin",
+     "deskripsi": "Keaslian sertifikat sudah terjamin dan Anda tidak perlu ragu atas keasliannya."
+    },
+    {
+     "judul": "Beras Berkualitas Tinggi Terjamin",
+     "deskripsi": "Beras Rejonik sudah dijamin bebas bahan kimia berbahaya dan berkualitas tinggi."
+    }
+   ]
+  },
+  {
+   "halaman": "sertifikasi",
+   "nama": "daftar_kepala",
+   "label": "Daftar sertifikat: judul & label",
+   "petunjuk": "Judul di atas daftar sertifikat serta tulisan label pada panel detail.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "subjudul",
+     "label": "Teks kecil di atas judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Kalimat pengantar",
+     "jenis": "teks_panjang"
+    },
+    {
+     "nama": "data.tombol_detail",
+     "label": "Tombol pada kartu",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.judul_detail",
+     "label": "Judul panel detail",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.judul_dokumen",
+     "label": "Judul foto dokumen",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.label_nomor",
+     "label": "Label nomor",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.label_lembaga",
+     "label": "Label lembaga",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.label_status",
+     "label": "Label status",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.label_berlaku",
+     "label": "Label masa berlaku",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.label_kategori",
+     "label": "Label kategori",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.judul_unduh",
+     "label": "Judul bagian unduh",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.tombol_unduh",
+     "label": "Tombol unduh",
+     "jenis": "teks"
+    }
+   ],
+   "item": [
+    {
+     "subjudul": "Product Certificate",
+     "judul": "Sertifikat yang Dimiliki Oleh Rejonik",
+     "deskripsi": "Kami memperlihatkan sertifikat yang dimiliki produk kami untuk membuktikan kami menghadirkan beras organik terbaik.",
+     "data": {
+      "tombol_detail": "Lihat Detail",
+      "judul_detail": "Detail Setifikat",
+      "judul_dokumen": "Original Certificate",
+      "label_nomor": "Nomor Sertifikat",
+      "label_lembaga": "Lembaga",
+      "label_status": "Status",
+      "label_berlaku": "Berlaku Hingga",
+      "label_kategori": "Kategori",
+      "judul_unduh": "Download Dokumen",
+      "tombol_unduh": "Unduh"
+     }
+    }
+   ]
+  },
+  {
+   "halaman": "sertifikasi",
+   "nama": "sertifikat",
+   "label": "Daftar sertifikat",
+   "petunjuk": "Tiap item satu sertifikat; tambah, hapus, atau ubah urutannya sesuka Anda.",
+   "daftar": true,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Nama sertifikat",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Keterangan singkat",
+     "jenis": "teks_panjang"
+    },
+    {
+     "nama": "gambar",
+     "label": "Ikon (lingkaran hijau)",
+     "jenis": "gambar"
+    },
+    {
+     "nama": "gambar2",
+     "label": "Foto dokumen sertifikat",
+     "jenis": "gambar"
+    },
+    {
+     "nama": "data.no_sertifikat",
+     "label": "Nomor sertifikat",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.lembaga",
+     "label": "Lembaga penerbit",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.status",
+     "label": "Status",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.berlaku_hingga",
+     "label": "Berlaku hingga",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.kategori",
+     "label": "Kategori",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.unduh_url",
+     "label": "Tautan unduh dokumen (https://...)",
+     "jenis": "url"
+    }
+   ],
+   "item": [
+    {
+     "judul": "Certificate 1",
+     "deskripsi": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Sapiente, ratione.",
+     "gambar": "img-littlerio.webp",
+     "gambar2": "img-imagetestjpg.jpg",
+     "data": {
+      "no_sertifikat": "ID0042000001857220121",
+      "berlaku_hingga": "12 Des 2045",
+      "lembaga": "LSO-ORGANIK Indonesia",
+      "kategori": "Produk Pertanian Organik",
+      "status": "Terverifikasi"
+     }
+    },
+    {
+     "judul": "Certificate 2",
+     "deskripsi": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Sapiente, ratione.",
+     "gambar": "img-littlerio.webp",
+     "gambar2": "img-imagetest.jpg",
+     "data": {
+      "no_sertifikat": "ID0042000001857220122",
+      "berlaku_hingga": "15 Jan 2046",
+      "lembaga": "Kementan RI",
+      "kategori": "Keamanan Pangan",
+      "status": "Terverifikasi"
+     }
+    },
+    {
+     "judul": "Certificate 3",
+     "deskripsi": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Sapiente, ratione.",
+     "gambar": "img-littlerio.webp",
+     "gambar2": "img-imagetestjpg.jpg",
+     "data": {
+      "no_sertifikat": "ID0042000001857220123",
+      "berlaku_hingga": "20 Feb 2047",
+      "lembaga": "SUCOFINDO",
+      "kategori": "Sistem Manajemen Mutu",
+      "status": "Terverifikasi"
+     }
+    },
+    {
+     "judul": "Certificate 4",
+     "deskripsi": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Sapiente, ratione.",
+     "gambar": "img-littlerio.webp",
+     "gambar2": "img-imagetest.jpg",
+     "data": {
+      "no_sertifikat": "ID0042000001857220124",
+      "berlaku_hingga": "10 Mar 2048",
+      "lembaga": "Laboratorium Pengujian Mutu",
+      "kategori": "Uji Laboratorium",
+      "status": "Terverifikasi"
+     }
+    }
+   ]
+  },
+  {
+   "halaman": "tentang",
+   "nama": "hero",
+   "label": "Bagian atas halaman",
+   "petunjuk": "Judul besar di atas halaman Tentang Kami beserta gambar latarnya.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "subjudul",
+     "label": "Teks kecil di atas judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Paragraf pengantar",
+     "jenis": "teks_panjang"
+    },
+    {
+     "nama": "gambar",
+     "label": "Gambar latar",
+     "jenis": "gambar"
+    }
+   ],
+   "item": [
+    {
+     "subjudul": "Tentang Rejonik",
+     "judul": "Beras Organik Sehat & Tersertifikasi",
+     "deskripsi": "Kami berdedikasi untuk memproduksi beras murni berkualitas tinggi tanpa pestisida, menjamin rasa yang pulen, aman, dan menyehatkan bagi seluruh keluarga.",
+     "gambar": "about-malam-part-2.webp"
+    }
+   ]
+  },
+  {
+   "halaman": "tentang",
+   "nama": "nilai",
+   "label": "Mengapa Rejonik: judul & foto",
+   "petunjuk": "Judul bagian 'Mengapa Rejonik Pilihan Terbaik' beserta foto di sampingnya.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "subjudul",
+     "label": "Teks kecil di atas judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Kalimat pengantar",
+     "jenis": "teks_panjang"
+    },
+    {
+     "nama": "data.sorotan",
+     "label": "Tulisan sorotan (mis. 100% Organik)",
+     "jenis": "teks"
+    },
+    {
+     "nama": "gambar",
+     "label": "Foto",
+     "jenis": "gambar"
+    }
+   ],
+   "item": [
+    {
+     "subjudul": "Our Product's Value Proposition",
+     "judul": "Mengapa Rejonik Pilihan Terbaik Anda",
+     "deskripsi": "Ditanam secara alami tanpa pestisida berbahaya, menjaga kebaikan alam untuk keluarga Anda.",
+     "gambar": "about-mengapa-pilih-kami.webp",
+     "data": {
+      "sorotan": "100% Organik"
+     }
+    }
+   ]
+  },
+  {
+   "halaman": "tentang",
+   "nama": "nilai_poin",
+   "label": "Mengapa Rejonik: tiga poin",
+   "petunjuk": "Tiga poin keunggulan di bawah judul.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Judul poin",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Penjelasan",
+     "jenis": "teks_panjang"
+    }
+   ],
+   "item": [
+    {
+     "judul": "Kaya Nutrisi Esensial:",
+     "deskripsi": "Mengandung gizi penting seperti Vitamin B6 dan Zinc untuk memastikan kesehatan dan kebutuhan nutrisi keluarga Anda terpenuhi dengan baik."
+    },
+    {
+     "judul": "Sangat Praktis & Siap Masak:",
+     "deskripsi": "Menjadi solusi memasak yang efisien. Beras diproses sangat bersih sehingga Anda bisa langsung memasaknya tanpa perlu repot mencuci lagi."
+    },
+    {
+     "judul": "Garansi Kualitas & Kesegaran:",
+     "deskripsi": "Kami berkomitmen penuh menjaga standar mutu terbaik. Nikmati jaminan beras segar berkualitas prima untuk setiap hidangan sehat di rumah Anda."
+    }
+   ]
+  },
+  {
+   "halaman": "tentang",
+   "nama": "kisah",
+   "label": "Kisah kami (dua bagian)",
+   "petunjuk": "Dua bagian cerita bergambar: perjalanan Rejonik dan komitmen rasa.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "subjudul",
+     "label": "Teks kecil di atas judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Paragraf pertama",
+     "jenis": "teks_panjang"
+    },
+    {
+     "nama": "data.paragraf2",
+     "label": "Paragraf kedua",
+     "jenis": "teks_panjang"
+    },
+    {
+     "nama": "gambar",
+     "label": "Foto",
+     "jenis": "gambar"
+    }
+   ],
+   "item": [
+    {
+     "subjudul": "Rejonik's Odyssey",
+     "judul": "Perjalanan Beras Rejonik Sejak Awal Bediri",
+     "deskripsi": "Berdiri sejak 2010 di Situbondo, Kelompok Tani Bahagia merintis visi mengembalikan kemurnian alam. Lebih dari 200 petani mitra kami kini merawat 500+ hektar lahan secara gotong royong, mendedikasikan diri menanam padi organik murni tanpa bahan kimia sintetis demi keseimbangan ekosistem.",
+     "gambar": "about-kisah-kami-2.webp",
+     "data": {
+      "paragraf2": "Bagi kami, setiap bulir beras yang dipanen adalah wujud nyata harmoni alam. Kualitas adalah janji mutlak kami—memastikan setiap kemasan Beras Rejonik yang sampai ke dapur Anda diproses secara higienis, menghasilkan hidangan yang pulen, sehat, dan terjamin keamanannya untuk keluarga."
+     }
+    },
+    {
+     "subjudul": "Quality & Taste Commitment",
+     "judul": "Sajian Sempurna untuk Hidangan Sehat Keluarga",
+     "deskripsi": "Berdiri sejak 2010 di Situbondo, Kelompok Tani Bahagia merintis visi mengembalikan kemurnian alam. Lebih dari 200 petani mitra kami kini merawat 500+ hektar lahan secara gotong royong, mendedikasikan diri menanam padi organik murni tanpa bahan kimia sintetis demi keseimbangan ekosistem.",
+     "gambar": "about-kisah-kami-1.webp",
+     "data": {
+      "paragraf2": "Bagi kami, setiap bulir beras yang dipanen adalah wujud nyata harmoni alam. Kualitas adalah janji mutlak kami—memastikan setiap kemasan Beras Rejonik yang sampai ke dapur Anda diproses secara higienis, menghasilkan hidangan yang pulen, sehat, dan terjamin keamanannya untuk keluarga."
+     }
+    }
+   ]
+  },
+  {
+   "halaman": "tentang",
+   "nama": "komitmen_kepala",
+   "label": "Komitmen: judul bagian",
+   "petunjuk": "Teks kecil dan judul di atas bagian ini.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "subjudul",
+     "label": "Teks kecil di atas judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    }
+   ],
+   "item": [
+    {
+     "subjudul": "Our Commitment & Values",
+     "judul": "Nilai Inti Beras Rejonik"
+    }
+   ]
+  },
+  {
+   "halaman": "tentang",
+   "nama": "komitmen",
+   "label": "Nilai inti (tiga poin)",
+   "petunjuk": "Tiga nilai inti Rejonik.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Judul nilai",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Penjelasan",
+     "jenis": "teks_panjang"
+    }
+   ],
+   "item": [
+    {
+     "judul": "Kualitas Murni",
+     "deskripsi": "Kami memastikan setiap bulir beras 100% organik, diproses sepenuhnya tanpa pupuk maupun pestisida kimia. Memberikan nutrisi utuh dengan tekstur pulen dan aroma alami yang menyempurnakan hidangan sehat keluarga Anda."
+    },
+    {
+     "judul": "Kelestarian Alami",
+     "deskripsi": "Dedikasi kami berakar pada praktik pertanian yang ramah lingkungan. Kami merawat kesuburan tanah dan menjaga keseimbangan ekosistem persawahan di Sumberejo agar tetap lestari untuk generasi masa depan."
+    },
+    {
+     "judul": "Jaminan Terpercaya",
+     "deskripsi": "Melalui kemitraan erat bersama ratusan petani lokal dan pengawasan mutu yang ketat, kami menghadirkan transparansi dan produk bersertifikasi resmi yang menjamin ketenangan hati Anda di setiap sajian."
+    }
+   ]
+  },
+  {
+   "halaman": "kontak",
+   "nama": "hero",
+   "label": "Bagian atas halaman",
+   "petunjuk": "Judul besar di atas halaman Kontak beserta gambar latarnya.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "subjudul",
+     "label": "Teks kecil di atas judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Paragraf pengantar",
+     "jenis": "teks_panjang"
+    },
+    {
+     "nama": "gambar",
+     "label": "Gambar latar",
+     "jenis": "gambar"
+    }
+   ],
+   "item": [
+    {
+     "subjudul": "Hubungi Kami",
+     "judul": "Punya Pertanyaan? Kami Ada di Sini untuk Anda",
+     "deskripsi": "Kami akan memberi layanan terbaik bagi pelanggan dan menjamin produk berkualitas tanpa adanya masalah pada produk kami.",
+     "gambar": "contact-telepon-merah.webp"
+    }
+   ]
+  },
+  {
+   "halaman": "kontak",
+   "nama": "pengantar",
+   "label": "Pengantar & kartu kantor",
+   "petunjuk": "Judul bagian dan tulisan pada kartu alamat/jam operasional. Isi alamat, telepon, dan email diubah di Umum > Kontak & alamat.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "subjudul",
+     "label": "Teks kecil di atas judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Kalimat pengantar",
+     "jenis": "teks_panjang"
+    },
+    {
+     "nama": "data.judul_kantor",
+     "label": "Judul kartu kantor",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.label_alamat",
+     "label": "Label alamat",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.label_jam",
+     "label": "Label jam operasional",
+     "jenis": "teks"
+    }
+   ],
+   "item": [
+    {
+     "subjudul": "Contact Us",
+     "judul": "Butuh Bantuan, Konsultasi, atau Informasi Lebih Lanjut?",
+     "deskripsi": "Kami siap membantu Anda mulai dari pertanyaan produk, ketersediaan stok, kerja sama distribusi, hingga konsultasi pengiriman. Pilih saluran yang paling nyaman untuk berkomunikasi dengan tim kami.",
+     "data": {
+      "judul_kantor": "Kantor & Gudang",
+      "label_alamat": "Alamat Utama",
+      "label_jam": "Jam Operasional"
+     }
+    }
+   ]
+  },
+  {
+   "halaman": "kontak",
+   "nama": "formulir",
+   "label": "Formulir kirim pesan",
+   "petunjuk": "Tulisan pada kartu dan formulir pesan. Pesan yang masuk dibaca di menu Pesan Masuk.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "subjudul",
+     "label": "Teks kecil di atas judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Penjelasan",
+     "jenis": "teks_panjang"
+    },
+    {
+     "nama": "data.label_nama",
+     "label": "Label nama",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.label_kontak",
+     "label": "Label email/WhatsApp",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.label_subjek",
+     "label": "Label subjek",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.label_pesan",
+     "label": "Label pesan",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.tombol_kirim",
+     "label": "Tulisan tombol kirim",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.pesan_sukses",
+     "label": "Pesan setelah berhasil terkirim",
+     "jenis": "teks_panjang"
+    }
+   ],
+   "item": [
+    {
+     "subjudul": "Contact Form",
+     "judul": "Kirim Pesan",
+     "deskripsi": "Isi form di bawah ini untuk pertanyaan produk, ketersediaan stok, kerja sama, atau kebutuhan informasi lainnya. Tim kami akan merespons Anda secepatnya melalui email atau telepon.",
+     "data": {
+      "label_nama": "Nama lengkap",
+      "label_kontak": "Email atau nomor WhatsApp",
+      "label_subjek": "Subjek (boleh dikosongkan)",
+      "label_pesan": "Pesan Anda",
+      "tombol_kirim": "Kirim Pesan",
+      "pesan_sukses": "Terima kasih, pesan Anda sudah kami terima. Tim kami akan menghubungi Anda secepatnya."
+     }
+    }
+   ]
+  },
+  {
+   "halaman": "kontak",
+   "nama": "info_kepala",
+   "label": "Informasi tambahan: judul",
+   "petunjuk": "",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    }
+   ],
+   "item": [
+    {
+     "judul": "Informasi Tambahan"
+    }
+   ]
+  },
+  {
+   "halaman": "kontak",
+   "nama": "info",
+   "label": "Informasi tambahan (tiga poin)",
+   "petunjuk": "Tiga catatan di bawah formulir.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Penjelasan",
+     "jenis": "teks_panjang"
+    }
+   ],
+   "item": [
+    {
+     "judul": "Respon Email",
+     "deskripsi": "Respon akan dikirm sekitar 1 - 2 hari kerja"
+    },
+    {
+     "judul": "Prioritas",
+     "deskripsi": "Pertanyaan stok dan pengiriman dirpioritaskan"
+    },
+    {
+     "judul": "Kunjungan",
+     "deskripsi": "Kunjungan ke kantor & gudang disarankan setelah konfirmasi"
+    }
+   ]
+  },
+  {
+   "halaman": "kontak",
+   "nama": "bantuan",
+   "label": "Ajakan bantuan cepat",
+   "petunjuk": "Blok 'Butuh bantuan cepat?' di bagian bawah halaman.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Penjelasan",
+     "jenis": "teks_panjang"
+    },
+    {
+     "nama": "data.label_telepon",
+     "label": "Label telepon",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.label_email",
+     "label": "Label email",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.label_lokasi",
+     "label": "Label lokasi",
+     "jenis": "teks"
+    }
+   ],
+   "item": [
+    {
+     "judul": "Butuh bantuan cepat?",
+     "deskripsi": "Jika Anda membutuhkan informasi produk, stok, pengiriman, atau kebutuhan khusus, hubungi tim kami langsung melalui nomor atau email di atas. Kami akan membantu Anda menemukan solusi yang tepat.",
+     "data": {
+      "label_telepon": "Telepon",
+      "label_email": "Email",
+      "label_lokasi": "Lokasi"
+     }
+    }
+   ]
+  },
+  {
+   "halaman": "faq",
+   "nama": "kepala",
+   "label": "Judul halaman FAQ",
+   "petunjuk": "Judul di bagian atas halaman FAQ.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "subjudul",
+     "label": "Teks kecil di atas judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.label_kategori",
+     "label": "Label daftar kategori (layar kecil)",
+     "jenis": "teks"
+    }
+   ],
+   "item": [
+    {
+     "subjudul": "Latest FAQ's",
+     "judul": "Temukan Jawaban untuk Pemesanan, Pengiriman, Produk, dan Informasi Umum",
+     "data": {
+      "label_kategori": "Kategori FAQ"
+     }
+    }
+   ]
+  },
+  {
+   "halaman": "faq",
+   "nama": "kategori",
+   "label": "Nama tiga kategori",
+   "petunjuk": "Nama kategori pada tombol dan judul kelompok pertanyaan.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Nama kategori",
+     "jenis": "teks"
+    }
+   ],
+   "item": [
+    {
+     "judul": "Pemesanan & Pengiriman"
+    },
+    {
+     "judul": "Produk & Kualitas"
+    },
+    {
+     "judul": "Informasi Umum"
+    }
+   ]
+  },
+  {
+   "halaman": "faq",
+   "nama": "pemesanan",
+   "label": "Pertanyaan: kategori pertama (Pemesanan & Pengiriman)",
+   "petunjuk": "Tiap item satu pertanyaan beserta jawabannya. Tambah, hapus, atau ubah urutannya sesuka Anda.",
+   "daftar": true,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Pertanyaan",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Jawaban",
+     "jenis": "teks_panjang"
+    }
+   ],
+   "item": [
+    {
+     "judul": "Bagaimana cara memesan beras organik Rejonik?",
+     "deskripsi": "Anda bisa memesan melalui website kami, WhatsApp, atau marketplace resmi (Shopee). Pilih varian produk, masukkan ke keranjang, dan selesaikan pembayaran."
+    },
+    {
+     "judul": "Berapa lama waktu pengiriman pesanan?",
+     "deskripsi": "Pengiriman dalam kota memakan waktu 1-2 hari kerja. Luar kota 3-5 hari kerja. Untuk luar Jawa, estimasi 5-7 hari kerja tergantung lokasi dan ekspedisi."
+    },
+    {
+     "judul": "Apakah ada minimum pemesanan?",
+     "deskripsi": "Tidak ada minimum order untuk pembelian online. Namun untuk pemesanan grosir/bulk (di atas 50kg), silakan hubungi tim penjualan kami untuk harga spesial."
+    },
+    {
+     "judul": "Metode pembayaran apa saja yang tersedia?",
+     "deskripsi": "Kami menerima transfer bank (BCA, BRI, Mandiri, BNI), e-wallet (GoPay, OVO, Dana, ShopeePay), dan pembayaran via marketplace."
+    },
+    {
+     "judul": "Bagaimana cara melacak status pesanan saya?",
+     "deskripsi": "Setelah pesanan dikirim, Anda akan menerima nomor resi via Web kami. Gunakan nomor resi tersebut untuk tracking di website ekspedisi terkait."
+    }
+   ]
+  },
+  {
+   "halaman": "faq",
+   "nama": "produk",
+   "label": "Pertanyaan: kategori kedua (Produk & Kualitas)",
+   "petunjuk": "Tiap item satu pertanyaan beserta jawabannya. Tambah, hapus, atau ubah urutannya sesuka Anda.",
+   "daftar": true,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Pertanyaan",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Jawaban",
+     "jenis": "teks_panjang"
+    }
+   ],
+   "item": [
+    {
+     "judul": "Apa perbedaan beras organik dengan beras biasa?",
+     "deskripsi": "Beras organik Rejonik ditanam tanpa pestisida kimia, pupuk sintetis, atau bahan kimia berbahaya. Proses budidaya menggunakan sistem pertanian organik bersertifikat SNI."
+    },
+    {
+     "judul": "Apakah beras Rejonik memiliki sertifikasi resmi?",
+     "deskripsi": "Ya, produk kami memiliki sertifikasi organik dari LSO (Lembaga Sertifikasi Organik), sertifikat SNI, sertifikat Halal MUI, dan izin BPOM."
+    },
+    {
+     "judul": "Berapa lama masa simpan beras Rejonik?",
+     "deskripsi": "Beras Rejonik memiliki masa simpan 6-12 bulan jika disimpan di tempat kering, sejuk, dan tertutup rapat. Hindari paparan sinar matahari langsung."
+    }
+   ]
+  },
+  {
+   "halaman": "faq",
+   "nama": "umum",
+   "label": "Pertanyaan: kategori ketiga (Informasi Umum)",
+   "petunjuk": "Tiap item satu pertanyaan beserta jawabannya. Tambah, hapus, atau ubah urutannya sesuka Anda.",
+   "daftar": true,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Pertanyaan",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Jawaban",
+     "jenis": "teks_panjang"
+    }
+   ],
+   "item": [
+    {
+     "judul": "Jam operasional layanan pelanggan?",
+     "deskripsi": "Customer service kami aktif Senin-Jumat pukul 08.00-17.00 WIB and Sabtu pukul 08.00-12.00 WIB. Di luar jam tersebut, silakan tinggalkan pesan via WhatsApp."
+    },
+    {
+     "judul": "Bagaimana jika saya kehilangan informasi pesanan atau nomor pesanan?",
+     "deskripsi": "Silakan masukkan nomor WhatsApp yang digunakan saat melakukan pemesanan untuk menemukan kembali informasi pesanan Anda, termasuk nomor pesanan, detail produk, total pembayaran, alamat pengiriman, dan status pesanan."
+    },
+    {
+     "judul": "Dimana lokasi sawah dan pabrik pengolahan Rejonik?",
+     "deskripsi": "Sawah kami berlokasi di Desa Sumberejo, Kecamatan Panji, Kabupaten Situbondo, Timur. Pabrik pengolahan berada di area yang sama untuk menjaga kesegaran produk."
+    }
+   ]
+  },
+  {
+   "halaman": "faq",
+   "nama": "bantuan",
+   "label": "Ajakan 'Masih ada pertanyaan?'",
+   "petunjuk": "Blok di bagian bawah halaman FAQ. Tombol WhatsApp memakai nomor di Umum > Kontak & alamat.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Penjelasan",
+     "jenis": "teks_panjang"
+    },
+    {
+     "nama": "data.tombol_kontak",
+     "label": "Tombol ke halaman Kontak",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.tombol_wa",
+     "label": "Tombol WhatsApp (layar lebar)",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.tombol_wa_pendek",
+     "label": "Tombol WhatsApp (layar kecil)",
+     "jenis": "teks"
+    }
+   ],
+   "item": [
+    {
+     "judul": "Masih ada pertanyaan yang belum dijawab?",
+     "deskripsi": "Tim kami akan siap membantu menjawab pertanyaan Anda yang masih belum dijawab oleh kami.",
+     "data": {
+      "tombol_kontak": "Hubungi Kami",
+      "tombol_wa": "Hubungi Via WhatsApp",
+      "tombol_wa_pendek": "WhatsApp"
+     }
+    }
+   ]
+  },
+  {
+   "halaman": "umum",
+   "nama": "situs",
+   "label": "Identitas situs",
+   "petunjuk": "Nama situs, logo di menu atas, ikon tab browser, dan tulisan tombol login admin.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Nama situs",
+     "jenis": "teks"
+    },
+    {
+     "nama": "gambar",
+     "label": "Logo (menu atas)",
+     "jenis": "gambar"
+    },
+    {
+     "nama": "gambar2",
+     "label": "Ikon tab browser (favicon)",
+     "jenis": "gambar"
+    },
+    {
+     "nama": "data.tombol_admin",
+     "label": "Tulisan tombol login admin",
+     "jenis": "teks"
+    }
+   ],
+   "item": [
+    {
+     "gambar": "brand-brand-logo.png",
+     "data": {
+      "tombol_admin": "Login Admin"
+     },
+     "judul": "Sumberejo Organik",
+     "gambar2": "img-hinabobok2.webp"
+    }
+   ]
+  },
+  {
+   "halaman": "umum",
+   "nama": "menu",
+   "label": "Menu navigasi",
+   "petunjuk": "Tulisan menu di bagian atas dan di footer. Halaman tujuan tiap menu tetap.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Tulisan menu",
+     "jenis": "teks"
+    }
+   ],
+   "item": [
+    {
+     "judul": "Beranda"
+    },
+    {
+     "judul": "Produk"
+    },
+    {
+     "judul": "Keunggulan"
+    },
+    {
+     "judul": "Sertifikat"
+    },
+    {
+     "judul": "Tentang Kami"
+    },
+    {
+     "judul": "Kontak"
+    }
+   ]
+  },
+  {
+   "halaman": "umum",
+   "nama": "kontak",
+   "label": "Kontak & alamat",
+   "petunjuk": "Diisi sekali, dipakai di footer, halaman Kontak, dan halaman lain yang menampilkan kontak.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "data.alamat",
+     "label": "Alamat lengkap",
+     "jenis": "teks_panjang"
+    },
+    {
+     "nama": "data.telepon",
+     "label": "Nomor telepon",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.whatsapp",
+     "label": "Nomor WhatsApp",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.email",
+     "label": "Email",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.jam_operasional",
+     "label": "Jam operasional",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.jam_ambil",
+     "label": "Jam pengambilan pesanan (halaman pesan)",
+     "jenis": "teks"
+    }
+   ],
+   "item": [
+    {
+     "data": {
+      "alamat": "Desa Krajan Mimbaan, Kec. Panji, Kab. Situbondo, Jawa Timur 68323",
+      "telepon": "080-5432-6468",
+      "email": "berasrejonik@gmail.com",
+      "jam_operasional": "Senin - Jumat, 08.00 - 17.00 WIB",
+      "whatsapp": "0895-3471-47286",
+      "jam_ambil": "Senin - Sabtu, 08.00 - 16.00 WIB"
+     }
+    }
+   ]
+  },
+  {
+   "halaman": "umum",
+   "nama": "sosmed",
+   "label": "Media sosial",
+   "petunjuk": "Ikon Facebook, TikTok, dan Instagram di footer. Isi alamat akunnya (https://...); bila kosong ikon tidak menuju ke mana pun.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Nama",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.url",
+     "label": "Alamat akun (https://...)",
+     "jenis": "url"
+    }
+   ],
+   "item": [
+    {
+     "judul": "Facebook"
+    },
+    {
+     "judul": "TikTok"
+    },
+    {
+     "judul": "Instagram"
+    }
+   ]
+  },
+  {
+   "halaman": "umum",
+   "nama": "footer",
+   "label": "Footer: judul kolom & tombol",
+   "petunjuk": "Tulisan tetap di footer.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "data.judul_kontak",
+     "label": "Judul kolom kontak",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.judul_sosmed",
+     "label": "Judul kolom media sosial",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.judul_navigasi",
+     "label": "Judul kolom navigasi",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.judul_layanan",
+     "label": "Judul kolom layanan",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.tombol_faq",
+     "label": "Tombol FAQ (layar lebar)",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.tombol_faq_pendek",
+     "label": "Tombol FAQ (layar kecil)",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.tombol_bantuan",
+     "label": "Tombol bantuan (layar lebar)",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.tombol_bantuan_pendek",
+     "label": "Tombol bantuan (layar kecil)",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.hak_cipta",
+     "label": "Awal baris hak cipta",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.hak_cipta_akhir",
+     "label": "Akhir baris hak cipta",
+     "jenis": "teks"
+    }
+   ],
+   "item": [
+    {
+     "data": {
+      "judul_kontak": "Contact Us",
+      "judul_sosmed": "Follow Us",
+      "judul_navigasi": "Navigations",
+      "judul_layanan": "Services",
+      "tombol_faq": "Frequently Asked Questions",
+      "tombol_faq_pendek": "FAQ",
+      "tombol_bantuan": "Help Support",
+      "tombol_bantuan_pendek": "Help",
+      "hak_cipta": "© 2026",
+      "hak_cipta_akhir": ". All Rights Reserved"
+     }
+    }
+   ]
+  },
+  {
+   "halaman": "umum",
+   "nama": "ajakan_pesan",
+   "label": "Ajakan memesan (di atas footer)",
+   "petunjuk": "Blok hijau 'Tertarik dengan Rejonik?' yang muncul di bawah hampir semua halaman.",
+   "daftar": false,
+   "kolom": [
+    {
+     "nama": "judul",
+     "label": "Awal judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "subjudul",
+     "label": "Kata yang disorot",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.tanda",
+     "label": "Akhir judul",
+     "jenis": "teks"
+    },
+    {
+     "nama": "deskripsi",
+     "label": "Kalimat pertama",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.kalimat2",
+     "label": "Kalimat kedua",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.label_pesan",
+     "label": "Tulisan di atas tombol",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.tombol_situs",
+     "label": "Tombol pesan di situs",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.tombol_toko",
+     "label": "Tombol toko online",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.url_toko",
+     "label": "Alamat toko online (Shopee)",
+     "jenis": "url"
+    }
+   ],
+   "item": [
+    {
+     "judul": "Tertarik dengan",
+     "subjudul": "Rejonik",
+     "deskripsi": "Anda dapat menikmati beras alami dan sehat",
+     "data": {
+      "tanda": "?",
+      "kalimat2": "Segera pesan beras Rejonik untuk keluarga sehat anda",
+      "label_pesan": "Pesan Sekarang Melalui :",
+      "tombol_situs": "Pesan di Situs",
+      "tombol_toko": "Shopee",
+      "url_toko": "https://shopee.co.id/Beras-Organik-Rejonik-(Sumberejo-Organik)-100-Alami-Sehat-1kg-i.37236857.42632798351?extraParams=%7B%22display_model_id%22%3A356243430169%2C%22model_selection_logic%22%3A3%7D"
+     }
+    }
+   ]
+  },
+  {
+   "halaman": "umum",
+   "nama": "produk_bawaan",
+   "label": "Foto cadangan produk",
+   "daftar": false,
+   "petunjuk": "Dipakai di kartu produk bila sebuah produk belum diberi foto di menu Produk & Varian.",
+   "kolom": [
+    {
+     "nama": "gambar",
+     "label": "Foto cadangan",
+     "jenis": "gambar"
+    }
+   ],
+   "item": [
+    {
+     "gambar": "product-beras.webp"
+    }
+   ]
+  }
+ ],
+ "media": {
+  "about-kisah-kami-1.webp": {
+   "asli": "Kisah_Kami_1.png",
+   "alt": "Why choose Us?"
+  },
+  "about-kisah-kami-2.webp": {
+   "asli": "Kisah_Kami_2.png",
+   "alt": "Why choose Us?"
+  },
+  "about-malam-part-2.webp": {
+   "asli": "malam_part_2.png",
+   "alt": null
+  },
+  "about-mengapa-pilih-kami.webp": {
+   "asli": "Mengapa_Pilih_Kami.png",
+   "alt": "Why choose Us?"
+  },
+  "about-sawah.webp": {
+   "asli": "sawah.jpg",
+   "alt": "Sawah"
+  },
+  "advantages-bebas-kimia.svg": {
+   "asli": "Bebas-kimia.svg",
+   "alt": "Tanpa Kimia"
+  },
+  "advantages-dari-petani.svg": {
+   "asli": "Dari-Petani.svg",
+   "alt": "Petani"
+  },
+  "advantages-higienis.webp": {
+   "asli": "Higienis.png",
+   "alt": "Higienis"
+  },
+  "advantages-img-asli-organik.png": {
+   "asli": "Asli-Organik.png",
+   "alt": "Organik"
+  },
+  "advantages-img-harga-terjangkau.webp": {
+   "asli": "Harga-Terjangkau.png",
+   "alt": "Terjangkau"
+  },
+  "advantages-img-kemasan-higienis.webp": {
+   "asli": "Kemasan-Higienis.png",
+   "alt": "Higienis"
+  },
+  "advantages-img-langsung-dari-petani.webp": {
+   "asli": "Langsung-dari-Petani.png",
+   "alt": "Dari Petani"
+  },
+  "advantages-img-pengiriman-cepat.webp": {
+   "asli": "Pengiriman-Cepat.png",
+   "alt": "Pengiriman Cepat"
+  },
+  "advantages-img-tanpa-pestisida-kimia.webp": {
+   "asli": "Tanpa-Pestisida-Kimia.png",
+   "alt": "Bebas Kimia"
+  },
+  "advantages-organik.svg": {
+   "asli": "Organik.svg",
+   "alt": "Organik"
+  },
+  "advantages-pengiriman-cepat.svg": {
+   "asli": "Pengiriman-Cepat.svg",
+   "alt": "Pengiriman"
+  },
+  "advantages-terjangkau.svg": {
+   "asli": "Terjangkau.svg",
+   "alt": "Terjangkau"
+  },
+  "brand-beras.webp": {
+   "asli": "beras.png",
+   "alt": "brand-product"
+  },
+  "brand-brand-logo.png": {
+   "asli": "brand-logo.png",
+   "alt": "Brand"
+  },
+  "brand-padi-geming.webp": {
+   "asli": "padi-geming.png",
+   "alt": null
+  },
+  "brand-sawah-senjah.webp": {
+   "asli": "sawah-senjah.png",
+   "alt": null
+  },
+  "brand-sertifikasi-polos.webp": {
+   "asli": "Sertifikasi-polos.png",
+   "alt": null
+  },
+  "brand-wheat2.png": {
+   "asli": "wheat2.png",
+   "alt": "Deco"
+  },
+  "certificate-bpom-icon.png": {
+   "asli": "BPOM Icon.png",
+   "alt": "BPOM"
+  },
+  "certificate-bpom-logo.png": {
+   "asli": "BPOM Logo.png",
+   "alt": "BPOM"
+  },
+  "certificate-halal-indonesia-logo.png": {
+   "asli": "Halal Indonesia Logo.png",
+   "alt": "Halal"
+  },
+  "certificate-lesos.png": {
+   "asli": "LeSOS.png",
+   "alt": "LeSOS"
+  },
+  "certificate-logo-sni.svg": {
+   "asli": "Logo SNI.svg",
+   "alt": "SNI"
+  },
+  "contact-telepon-merah.webp": {
+   "asli": "Telepon_Merah.png",
+   "alt": null
+  },
+  "img-hinabobok2.webp": {
+   "asli": "hinabobok2.png",
+   "alt": "Ikon Sumberejo Organik"
+  },
+  "img-imagetest.jpg": {
+   "asli": "imagetest.jpeg",
+   "alt": null
+  },
+  "img-imagetestjpg.jpg": {
+   "asli": "imagetest.jpg.jpeg",
+   "alt": null
+  },
+  "img-littlerio.webp": {
+   "asli": "LittleRio.png",
+   "alt": null
+  },
+  "product-aromatik.webp": {
+   "asli": "Aromatik.png",
+   "alt": "Beras Aromatik"
+  },
+  "product-beras.webp": {
+   "asli": "beras.jpg",
+   "alt": "Beras Rejonik"
+  },
+  "product-merah.webp": {
+   "asli": "Merah.png",
+   "alt": "Beras Merah"
+  },
+  "product-original.webp": {
+   "asli": "Original.png",
+   "alt": "Beras Original"
+  },
+  "review-bocchiencok.png": {
+   "asli": "bocchiencok.png",
+   "alt": "customer"
+  },
+  "review-rio.png": {
+   "asli": "rio.png",
+   "alt": "customer"
+  }
+ },
+ "katalog": {
+  "kategori": "Beras",
+  "produk": [
+   {
+    "nama": "Beras Original",
+    "gambar": "product-original.webp",
+    "varian": [
+     {
+      "berat": 1,
+      "harga": 35250,
+      "stok": 100
+     }
+    ]
+   },
+   {
+    "nama": "Beras Aromatik",
+    "gambar": "product-aromatik.webp",
+    "varian": [
+     {
+      "berat": 1,
+      "harga": 35250,
+      "stok": 8
+     }
+    ]
+   },
+   {
+    "nama": "Beras Merah",
+    "gambar": "product-merah.webp",
+    "varian": [
+     {
+      "berat": 1,
+      "harga": 35250,
+      "stok": 100
+     }
+    ]
+   }
+  ]
+ }
+}

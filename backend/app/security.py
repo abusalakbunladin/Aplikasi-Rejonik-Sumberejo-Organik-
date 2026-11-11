@@ -7,7 +7,8 @@ from sqlalchemy.orm import Session
 
 from app.models import User
 
-load_dotenv()
+if not os.getenv("REJONIK_TANPA_DOTENV"):
+    load_dotenv()
 
 SECRET_KEY = os.getenv("SECRET_KEY")
 if not SECRET_KEY:
@@ -15,6 +16,12 @@ if not SECRET_KEY:
         "SECRET_KEY belum di-set. Isi SECRET_KEY di file .env dulu sebelum "
         "menjalankan aplikasi ini (dipakai buat sign JWT token login, jangan "
         "sampai kosong atau pakai nilai default yang gampang ditebak)."
+    )
+PANJANG_MIN_SECRET_KEY = 32
+if (os.getenv("APP_ENV") or "development").strip().lower() == "production" and len(SECRET_KEY.strip()) < PANJANG_MIN_SECRET_KEY:
+    raise RuntimeError(
+        f"SECRET_KEY terlalu pendek untuk APP_ENV=production (minimal {PANJANG_MIN_SECRET_KEY} karakter). "
+        "Buat yang kuat dengan:  python -c \"import secrets; print(secrets.token_hex(32))\""
     )
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60

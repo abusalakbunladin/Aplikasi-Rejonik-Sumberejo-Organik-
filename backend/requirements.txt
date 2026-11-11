@@ -9,3 +9,4 @@ PyJWT==2.15.1
 passlib[bcrypt]==1.7.4
 bcrypt==4.0.1
 python-multipart==0.0.32
+cryptography==50.0.2

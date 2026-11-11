@@ -25,6 +25,11 @@ from app.schemas import (
 TOLERANSI = 1e-6
 RENDEMEN_MIN = 0.45
 RENDEMEN_MAX = 0.80
+TOLERANSI_RENDEMEN = 1e-9
+
+
+def fmt_kg(nilai: float) -> str:
+    return f"{round(nilai, 6):.6f}".rstrip("0").rstrip(".") or "0"
 
 def get_sisa_hasil_giling(db: Session, produk_id: int) -> float:
     total_hasil = (
@@ -39,7 +44,7 @@ def get_sisa_hasil_giling(db: Session, produk_id: int) -> float:
         .filter(ProdukVarian.produk_id == produk_id)
         .scalar()
     ) or 0.0
-    return total_hasil - total_kemas
+    return round(total_hasil - total_kemas, 6)
 
 
 penerimaan_router = APIRouter(prefix="/penerimaan", tags=["Produksi - Penerimaan bahan baku"])
@@ -49,7 +54,7 @@ def list_penerimaan(db: Session = Depends(get_db), current_user: str = Depends(g
     return (
     db.query(PenerimaanBahanBaku)
     .options(selectinload(PenerimaanBahanBaku.penggilingan))
-    .order_by(PenerimaanBahanBaku.tanggal.desc())
+    .order_by(PenerimaanBahanBaku.tanggal.desc(), PenerimaanBahanBaku.id.desc())
     .all()
 )
 
@@ -100,7 +105,7 @@ penggilingan_router = APIRouter(prefix="/penggilingan", tags=["Produksi - Penggi
 
 @penggilingan_router.get("", response_model=list[PenggilinganResponse])
 def list_penggilingan(db: Session = Depends(get_db), current_user: str = Depends(get_current_user)):
-    return db.query(Penggilingan).order_by(Penggilingan.tanggal.desc()).all()
+    return db.query(Penggilingan).order_by(Penggilingan.tanggal.desc(), Penggilingan.id.desc()).all()
 
 
 @penggilingan_router.post("", response_model=PenggilinganResponse)
@@ -128,11 +133,11 @@ def create_penggilingan(
     if data.berat_masuk_kg > penerimaan.berat_sisa_kg + TOLERANSI:
         raise HTTPException(
             status_code=400,
-            detail=f"Bahan baku yang tersisa tinggal {penerimaan.berat_sisa_kg} kg",
+            detail=f"Bahan baku yang tersisa tinggal {fmt_kg(penerimaan.berat_sisa_kg)} kg",
         )
 
     rendemen = data.berat_hasil_kg / data.berat_masuk_kg if data.berat_masuk_kg else 0
-    if rendemen > RENDEMEN_MAX:
+    if rendemen > RENDEMEN_MAX + TOLERANSI_RENDEMEN:
         raise HTTPException(
             status_code=400,
             detail=(
@@ -141,7 +146,7 @@ def create_penggilingan(
                 f"Cek lagi berat masuk/hasilnya, siapa tahu salah ketik."
             ),
         )
-    if rendemen < RENDEMEN_MIN:
+    if rendemen < RENDEMEN_MIN - TOLERANSI_RENDEMEN:
         raise HTTPException(
             status_code=400,
             detail=(
@@ -192,7 +197,7 @@ def list_hasil_giling(db: Session = Depends(get_db), current_user: str = Depends
             sudah_dikemas_kg=kemas_per_produk.get(pid, 0.0),
             sisa_kg=total - kemas_per_produk.get(pid, 0.0),
         )
-        for pid, total in hasil_per_produk.items()
+        for pid, total in sorted(hasil_per_produk.items())
     ]
 
 
@@ -201,7 +206,7 @@ pengemasan_router = APIRouter(prefix="/pengemasan", tags=["Produksi - Pengemasan
 
 @pengemasan_router.get("", response_model=list[PengemasanResponse])
 def list_pengemasan(db: Session = Depends(get_db), current_user: str = Depends(get_current_user)):
-    return db.query(Pengemasan).options(selectinload(Pengemasan.varian)).order_by(Pengemasan.tanggal.desc()).all()
+    return db.query(Pengemasan).options(selectinload(Pengemasan.varian)).order_by(Pengemasan.tanggal.desc(), Pengemasan.id.desc()).all()
 
 
 @pengemasan_router.post("", response_model=PengemasanResponse)
@@ -222,8 +227,8 @@ def create_pengemasan(
         raise HTTPException(
             status_code=400,
             detail=(
-                f"Butuh {berat_dibutuhkan} kg, tapi hasil giling produk ini yang belum "
-                f"dikemas cuma {sisa} kg"
+                f"Butuh {fmt_kg(berat_dibutuhkan)} kg, tapi hasil giling produk ini yang belum "
+                f"dikemas cuma {fmt_kg(sisa)} kg"
             ),
         )
 

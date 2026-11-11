@@ -9,7 +9,7 @@ router = APIRouter(prefix="/kategori", tags=["katalog - Kategori"])
 
 @router.get("", response_model=list[KategoriResponse])
 def list_kategori(db: Session = Depends(get_db)):
-    return db.query(Kategori).all()
+    return db.query(Kategori).order_by(Kategori.id).all()
 
 @router.post("", response_model=KategoriResponse)
 def create_kategori(data: KategoriCreate, db: Session = Depends(get_db), current_user: str = Depends(get_current_user)):
