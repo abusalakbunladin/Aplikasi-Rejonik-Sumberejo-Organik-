@@ -2,6 +2,7 @@ import os
 from dotenv import load_dotenv
 from app.database import SessionLocal
 from app.models import User
+from app.peran import peran_akun_baru
 from app.security import get_password_hash
 
 load_dotenv()
@@ -18,9 +19,9 @@ else:
     if existing:
         print(f"User '{ADMIN_USERNAME}' sudah ada, tidak dibuat ulang.")
     else:
-        admin = User(username=ADMIN_USERNAME, hashed_password=get_password_hash(ADMIN_PASSWORD))
+        admin = User(username=ADMIN_USERNAME, hashed_password=get_password_hash(ADMIN_PASSWORD), peran=peran_akun_baru(db))
         db.add(admin)
         db.commit()
-        print(f"User admin '{ADMIN_USERNAME}' berhasil dibuat.")
+        print(f"User admin '{ADMIN_USERNAME}' berhasil dibuat (peran: {admin.peran}).")
 
     db.close()

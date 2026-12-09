@@ -41,8 +41,11 @@ Isi suite:
 | `test_perbaikan.py` | presisi `DOUBLE`, rendemen, `SECRET_KEY`, urutan baris, penolakan pesanan **serentak** (deadlock) |
 | `test_migrasi_mysql.py` | instalasi bersih, `alembic check`, peningkatan dari data lama, turun-naik, `manage.py siapkan/cek` |
 | `test_database_mysql.py` | alamat selain `mysql+pymysql://` ditolak, `jalankan.py`, `manage.py cadangkan` (juga dengan `mysqldump` asli) |
+| `test_snapshot_stok.py` | foto stok harian (`manage.py tutup-hari`): idempoten, catch-up/susulan, dua proses serentak, migrasi `ee9cbb01878e`, unit timer systemd |
+| `test_cadangan_terjadwal.py` | cadangan terjadwal (P4): rotasi 7/4/12 dengan waktu beku, checksum, enkripsi gpg dan salinan luar, izin 600/700, `uji-pulih` (mysql tiruan dan asli), unit timer, `deploy.sh`, dokumen |
 
 Tes `mysqldump` asli dilewati otomatis bila klien MySQL (`mysqldump` dan `mysql`) belum terpasang.
+Tes enkripsi memakai `gpg` sungguhan (kunci sekali pakai di folder sementara; dilewati bila `gpg` belum terpasang: `sudo apt install gnupg`). Tes `uji-pulih` asli membutuhkan akun uji yang boleh membuat database `rejonik_<acak>_uji` (hak `rejonik\_%` di atas sudah cukup).
 
 ## 3. Tes ujung-ke-ujung (Playwright)
 

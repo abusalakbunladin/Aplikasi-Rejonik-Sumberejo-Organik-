@@ -1,3 +1,16 @@
+"""konten situs: gambar kedua + data tambahan; tabel pesan_kontak dan pengaturan
+
+Dipakai rilis 1.1.0:
+  - konten_situs.gambar2_id : gambar kedua untuk blok yang butuh dua gambar (mis. logo + dokumen sertifikat)
+  - konten_situs.data       : kolom tambahan bernama (JSON), mis. nomor sertifikat, tautan, label tombol
+  - pesan_kontak            : pesan dari formulir Kontak di situs publik
+  - pengaturan              : catatan internal kunci-nilai (bagian konten bawaan mana yang sudah diisi)
+
+Revision ID: e5b1c7a92d40
+Revises: d7e4a9c1f3b2
+Create Date: 2026-10-17 09:30:00 (WIB)
+
+"""
 from typing import Sequence, Union
 
 from alembic import op
