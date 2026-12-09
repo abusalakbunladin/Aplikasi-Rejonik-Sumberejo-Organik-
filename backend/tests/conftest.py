@@ -1,3 +1,11 @@
+"""Fixture uji. Seluruh tes berjalan di MySQL (bukan SQLite): database yang sama jenisnya dengan production, sehingga
+kunci baris (SELECT ... FOR UPDATE), tipe kolom (DOUBLE), migrasi Alembic, dan pengurutan berperilaku seperti sungguhan.
+
+Database uji diberikan lewat TEST_DATABASE_URL, mis.
+    mysql+pymysql://rejonik_uji:SANDI@127.0.0.1:3306/rejonik_uji
+dan namanya WAJIB berakhiran _uji atau _test: seluruh isinya dihapus setiap sesi tes, jadi tes menolak berjalan di
+database lain (mis. database 'rejonik' yang berisi data sungguhan). Cara menyiapkannya ada di backend/README-TES.md.
+"""
 import os
 import tempfile
 import uuid
@@ -7,6 +15,7 @@ from types import SimpleNamespace
 import pytest
 from sqlalchemy.engine import make_url
 
+# backend/.env sungguhan (kunci rahasia dan konfigurasi lokal) tidak boleh memengaruhi tes.
 os.environ["REJONIK_TANPA_DOTENV"] = "1"
 
 PETUNJUK_DATABASE_UJI = (
@@ -49,17 +58,19 @@ os.environ["UPLOAD_DIR"] = str(_TMP / "uploads")
 os.environ["RATE_LIMIT_AKTIF"] = "false"
 os.environ["CAPTCHA_AKTIF"] = "false"
 os.environ["APP_ENV"] = "development"
-for nama in ("MEDIA_BASE_URL", "ORDER_KEDALUWARSA_JAM", "RATE_LIMIT_ORDER_MAKS", "RATE_LIMIT_LOGIN_MAKS", "RATE_LIMIT_LACAK_MAKS", "RATE_LIMIT_KONTAK_MAKS", "TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY", "FRONTEND_DIST", "ISI_AWAL"):
+for nama in ("MEDIA_BASE_URL", "ORDER_KEDALUWARSA_JAM", "ORDER_KEDALUWARSA_PEMBAYARAN_JAM", "ORDER_PENGINGAT_PEMBAYARAN_JAM", "RATE_LIMIT_ORDER_MAKS", "RATE_LIMIT_LOGIN_MAKS", "RATE_LIMIT_LACAK_MAKS", "RATE_LIMIT_CEK_MAKS", "RATE_LIMIT_KONTAK_MAKS", "RATE_LIMIT_CAPTCHA_MAKS", "CAPTCHA_BERLAKU_DETIK", "CAPTCHA_MIN_DETIK", "FRONTEND_DIST", "ISI_AWAL", "API_LAMA_AKTIF", "COOKIE_SECURE", "COOKIE_SAMESITE", "CADANGAN_DIR", "RETENSI_BULAN", "RETENSI_KEPUTUSAN_PEMILIK", "RETENSI_KONSULTAN_TERVERIFIKASI", "RETENSI_KONSULTAN_REFERENSI"):
     os.environ.pop(nama, None)
+# Tes seed memakai produk contoh seperti dulu. Perilaku bawaan (mati) diuji di test_perbaikan_lanjutan.py.
+os.environ["ISI_PRODUK_CONTOH"] = "true"
 
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, event, text
+from fastapi.testclient import TestClient  # noqa: E402
+from sqlalchemy import create_engine, event, text  # noqa: E402
 
-from app import bootstrap, rate_limit
-from app.database import Base, SessionLocal, engine
-from app.main import app
-from app.models import Kategori, Produk, ProdukVarian, User
-from app.security import get_password_hash
+from app import bootstrap, rate_limit, mutasi_stok  # noqa: E402
+from app.database import Base, SessionLocal, engine  # noqa: E402
+from app.main import app  # noqa: E402
+from app.models import PERAN_ADMIN, PERAN_PEMILIK, Kategori, Produk, ProdukVarian, User  # noqa: E402
+from app.security import get_password_hash  # noqa: E402
 
 assert engine.dialect.name in ("mysql", "mariadb"), "tes hanya boleh memakai MySQL"
 assert engine.url.database.lower().endswith(("_uji", "_test"))
@@ -67,6 +78,8 @@ assert engine.url.database.lower().endswith(("_uji", "_test"))
 
 @event.listens_for(engine, "connect")
 def _batasi_tunggu_kunci(koneksi, _):
+    """Kunci yang tersangkut (tes bocor transaksi) membuat tes gagal dalam detik, bukan menggantung sampai batas
+    bawaan MySQL (metadata lock: 1 tahun)."""
     kursor = koneksi.cursor()
     kursor.execute("SET SESSION lock_wait_timeout = 20")
     kursor.execute("SET SESSION innodb_lock_wait_timeout = 20")
@@ -74,6 +87,7 @@ def _batasi_tunggu_kunci(koneksi, _):
 
 
 def hapus_semua_tabel(eng=engine):
+    """Hapus SEMUA tabel di database yang ditunjuk `eng` (termasuk alembic_version)."""
     with eng.begin() as k:
         k.execute(text("SET FOREIGN_KEY_CHECKS = 0"))
         try:
@@ -85,6 +99,8 @@ def hapus_semua_tabel(eng=engine):
 
 @pytest.fixture(scope="session", autouse=True)
 def skema_uji():
+    """Skema dibuat SEKALI per sesi lewat migrasi Alembic yang sama dengan production (alembic upgrade head), bukan dari
+    model. Jadi migrasi dari database kosong ikut teruji di setiap pemanggilan pytest."""
     hapus_semua_tabel()
     bootstrap.siapkan_database()
     yield
@@ -92,6 +108,7 @@ def skema_uji():
 
 @pytest.fixture(autouse=True)
 def db_bersih(skema_uji):
+    """Kosongkan semua tabel data (alembic_version dibiarkan) dan setel ulang AUTO_INCREMENT sebelum tiap tes."""
     with engine.begin() as k:
         k.execute(text("SET FOREIGN_KEY_CHECKS = 0"))
         try:
@@ -99,18 +116,24 @@ def db_bersih(skema_uji):
                 k.execute(text(f"TRUNCATE TABLE `{tabel.name}`"))
         finally:
             k.execute(text("SET FOREIGN_KEY_CHECKS = 1"))
-    for pembatas in (rate_limit.batasi_order, rate_limit.batasi_login, rate_limit.batasi_lacak, rate_limit.batasi_kontak):
+    for pembatas in (rate_limit.batasi_order, rate_limit.batasi_login, rate_limit.batasi_lacak, rate_limit.batasi_cek, rate_limit.batasi_kontak, rate_limit.batasi_captcha):
         pembatas._catatan.clear()
+    rate_limit.batasi_cek_telepon._catatan.clear()
     yield
 
 
 @pytest.fixture()
 def db_sementara():
+    """Database MySQL kosong sementara di server yang sama (nama rejonik_<acak>_uji), dihapus setelah tes.
+
+    Untuk tes yang membangun/menaikkan/menurunkan skema (migrasi, manage.py siapkan) tanpa mengganggu database
+    uji bersama. Berisi: nama, url (lengkap dengan sandi, untuk DATABASE_URL proses lain), engine.
+    """
     nama = f"rejonik_{uuid.uuid4().hex[:8]}_uji"
     try:
         with engine.begin() as k:
             k.execute(text(f"CREATE DATABASE `{nama}` CHARACTER SET utf8mb4"))
-    except Exception as e:
+    except Exception as e:  # pragma: no cover - hanya bila hak akses pengguna uji kurang
         pytest.fail(
             "Tes ini membuat database sementara di server uji, tetapi pengguna di TEST_DATABASE_URL tidak boleh "
             "membuatnya. Beri hak pada semua database berawalan rejonik_:\n"
@@ -129,26 +152,53 @@ def db_sementara():
 
 @pytest.fixture()
 def klien():
+    """Klien untuk API: alamat relatif otomatis berawalan /api (mis. klien.get("/produk") -> GET /api/produk)."""
     return TestClient(app, base_url="http://testserver/api")
 
 
 @pytest.fixture()
 def situs():
+    """Klien tanpa awalan, untuk alamat di luar API (halaman situs, berkas gambar di /api/uploads)."""
     return TestClient(app)
 
 
-@pytest.fixture()
-def admin(klien):
+def _masuk(klien, username, sandi, peran):
+    """Buat akun berperan `peran`, masuk, dan kembalikan header Authorization-nya."""
     with SessionLocal() as db:
-        db.add(User(username="admin", hashed_password=get_password_hash("Rahasia#123")))
+        db.add(User(username=username, hashed_password=get_password_hash(sandi), peran=peran))
         db.commit()
-    r = klien.post("/login", data={"username": "admin", "password": "Rahasia#123"})
+    r = klien.post("/login", data={"username": username, "password": sandi})
     assert r.status_code == 200, r.text
+    # Login juga memasang cookie sesi di klien ini. Kosongkan: tes memakai header Authorization secara eksplisit, jadi
+    # tes "tanpa login -> 401" tidak boleh diam-diam terautentikasi oleh cookie. Alur cookie diuji terpisah.
+    klien.cookies.clear()
     return {"Authorization": f"Bearer {r.json()['access_token']}"}
 
 
 @pytest.fixture()
+def admin(klien):
+    """Akun "admin" yang berperan PEMILIK (P16): satu-satunya akun pada instalasi biasa adalah pemilik, jadi tes lama yang memakai
+    fixture ini tetap mewakili pemilik yang melakukan tindakannya. Untuk admin biasa (tanpa hak pemilik) pakai `admin_biasa`."""
+    return _masuk(klien, "admin", "Rahasia#123", PERAN_PEMILIK)
+
+
+@pytest.fixture()
+def buat_akun(klien):
+    """Pabrik akun tambahan: buat_akun("nama", "pemilik" | "admin") -> header Authorization-nya."""
+    def _buat(username, peran, sandi="Rahasia#789"):
+        return _masuk(klien, username, sandi, peran)
+    return _buat
+
+
+@pytest.fixture()
+def admin_biasa(klien, admin):
+    """Akun "staf" berperan ADMIN biasa. Bergantung pada `admin` supaya sistem selalu punya pemilik, seperti di dunia nyata."""
+    return _masuk(klien, "staf", "Rahasia#456", PERAN_ADMIN)
+
+
+@pytest.fixture()
 def varian():
+    """Produk 'Original' dengan satu varian 1 kg: Rp35.000, stok 50."""
     with SessionLocal() as db:
         kategori = Kategori(nama="Beras")
         db.add(kategori)
@@ -156,7 +206,11 @@ def varian():
         produk = Produk(nama="Original", kategori_id=kategori.id)
         db.add(produk)
         db.flush()
-        v = ProdukVarian(produk_id=produk.id, berat=1.0, harga=35000, stok=50)
+        v = ProdukVarian(produk_id=produk.id, berat=1.0, harga=35000)
         db.add(v)
+        db.flush()
+        mutasi_stok.ubah_stok(
+            db, v.id, 50, "saldo_awal", rujukan_jenis="fixture", rujukan_id=v.id, oleh="tes",
+        )
         db.commit()
         return {"produk_id": produk.id, "id": v.id}

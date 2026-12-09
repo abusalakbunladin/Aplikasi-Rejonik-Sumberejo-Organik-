@@ -1,13 +1,22 @@
+# Rahasia: jangan pernah di-commit (contoh yang aman ada di .env.example)
 .env
 .env.*
 !.env.example
 
+# Salah nama / salinan berkas rahasia (mis. "env" tanpa titik, "a.env", "backend.env", ".env.bak") juga tidak boleh ter-commit.
+# Contoh yang aman (*.env.example) tetap boleh.
+env
+*.env
+!*.env.example
+
+# Python
 venv/
 .venv/
 __pycache__/
 *.pyc
 .pytest_cache/
 
+# Berkas unggahan; dan sisa berkas database lokal dari versi lama (aplikasi ini hanya memakai MySQL)
 data/
 *.db
 *.db-wal

@@ -13,7 +13,9 @@ router = APIRouter(prefix="/pesan-kontak", tags=["Pesan Kontak"])
 
 @router.post("", dependencies=[Depends(batasi_kontak), Depends(wajib_captcha)])
 def kirim_pesan(data: PesanKontakCreate, db: Session = Depends(get_db)):
+    """Publik. Dipakai formulir di halaman Kontak. CAPTCHA mengikuti pengaturan CAPTCHA_AKTIF seperti pemesanan."""
     if data.situs_web:
+        # Kolom jebakan terisi = hampir pasti bot. Pura-pura berhasil supaya bot tidak mencoba cara lain.
         return {"pesan": "Terima kasih, pesan Anda sudah kami terima."}
     db.add(PesanKontak(nama=data.nama, kontak=data.kontak, subjek=data.subjek, pesan=data.pesan))
     db.commit()

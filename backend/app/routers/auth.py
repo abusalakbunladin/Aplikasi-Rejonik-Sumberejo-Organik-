@@ -1,17 +1,164 @@
-from fastapi import APIRouter, Depends, HTTPException
+import os
+
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
-from app.deps import get_db
+from app.captcha import wajib_captcha_login
+from app.deps import get_current_user, get_current_customer, get_db, peran_pengguna
 from app.rate_limit import batasi_login
-from app.security import authenticate_user, create_access_token
-
+from app.security import ACCESS_TOKEN_EXPIRE_MINUTES, COOKIE_SESI, COOKIE_SESI_PELANGGAN, authenticate_user, create_access_token, get_password_hash, verify_password, _HASH_PALSU
+from app.models import Pelanggan
+from app.schemas import PelangganDaftar, PelangganMasuk, PelangganProfilUpdate
 router = APIRouter(tags=["Auth"])
 
-@router.post("/login", dependencies=[Depends(batasi_login)])
-def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+
+def _samesite() -> str:
+    nilai = (os.getenv("COOKIE_SAMESITE") or "strict").strip().lower()
+    return nilai if nilai in ("strict", "lax", "none") else "strict"
+
+
+def _secure(request: Request) -> bool:
+    """Cookie Secure hanya dikirim lewat HTTPS. Bawaan 'auto': ikut skema permintaan (di belakang nginx: header
+    X-Forwarded-Proto), supaya situs yang dibuka lewat http://IP-SERVER tetap bisa login. COOKIE_SECURE=true/false
+    memaksa. SameSite=None mewajibkan Secure."""
+    pilihan = (os.getenv("COOKIE_SECURE") or "auto").strip().lower()
+    if _samesite() == "none" or pilihan == "true":
+        return True
+    if pilihan == "false":
+        return False
+    return request.url.scheme == "https"
+
+
+@router.post("/login", dependencies=[Depends(batasi_login), Depends(wajib_captcha_login)])
+def login(request: Request, response: Response, form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
     user = authenticate_user(db, form_data.username, form_data.password)
     if not user:
         raise HTTPException(status_code=401, detail="Username atau password salah")
     token = create_access_token({"sub": user.username})
-    return {"access_token": token, "token_type": "bearer"}
+    # Panel admin memakai cookie ini (HttpOnly: tidak terbaca skrip halaman). Token di badan jawaban tetap ada untuk
+    # Postman/skrip yang memakai header Authorization.
+    response.set_cookie(
+        COOKIE_SESI, token, max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60, httponly=True,
+        secure=_secure(request), samesite=_samesite(), path="/api",
+    )
+    return {"access_token": token, "token_type": "bearer", "peran": user.peran}
+
+
+
+
+@router.post("/logout")
+def logout(request: Request, response: Response):
+    response.delete_cookie(COOKIE_SESI, path="/api", httponly=True, secure=_secure(request), samesite=_samesite())
+    return {"pesan": "Berhasil keluar"}
+
+
+@router.get("/sesi")
+def sesi(username: str = Depends(get_current_user)):
+    """Admin: apakah sesi login (cookie atau token) masih berlaku, beserta perannya ("pemilik" atau "admin", dibaca dari database saat ini).
+    Dipakai panel admin saat dimuat. Peran hanya untuk menyembunyikan tombol; penegaknya server (deps.butuh_pemilik)."""
+    return {"username": username, "peran": peran_pengguna(username)}
+
+
+def _set_cookie_pelanggan(request: Request, response: Response, token: str) -> None:
+    response.set_cookie(
+        COOKIE_SESI_PELANGGAN, token, max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60, httponly=True,
+        secure=_secure(request), samesite=_samesite(), path="/api",
+    )
+
+
+def _data_pelanggan(pelanggan: Pelanggan) -> dict:
+    return {
+        "id": pelanggan.id,
+        "nama": pelanggan.nama,
+        "no_telepon": pelanggan.no_telepon,
+        "provinsi": pelanggan.provinsi,
+        "kota": pelanggan.kota,
+        "kecamatan": pelanggan.kecamatan,
+        "kode_pos": pelanggan.kode_pos,
+        "nama_jalan": pelanggan.nama_jalan,
+        "detail_lainnya": pelanggan.detail_lainnya,
+    }
+
+
+@router.post("/pelanggan/daftar", dependencies=[Depends(batasi_login), Depends(wajib_captcha_login)])
+def daftar_pelanggan(data: PelangganDaftar, request: Request, response: Response, db: Session = Depends(get_db)):
+    """Pembuatan akun pelanggan publik. Akun ini hanya dapat membuat dan melihat pesanan miliknya."""
+    if db.query(Pelanggan.id).filter(Pelanggan.no_telepon == data.no_telepon).first():
+        raise HTTPException(status_code=409, detail="Nomor WhatsApp sudah terdaftar. Silakan masuk ke akun Anda.")
+    pelanggan = Pelanggan(nama=data.nama, no_telepon=data.no_telepon, hashed_password=get_password_hash(data.password))
+    db.add(pelanggan)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Nomor WhatsApp sudah terdaftar. Silakan masuk ke akun Anda.") from None
+    db.refresh(pelanggan)
+    _set_cookie_pelanggan(request, response, create_access_token({"sub": str(pelanggan.id), "jenis": "pelanggan"}))
+    return _data_pelanggan(pelanggan)
+
+
+@router.post("/pelanggan/masuk", dependencies=[Depends(batasi_login), Depends(wajib_captcha_login)])
+def masuk_pelanggan(data: PelangganMasuk, request: Request, response: Response, db: Session = Depends(get_db)):
+    pelanggan = db.query(Pelanggan).filter(Pelanggan.no_telepon == data.no_telepon).first()
+    if pelanggan is None:
+        verify_password(data.password, _HASH_PALSU)
+        raise HTTPException(status_code=401, detail="Nomor WhatsApp atau kata sandi salah")
+    if not verify_password(data.password, pelanggan.hashed_password):
+        raise HTTPException(status_code=401, detail="Nomor WhatsApp atau kata sandi salah")
+    _set_cookie_pelanggan(request, response, create_access_token({"sub": str(pelanggan.id), "jenis": "pelanggan"}))
+    return _data_pelanggan(pelanggan)
+
+
+@router.get("/pelanggan/sesi")
+def sesi_pelanggan(request: Request):
+    """Pemeriksaan sesi boleh dipanggil dari halaman publik saat pengunjung belum masuk."""
+    try:
+        pelanggan = get_current_customer(request)
+    except HTTPException as error:
+        if error.status_code == 401:
+            return {"masuk": False}
+        raise
+    return {"masuk": True, **_data_pelanggan(pelanggan)}
+
+
+@router.patch("/pelanggan/profil")
+def perbarui_profil_pelanggan(
+    data: PelangganProfilUpdate,
+    pelanggan_sesi: Pelanggan = Depends(get_current_customer),
+    db: Session = Depends(get_db),
+):
+    """Perbarui telepon login dan alamat utama pelanggan. Perubahan telepon memerlukan kata sandi saat ini."""
+    pelanggan = db.query(Pelanggan).filter(Pelanggan.id == pelanggan_sesi.id).with_for_update().first()
+    if pelanggan is None:
+        raise HTTPException(status_code=401, detail="Sesi pelanggan tidak valid atau sudah berakhir")
+
+    telepon_berubah = data.no_telepon != pelanggan.no_telepon
+    if telepon_berubah:
+        if not data.password_lama or not verify_password(data.password_lama, pelanggan.hashed_password):
+            raise HTTPException(status_code=400, detail="Kata sandi saat ini diperlukan untuk mengganti nomor WhatsApp")
+        nomor_dipakai = db.query(Pelanggan.id).filter(
+            Pelanggan.no_telepon == data.no_telepon,
+            Pelanggan.id != pelanggan.id,
+        ).first()
+        if nomor_dipakai:
+            raise HTTPException(status_code=409, detail="Nomor WhatsApp sudah digunakan akun lain")
+        pelanggan.no_telepon = data.no_telepon
+
+    for nama_field in ("provinsi", "kota", "kecamatan", "kode_pos", "nama_jalan", "detail_lainnya"):
+        setattr(pelanggan, nama_field, getattr(data, nama_field))
+
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Nomor WhatsApp sudah digunakan akun lain") from None
+    db.refresh(pelanggan)
+    return _data_pelanggan(pelanggan)
+
+
+@router.post("/pelanggan/keluar")
+def keluar_pelanggan(request: Request, response: Response):
+    response.delete_cookie(COOKIE_SESI_PELANGGAN, path="/api", httponly=True, secure=_secure(request), samesite=_samesite())
+    return {"pesan": "Berhasil keluar"}

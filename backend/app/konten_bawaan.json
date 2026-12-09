@@ -203,32 +203,32 @@
    "item": [
     {
      "judul": "Organik",
-     "deskripsi": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Reiciendis vitae deserunt beatae soluta quo autem natus odio ipsum ut expedita error labore corporis pariatur vel nemo, ab necessitatibus iste modi.",
+     "deskripsi": "Beras organik bersertifikat yang ditanam dan diproses dengan perhatian pada mutu.",
      "gambar": "advantages-organik.svg"
     },
     {
      "judul": "Bebas Bahan Kimia",
-     "deskripsi": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Reiciendis vitae deserunt beatae soluta quo autem natus odio ipsum ut expedita error labore corporis pariatur vel nemo, ab necessitatibus iste modi.",
+     "deskripsi": "Budidaya menggunakan cara alami untuk menjaga kualitas beras dan lahan.",
      "gambar": "advantages-bebas-kimia.svg"
     },
     {
      "judul": "Kemasan Higienis",
-     "deskripsi": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Reiciendis vitae deserunt beatae soluta quo autem natus odio ipsum ut expedita error labore corporis pariatur vel nemo, ab necessitatibus iste modi.",
+     "deskripsi": "Kemasan higienis membantu menjaga kebersihan beras hingga sampai ke rumah.",
      "gambar": "advantages-higienis.webp"
     },
     {
      "judul": "Langsung Dari Petani",
-     "deskripsi": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Reiciendis vitae deserunt beatae soluta quo autem natus odio ipsum ut expedita error labore corporis pariatur vel nemo, ab necessitatibus iste modi.",
+     "deskripsi": "Beras berasal dari kemitraan petani lokal Sumberejo dengan proses terjaga.",
      "gambar": "advantages-dari-petani.svg"
     },
     {
      "judul": "Harga Terjangkau",
-     "deskripsi": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Reiciendis vitae deserunt beatae soluta quo autem natus odio ipsum ut expedita error labore corporis pariatur vel nemo, ab necessitatibus iste modi.",
+     "deskripsi": "Beras berkualitas dengan harga yang bersahabat untuk kebutuhan keluarga.",
      "gambar": "advantages-terjangkau.svg"
     },
     {
      "judul": "Pengiriman Cepat",
-     "deskripsi": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Reiciendis vitae deserunt beatae soluta quo autem natus odio ipsum ut expedita error labore corporis pariatur vel nemo, ab necessitatibus iste modi.",
+     "deskripsi": "Pesanan dikemas rapi dan dikirim melalui layanan yang tersedia.",
      "gambar": "advantages-pengiriman-cepat.svg"
     }
    ]
@@ -270,7 +270,7 @@
     {
      "subjudul": "About Us",
      "judul": "Kelompok Tani Bahagia",
-     "deskripsi": "Lorem ipsum dolor sit amet consectetur adipisicing elit. Ea, nemo incidunt qui reprehenderit atque quia accusantium animi ipsam consequuntur voluptatem fuga dolorum hic quibusdam? Omnis enim praesentium assumenda sit. Eaque cum voluptatum consequatur nemo aliquam quibusdam tempora! Delectus eum, nihil, ipsa explicabo suscipit exercitationem, fuga veniam possimus natus magni vel voluptatum quis commodi ducimus. Officia, deleniti amet. Ad temporibus iusto est pariatur magnam nihil, quod, recusandae obcaecati optio laboriosam veniam, consectetur dicta aspernatur ducimus eaque magni praesentium et consequatur? Dolorum unde maxime eveniet neque vel, itaque tempore eaque ab ex ipsam cupiditate natus quam animi vero modi est at labore!",
+      "deskripsi": "Kelompok Tani Bahagia menghadirkan beras organik Rejonik dengan perhatian pada mutu dan kenyamanan keluarga.",
      "gambar": "about-sawah.webp",
      "data": {
       "label_sejarah": "Sejarah"
@@ -315,8 +315,9 @@
    "halaman": "home",
    "nama": "sertifikasi",
    "label": "Sertifikasi: empat kartu",
-   "petunjuk": "Empat kartu sertifikat di beranda. Daftar lengkap sertifikat ada di halaman Sertifikat.",
-   "daftar": false,
+    "petunjuk": "Kartu sertifikat beranda dapat ditambah atau dihapus. Maksimal 4 kartu.",
+    "daftar": true,
+    "maks_item": 4,
    "kolom": [
     {
      "nama": "judul",
@@ -342,23 +343,23 @@
    "item": [
     {
      "judul": "SNI",
-     "deskripsi": "Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ut ipsam aspernatur ex alias sequi. Ab recusandae reiciendis eveniet. Repudiandae, laboriosam.",
+     "deskripsi": "Sertifikasi mendukung mutu dan proses produk Rejonik.",
      "gambar": "certificate-logo-sni.svg"
     },
     {
      "judul": "Halal",
-     "deskripsi": "Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ut ipsam aspernatur ex alias sequi. Ab recusandae reiciendis eveniet. Repudiandae, laboriosam.",
+     "deskripsi": "Sertifikasi mendukung mutu dan proses produk Rejonik.",
      "gambar": "certificate-halal-indonesia-logo.png"
     },
     {
      "judul": "BPOM",
-     "deskripsi": "Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ut ipsam aspernatur ex alias sequi. Ab recusandae reiciendis eveniet. Repudiandae, laboriosam.",
+     "deskripsi": "Sertifikasi mendukung mutu dan proses produk Rejonik.",
      "gambar": "certificate-bpom-logo.png",
      "gambar2": "certificate-bpom-icon.png"
     },
     {
      "judul": "LeSOS",
-     "deskripsi": "Lorem ipsum dolor, sit amet consectetur adipisicing elit. Ut ipsam aspernatur ex alias sequi. Ab recusandae reiciendis eveniet. Repudiandae, laboriosam.",
+     "deskripsi": "Sertifikasi mendukung mutu dan proses produk Rejonik.",
      "gambar": "certificate-lesos.png"
     }
    ]
@@ -392,8 +393,9 @@
    "halaman": "home",
    "nama": "ulasan",
    "label": "Ulasan pelanggan (tiga kartu)",
-   "petunjuk": "Tiga kartu ulasan pelanggan di beranda.",
-   "daftar": false,
+    "petunjuk": "Kartu ulasan pelanggan dapat ditambah atau dihapus. Maksimal 3 kartu.",
+    "daftar": true,
+    "maks_item": 3,
    "kolom": [
     {
      "nama": "judul",
@@ -420,19 +422,19 @@
     {
      "judul": "Bocchi Guy",
      "subjudul": "31/02/2045",
-     "deskripsi": "Lorem ipsum dolor sit, amet consectetur adipisicing elit. Doloremque blanditiis porro omnis quaerat unde fugit laudantium, totam, quos placeat magnam veniam voluptatem optio et ipsum?",
+     "deskripsi": "Berasnya pulen, bersih, dan cocok untuk hidangan keluarga. Pengiriman juga rapi.",
      "gambar": "review-bocchiencok.png"
     },
     {
      "judul": "Rio Guy",
      "subjudul": "31/02/2045",
-     "deskripsi": "Lorem ipsum dolor sit, amet consectetur adipisicing elit. Doloremque blanditiis porro omnis quaerat unde fugit laudantium, totam, quos placeat magnam veniam voluptatem optio et ipsum?",
+     "deskripsi": "Berasnya pulen, bersih, dan cocok untuk hidangan keluarga. Pengiriman juga rapi.",
      "gambar": "review-rio.png"
     },
     {
      "judul": "Bocchi Guy",
      "subjudul": "31/02/2045",
-     "deskripsi": "Lorem ipsum dolor sit, amet consectetur adipisicing elit. Doloremque blanditiis porro omnis quaerat unde fugit laudantium, totam, quos placeat magnam veniam voluptatem optio et ipsum?",
+     "deskripsi": "Berasnya pulen, bersih, dan cocok untuk hidangan keluarga. Pengiriman juga rapi.",
      "gambar": "review-bocchiencok.png"
     }
    ]
@@ -926,37 +928,37 @@
    "item": [
     {
      "judul": "100% Organik",
-     "deskripsi": "Beras kami diproduksi dari varietas unggul yang ditanam sepenuhnya dengan pupuk alami tanpa campuran bahan kimia. Mengandung serat alami serta kaebohidrat kompleks yang dicerna secara berkala, membantu menjaga tingkat gula darah tetap stabil, melancarkan pencernaan, dan memberikan energi berkelanjutan tanpa efek lemas.",
+     "deskripsi": "Beras ditanam dengan pupuk alami dan diproses tanpa bahan kimia sintetis. Setiap tahap dijaga agar mutu dan rasa beras tetap baik.",
      "gambar": "advantages-organik.svg",
      "gambar2": "advantages-img-asli-organik.png"
     },
     {
      "judul": "Tanpa Pestisida Kimia",
-     "deskripsi": "Setiap bulir dibudidayakan tanpa menyentuh pestisida, herbisida, dan bahan kimia berbahaya. Kami mengandalkan ekosistem hayati dan metode alami untuk mengendalikan hama. Hasilnya adalah beras murni yang aman dikonsumsi seluruh anggota keluarga, sekaligus menjaga kesuburan tanah dan lingkungan sekitar.",
+     "deskripsi": "Budidaya mengutamakan cara alami untuk mengendalikan hama. Langkah ini menjaga kualitas beras sekaligus mendukung kelestarian lahan.",
      "gambar": "advantages-bebas-kimia.svg",
      "gambar2": "advantages-img-tanpa-pestisida-kimia.webp"
     },
     {
      "judul": "Kemasan Higienis",
-     "deskripsi": "Beras dikemas menggunakan teknologi vacuum sealing terkini yang menjaga kesegaran, aroma, dan kelembapan beras secara optimal. Proses pengemasan dilakukan secara steril tanpa sentuhan tangan langsung, memastikan produk beras bebas debu, kutu, maupun kontaminasi luar hingga sampai ke dapur Anda.",
+     "deskripsi": "Kemasan tertutup membantu menjaga kebersihan, kesegaran, dan aroma beras selama penyimpanan serta pengiriman.",
      "gambar": "advantages-higienis.webp",
      "gambar2": "advantages-img-kemasan-higienis.webp"
     },
     {
      "judul": "Langsung dari Petani",
-     "deskripsi": "Kami bekerja sama langsung dengan kelompok petani lokal Sumberejo melalui jalur distribusi yang transparan dan adil. Tanpa keterlibatan tengkulakatau rantai perantara yang panjang, kami memastikan petani mendapatkan apresiasi harga yang layak sekaligus menjamin Anda menerima beras segar hasil panen terbaru.",
+     "deskripsi": "Beras berasal dari kemitraan petani lokal Sumberejo sehingga proses panen dan pasokan lebih mudah ditelusuri.",
      "gambar": "advantages-dari-petani.svg",
      "gambar2": "advantages-img-langsung-dari-petani.webp"
     },
     {
      "judul": "Harga Terjangkau",
-     "deskripsi": "Kami percaya bahwa gaya hidup sehat dan konsumsi makanan organik berkualitas harus dapat diakses oleh semua lapisan masyarakat. Dengan memotong rantai distribusi berlebih dan mnegoptimalkan pengelolaan koperasi, kami mampu menghadirkan beras organik premium dengan harga yang bersahabat.",
+     "deskripsi": "Beras organik berkualitas tersedia dengan harga yang bersahabat untuk kebutuhan keluarga.",
      "gambar": "advantages-terjangkau.svg",
      "gambar2": "advantages-img-harga-terjangkau.webp"
     },
     {
      "judul": "Pengiriman Cepat",
-     "deskripsi": "Sistem logistik dan perdagangan kami terintegrasi untuk memastikan pesanan Anda diproses dengan sigap. Beras dikemas rapi dan dikirimkan secara aman menggunakan layanan ekspedisi terpercaya, memastikan pasokan beras segar keluarga Anda tiba tepat waktu tanpa kendala.",
+     "deskripsi": "Pesanan diproses, dikemas rapi, lalu dikirim dengan layanan yang tersedia ke alamat Anda.",
      "gambar": "advantages-pengiriman-cepat.svg",
      "gambar2": "advantages-img-pengiriman-cepat.webp"
     }
@@ -1026,7 +1028,7 @@
     {
      "subjudul": "Certificate",
      "judul": "Sertifikat yang dimiliki Rejonik",
-     "deskripsi": "Rejonik memiliki halaman khusus untuk tempat dimana pengunjung dapat melihat sertifikat yang dimiliki oleh Rejonik. Terdapat jenis jaminan, nomor dokumen, masa berlaku, dan Lembaga penerbit tanpa membuka dokumen sama sekali."
+     "deskripsi": "Halaman ini memuat daftar sertifikat Rejonik, nomor dokumen, masa berlaku, lembaga penerbit, dan berkas unduhan."
     }
    ]
   },
@@ -1259,57 +1261,72 @@
    "halaman": "sertifikasi",
    "nama": "sertifikat",
    "label": "Daftar sertifikat",
-   "petunjuk": "Tiap item satu sertifikat; tambah, hapus, atau ubah urutannya sesuka Anda.",
+    "petunjuk": "Maksimal 4 sertifikat. Kolom bertanda * wajib diisi.",
    "daftar": true,
+    "maks_item": 4,
    "kolom": [
     {
      "nama": "judul",
      "label": "Nama sertifikat",
-     "jenis": "teks"
+      "jenis": "teks",
+      "wajib": true
     },
     {
      "nama": "deskripsi",
      "label": "Keterangan singkat",
-     "jenis": "teks_panjang"
+      "jenis": "teks_panjang",
+      "wajib": true
     },
     {
      "nama": "gambar",
      "label": "Ikon (lingkaran hijau)",
-     "jenis": "gambar"
+      "jenis": "gambar",
+      "wajib": true
     },
     {
      "nama": "gambar2",
      "label": "Foto dokumen sertifikat",
-     "jenis": "gambar"
+      "jenis": "gambar",
+      "wajib": true
     },
     {
      "nama": "data.no_sertifikat",
      "label": "Nomor sertifikat",
-     "jenis": "teks"
+      "jenis": "teks",
+      "wajib": true
     },
     {
      "nama": "data.lembaga",
      "label": "Lembaga penerbit",
-     "jenis": "teks"
+      "jenis": "teks",
+      "wajib": true
     },
     {
      "nama": "data.status",
      "label": "Status",
-     "jenis": "teks"
+      "jenis": "teks",
+      "wajib": true
     },
     {
      "nama": "data.berlaku_hingga",
      "label": "Berlaku hingga",
-     "jenis": "teks"
+      "jenis": "teks",
+      "wajib": true
     },
     {
      "nama": "data.kategori",
      "label": "Kategori",
-     "jenis": "teks"
+      "jenis": "teks",
+      "wajib": true
+    },
+    {
+     "nama": "dokumen",
+     "label": "File dokumen untuk diunduh (PDF atau foto)",
+     "jenis": "dokumen"
     },
     {
      "nama": "data.unduh_url",
-     "label": "Tautan unduh dokumen (https://...)",
+     "label": "Tautan unduh cadangan (opsional, dipakai bila tidak ada file)",
      "jenis": "url"
     }
    ],
@@ -1520,19 +1537,19 @@
     {
      "subjudul": "Rejonik's Odyssey",
      "judul": "Perjalanan Beras Rejonik Sejak Awal Bediri",
-     "deskripsi": "Berdiri sejak 2010 di Situbondo, Kelompok Tani Bahagia merintis visi mengembalikan kemurnian alam. Lebih dari 200 petani mitra kami kini merawat 500+ hektar lahan secara gotong royong, mendedikasikan diri menanam padi organik murni tanpa bahan kimia sintetis demi keseimbangan ekosistem.",
+     "deskripsi": "Berdiri sejak 2010 di Situbondo, Kelompok Tani Bahagia merintis usaha beras organik. Petani mitra bersama-sama mengelola lahan dan menanam padi dengan cara yang menjaga keseimbangan alam.",
      "gambar": "about-kisah-kami-2.webp",
      "data": {
-      "paragraf2": "Bagi kami, setiap bulir beras yang dipanen adalah wujud nyata harmoni alam. Kualitas adalah janji mutlak kami—memastikan setiap kemasan Beras Rejonik yang sampai ke dapur Anda diproses secara higienis, menghasilkan hidangan yang pulen, sehat, dan terjamin keamanannya untuk keluarga."
+      "paragraf2": "Bagi kami, setiap bulir beras adalah hasil kerja bersama dan hubungan yang baik dengan alam. Kami menjaga kebersihan proses pengolahan agar Rejonik pulen, aman, dan nyaman disajikan untuk keluarga."
      }
     },
     {
      "subjudul": "Quality & Taste Commitment",
      "judul": "Sajian Sempurna untuk Hidangan Sehat Keluarga",
-     "deskripsi": "Berdiri sejak 2010 di Situbondo, Kelompok Tani Bahagia merintis visi mengembalikan kemurnian alam. Lebih dari 200 petani mitra kami kini merawat 500+ hektar lahan secara gotong royong, mendedikasikan diri menanam padi organik murni tanpa bahan kimia sintetis demi keseimbangan ekosistem.",
+     "deskripsi": "Berdiri sejak 2010 di Situbondo, Kelompok Tani Bahagia merintis usaha beras organik. Petani mitra bersama-sama mengelola lahan dan menanam padi dengan cara yang menjaga keseimbangan alam.",
      "gambar": "about-kisah-kami-1.webp",
      "data": {
-      "paragraf2": "Bagi kami, setiap bulir beras yang dipanen adalah wujud nyata harmoni alam. Kualitas adalah janji mutlak kami—memastikan setiap kemasan Beras Rejonik yang sampai ke dapur Anda diproses secara higienis, menghasilkan hidangan yang pulen, sehat, dan terjamin keamanannya untuk keluarga."
+      "paragraf2": "Bagi kami, setiap bulir beras adalah hasil kerja bersama dan hubungan yang baik dengan alam. Kami menjaga kebersihan proses pengolahan agar Rejonik pulen, aman, dan nyaman disajikan untuk keluarga."
      }
     }
    ]
@@ -1583,15 +1600,15 @@
    "item": [
     {
      "judul": "Kualitas Murni",
-     "deskripsi": "Kami memastikan setiap bulir beras 100% organik, diproses sepenuhnya tanpa pupuk maupun pestisida kimia. Memberikan nutrisi utuh dengan tekstur pulen dan aroma alami yang menyempurnakan hidangan sehat keluarga Anda."
+     "deskripsi": "Kami menjaga proses budidaya dan pengolahan agar mutu beras tetap baik, dengan tekstur pulen dan aroma alami untuk keluarga."
     },
     {
      "judul": "Kelestarian Alami",
-     "deskripsi": "Dedikasi kami berakar pada praktik pertanian yang ramah lingkungan. Kami merawat kesuburan tanah dan menjaga keseimbangan ekosistem persawahan di Sumberejo agar tetap lestari untuk generasi masa depan."
+     "deskripsi": "Kami menerapkan praktik pertanian yang memperhatikan kesuburan tanah dan kelestarian lingkungan Sumberejo."
     },
     {
      "judul": "Jaminan Terpercaya",
-     "deskripsi": "Melalui kemitraan erat bersama ratusan petani lokal dan pengawasan mutu yang ketat, kami menghadirkan transparansi dan produk bersertifikasi resmi yang menjamin ketenangan hati Anda di setiap sajian."
+     "deskripsi": "Kemitraan petani lokal dan pemeriksaan mutu membantu menjaga kepercayaan pada setiap produk Rejonik."
     }
    ]
   },
@@ -1674,7 +1691,7 @@
     {
      "subjudul": "Contact Us",
      "judul": "Butuh Bantuan, Konsultasi, atau Informasi Lebih Lanjut?",
-     "deskripsi": "Kami siap membantu Anda mulai dari pertanyaan produk, ketersediaan stok, kerja sama distribusi, hingga konsultasi pengiriman. Pilih saluran yang paling nyaman untuk berkomunikasi dengan tim kami.",
+     "deskripsi": "Kami siap membantu pertanyaan seputar produk, stok, kerja sama, dan pengiriman. Hubungi kami melalui saluran yang tersedia.",
      "data": {
       "judul_kantor": "Kantor & Gudang",
       "label_alamat": "Alamat Utama",
@@ -1875,7 +1892,7 @@
    "item": [
     {
      "subjudul": "Latest FAQ's",
-     "judul": "Temukan Jawaban untuk Pemesanan, Pengiriman, Produk, dan Informasi Umum",
+     "judul": "Jawaban Seputar Pemesanan, Produk, dan Pengiriman",
      "data": {
       "label_kategori": "Kategori FAQ"
      }
@@ -2005,7 +2022,7 @@
      "deskripsi": "Customer service kami aktif Senin-Jumat pukul 08.00-17.00 WIB and Sabtu pukul 08.00-12.00 WIB. Di luar jam tersebut, silakan tinggalkan pesan via WhatsApp."
     },
     {
-     "judul": "Bagaimana jika saya kehilangan informasi pesanan atau nomor pesanan?",
+     "judul": "Bagaimana jika nomor pesanan saya hilang?",
      "deskripsi": "Silakan masukkan nomor WhatsApp yang digunakan saat melakukan pemesanan untuk menemukan kembali informasi pesanan Anda, termasuk nomor pesanan, detail produk, total pembayaran, alamat pengiriman, dan status pesanan."
     },
     {
@@ -2145,6 +2162,21 @@
      "jenis": "teks_panjang"
     },
     {
+     "nama": "data.nama_toko",
+     "label": "Nama toko (tampil di kartu alamat pengambilan, halaman pesan)",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.patokan",
+     "label": "Patokan lokasi pengambilan (dusun/jalan, dekat apa, warna bangunan; opsional)",
+     "jenis": "teks"
+    },
+    {
+     "nama": "data.koordinat",
+     "label": "Titik koordinat toko untuk tombol Google Maps (salin dari Google Maps, mis. -7.708139, 114.014)",
+     "jenis": "teks"
+    },
+    {
      "nama": "data.telepon",
      "label": "Nomor telepon",
      "jenis": "teks"
@@ -2174,6 +2206,8 @@
     {
      "data": {
       "alamat": "Desa Krajan Mimbaan, Kec. Panji, Kab. Situbondo, Jawa Timur 68323",
+      "nama_toko": "Sumberejo Organik",
+      "koordinat": "7°42'29.3\"S 114°00'50.4\"E",
       "telepon": "080-5432-6468",
       "email": "berasrejonik@gmail.com",
       "jam_operasional": "Senin - Jumat, 08.00 - 17.00 WIB",

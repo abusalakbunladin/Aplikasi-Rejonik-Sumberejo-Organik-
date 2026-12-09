@@ -1,6 +1,13 @@
+# Rahasia dan berkas lokal: jangan sampai masuk ke image Docker
 .env
 .env.*
 !.env.example
+
+# Salah nama / salinan berkas rahasia (mis. "env" tanpa titik, "a.env", "backend.env", ".env.bak") juga tidak boleh ter-commit.
+# Contoh yang aman (*.env.example) tetap boleh.
+env
+*.env
+!*.env.example
 .git
 .venv/
 venv/
@@ -9,5 +16,6 @@ uploads/
 uploads-e2e/
 .pytest_cache/
 
+# Pola tanpa "**/" hanya cocok di folder akar konteks. Dengan "**/" semua subfolder ikut (mis. app/__pycache__).
 **/__pycache__
 **/*.pyc
