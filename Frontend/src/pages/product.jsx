@@ -5,6 +5,50 @@ import { Link } from "react-router-dom";
 import Navbar from "./components/navbar.jsx";
 import Footer from "./components/footer.jsx";
 import Order from "./components/order-section.jsx";
+import KatalogGeser from "./components/katalog-geser.jsx";
+import { useKonten, useProduk, rupiah, latar } from "../lib/konten.js";
+import { gulirKeElemenJikaPerlu } from "../lib/gulir.js";
+import { useMedia } from "../lib/useMedia.js";
+
+function GambarProduk({ src, cadangan, alt, className = "" }) {
+  const [tahap, setTahap] = useState(0);
+  const sumberUtama = src || cadangan || null;
+  const adaCadanganBerbeda = Boolean(src && cadangan && src !== cadangan);
+  const sumber =
+    tahap === 0
+      ? sumberUtama
+      : tahap === 1 && adaCadanganBerbeda
+        ? cadangan
+        : null;
+  const saatGagal = () => setTahap((sebelumnya) => Math.min(sebelumnya + 1, 2));
+
+  if (!sumber) {
+    return (
+      <div
+        className={`flex items-center justify-center bg-slate-100 px-4 text-center text-xs font-medium text-slate-500 ${className}`}
+        role="img"
+        aria-label={
+          alt ? `Gambar ${alt} tidak tersedia` : "Gambar produk tidak tersedia"
+        }
+      >
+        Gambar produk tidak tersedia
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={sumber}
+      alt={alt || "Foto produk"}
+      loading="lazy"
+      decoding="async"
+      width="640"
+      height="400"
+      onError={saatGagal}
+      className={className}
+    />
+  );
+}
 
 export default function Product() {
   return (
@@ -22,11 +66,14 @@ export default function Product() {
 
 // Hero //
 function Hero() {
+  const { satu } = useKonten("produk");
   const heroRef = useRef(null);
+  const sudahAnimasi = useRef(false);
+  const layarLebar = useMedia("(min-width: 1024px)");
 
   useEffect(() => {
-    if (!heroRef.current) return;
-    if (window.innerWidth < 1024) return;
+    if (!heroRef.current || !layarLebar || sudahAnimasi.current) return;
+    sudahAnimasi.current = true;
 
     // Title //
     animate(heroRef.current.querySelector(".h-sertify"), {
@@ -77,13 +124,14 @@ function Hero() {
       ease: "outElastic(1,1)",
     });
     // Title //
-  });
+  }, [layarLebar]);
 
   return (
     <div className="hero" ref={heroRef}>
       <section
         id="home"
-        className="bg-primary bg-[url(/brand/padi-geming.png)] pt-90 pb-30"
+        className="bg-primary bg-cover bg-center pt-90 pb-30"
+        style={latar(satu("hero").gambar_url)}
       >
         <div className="container mx-auto">
           <div className="w-full px-4">
@@ -92,7 +140,7 @@ function Hero() {
                 <div className="flex flex-col gap-5">
                   <div className="h-sertify w-fit rounded-full bg-white/20 p-0.5 px-3 outline-2 outline-white select-none">
                     <h3 className="text-xs font-medium text-white uppercase lg:text-sm">
-                      100% Tersertifikasi Organik Indonesia
+                      {satu("hero").subjudul}
                     </h3>
                   </div>
 
@@ -103,27 +151,35 @@ function Hero() {
                       <div className="w-full max-w-2xl">
                         <div className="overflow-hidden text-2xl font-extrabold text-white md:text-4xl lg:text-5xl lg:leading-13">
                           <span className="t-main block">
-                            Beras Sehat Penuh Berkah
+                            {satu("hero").judul}
                           </span>
                           <span className="t-main block">
-                            Langsung Dari Sawah
+                            {satu("hero").data.baris2}
                           </span>
-                          <span className="t-main block">Sumberejo</span>
+                          <span className="t-main block">
+                            {satu("hero").data.baris3}
+                          </span>
                         </div>
                       </div>
                     </div>
 
                     <div className="w-full max-w-lg">
                       <p className="h-text text-sm font-medium text-white">
-                        Koleksi varian beras organik terbaik hasil keringat para
-                        petani mitra binaan di Desa Sumberejo. Tanpa Kimia,
-                        serat nutrisi alami, dikemas higienis untuk kesehatan
-                        keluarga Anda.
+                        {satu("hero").deskripsi}
                       </p>
                     </div>
                   </div>
 
-                  <a href="#">
+                  <a
+                    href="#katalog"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      gulirKeElemenJikaPerlu(
+                        document.getElementById("katalog"),
+                        { block: "start" },
+                      );
+                    }}
+                  >
                     <motion.button
                       className="see-pro cursor-pointer rounded-full bg-side p-1 px-4 font-medium text-white select-none"
                       whileHover={{
@@ -140,7 +196,7 @@ function Hero() {
                         damping: 10,
                       }}
                     >
-                      Lihat Produk Unggulan
+                      {satu("hero").data.tombol}
                     </motion.button>
                   </a>
                 </div>
@@ -161,9 +217,10 @@ function Hero() {
 
 // Guide //
 function Guide() {
+  const { satu } = useKonten("produk");
   const guideWrapper = "w-fit 2xl:w-fit h-fit relative";
   const guideCard =
-    "mx-auto flex max-w-xl flex-col gap-5 rounded-sm bg-tertiary p-7 outline-2 outline-accentThrd 2xl:mx-0 2xl:bg-transparent 2xl:outline-0 translate-x-3 -translate-y-3 2xl:translate-x-0 2xl:translate-y-0";
+    "mx-auto flex max-w-xl flex-col gap-5 rounded-sm bg-tertiary p-7 outline-2 outline-accentThrd 2xl:mx-0 2xl:bg-transparent 2xl:outline-0";
 
   return (
     <div className="guide">
@@ -174,7 +231,7 @@ function Guide() {
               <div className="mb-3 flex items-center justify-center gap-3">
                 <div className="h-0.5 w-5 rounded-lg bg-side"></div>
                 <h3 className="text-sm font-light text-side uppercase">
-                  Guide
+                  {satu("panduan_kepala").subjudul}
                 </h3>
                 <div className="h-0.5 w-5 rounded-lg bg-side"></div>
               </div>
@@ -187,7 +244,7 @@ function Guide() {
                 </div>
 
                 <h2 className="max-w-lg text-center text-3xl font-extrabold text-quaternary lg:max-w-xl lg:text-5xl">
-                  Panduan Memesan Beras Rejonik
+                  {satu("panduan_kepala").judul}
                 </h2>
 
                 <div className="hidden items-center gap-3 lg:flex">
@@ -199,8 +256,7 @@ function Guide() {
 
               <div className="mt-5 max-w-lg text-center text-xs lg:text-sm">
                 <p className="text-primary">
-                  Ikuti panduan berikut untuk memesan beras organik dari Rejonik
-                  dengan cepat dan aman.
+                  {satu("panduan_kepala").deskripsi}
                 </p>
               </div>
             </div>
@@ -215,24 +271,21 @@ function Guide() {
 
                     <div className="flex max-w-lg flex-col select-none">
                       <div className="text-xl font-extrabold text-quaternary">
-                        <h4>Pilih Varian Beras</h4>
+                        <h4>{satu("panduan").judul}</h4>
                       </div>
 
                       <div className="text-xs font-medium text-slate-500">
-                        <p>Pilih varian beras seauai keinginan</p>
+                        <p>{satu("panduan").subjudul}</p>
                       </div>
                     </div>
                   </div>
 
                   <div className="font-medium text-accentThrd select-none">
-                    <p className="text-sm">
-                      Lihat katalog beras yang kami punya dan pilih varian beras
-                      yang diinginkan sesuai selera.
-                    </p>
+                    <p className="text-sm">{satu("panduan").deskripsi}</p>
                   </div>
                 </div>
 
-                <div className="absolute top-0 -z-1 h-full w-full rounded-sm bg-primary 2xl:hidden" />
+                <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary 2xl:hidden 2xl:translate-x-0 2xl:translate-y-0" />
               </div>
 
               <div className="hidden h-40 w-1 rounded-full bg-accentThrd 2xl:block" />
@@ -246,24 +299,21 @@ function Guide() {
 
                     <div className="flex max-w-lg flex-col select-none">
                       <div className="text-xl font-extrabold text-quaternary">
-                        <h4>Tentukan Jumlah</h4>
+                        <h4>{satu("panduan", 1).judul}</h4>
                       </div>
 
                       <div className="text-xs font-medium text-slate-500">
-                        <p>Atur kuantitas sesuai kebutuhan</p>
+                        <p>{satu("panduan", 1).subjudul}</p>
                       </div>
                     </div>
                   </div>
 
                   <div className="font-medium text-accentThrd select-none">
-                    <p className="text-sm">
-                      Tentukan jumlah kemasan yang akan dibeli, seperti 1, 2,
-                      atau lebih sesuai kebutuhan.
-                    </p>
+                    <p className="text-sm">{satu("panduan", 1).deskripsi}</p>
                   </div>
                 </div>
 
-                <div className="absolute top-0 -z-1 h-full w-full rounded-sm bg-primary 2xl:hidden" />
+                <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary 2xl:hidden 2xl:translate-x-0 2xl:translate-y-0" />
               </div>
 
               <div className="hidden h-40 w-1 rounded-full bg-accentThrd 2xl:block" />
@@ -277,24 +327,21 @@ function Guide() {
 
                     <div className="flex max-w-lg flex-col select-none">
                       <div className="text-lg font-extrabold text-quaternary">
-                        <h4>Konfirmasi Via WhatsApp</h4>
+                        <h4>{satu("panduan", 2).judul}</h4>
                       </div>
 
                       <div className="text-xs font-medium text-slate-500">
-                        <p>Konfirmasi pesanan melalui WhatsApp</p>
+                        <p>{satu("panduan", 2).subjudul}</p>
                       </div>
                     </div>
                   </div>
 
                   <div className="font-medium text-accentThrd select-none">
-                    <p className="text-sm">
-                      Hubungi tim kami untuk konfirmasi pesanan dan memastikan
-                      stok serta alamat pengiriman.
-                    </p>
+                    <p className="text-sm">{satu("panduan", 2).deskripsi}</p>
                   </div>
                 </div>
 
-                <div className="absolute top-0 -z-1 h-full w-full rounded-sm bg-primary 2xl:hidden" />
+                <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary 2xl:hidden 2xl:translate-x-0 2xl:translate-y-0" />
               </div>
 
               <div className="hidden h-40 w-1 rounded-full bg-accentThrd 2xl:block" />
@@ -308,24 +355,21 @@ function Guide() {
 
                     <div className="flex max-w-lg flex-col select-none">
                       <div className="text-xl font-extrabold text-quaternary">
-                        <h4>Terima di Rumah</h4>
+                        <h4>{satu("panduan", 3).judul}</h4>
                       </div>
 
                       <div className="text-xs font-medium text-slate-500">
-                        <p>Beras dikirim ke rumah Anda</p>
+                        <p>{satu("panduan", 3).subjudul}</p>
                       </div>
                     </div>
                   </div>
 
                   <div className="font-medium text-accentThrd select-none">
-                    <p className="text-sm">
-                      Pesanan Anda akan langsung dikirim ke rumah Anda dengan
-                      jasa pengiriman cepat.
-                    </p>
+                    <p className="text-sm">{satu("panduan", 3).deskripsi}</p>
                   </div>
                 </div>
 
-                <div className="absolute top-0 -z-1 h-full w-full rounded-sm bg-primary 2xl:hidden" />
+                <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary 2xl:hidden 2xl:translate-x-0 2xl:translate-y-0" />
               </div>
             </div>
           </div>
@@ -338,16 +382,32 @@ function Guide() {
 
 // Catalogue //
 function Catalogue() {
+  const { satu } = useKonten("produk");
+  const produk = useProduk();
+  const fotoCadangan = satu("produk_bawaan", 0, "umum").gambar_url;
+  const kat = satu("katalog").data;
+  // Nama produk dan label "Organik" memakai satu warna tema (hijau tua = primary) di semua kartu,
+  // supaya tampilan konsisten dan produk baru dari admin otomatis ikut seragam.
+  const warnaStatus = {
+    tersedia: "bg-side",
+    terbatas: "bg-red-500",
+    habis: "bg-slate-500",
+  };
+  const labelStatus = {
+    tersedia: kat.tersedia,
+    terbatas: kat.terbatas,
+    habis: kat.habis,
+  };
   return (
     <div className="catalogue">
-      <section id="katalog" className="pt-36 pb-36">
+      <section id="katalog" className="scroll-mt-28 pt-36 pb-36">
         <div className="container mx-auto">
           <div className="w-full px-4">
             <div className="mx-auto mb-20 flex flex-col items-center justify-center select-none">
               <div className="mb-3 flex items-center justify-center gap-3">
                 <div className="h-0.5 w-5 rounded-lg bg-side"></div>
                 <h3 className="text-sm font-light text-side uppercase">
-                  Catalogue
+                  {satu("katalog").subjudul}
                 </h3>
                 <div className="h-0.5 w-5 rounded-lg bg-side"></div>
               </div>
@@ -360,7 +420,7 @@ function Catalogue() {
                 </div>
 
                 <h2 className="max-w-lg text-center text-3xl font-extrabold text-quaternary lg:max-w-xl lg:text-5xl">
-                  Katalog Beras Rejonik
+                  {satu("katalog").judul}
                 </h2>
 
                 <div className="hidden items-center gap-3 lg:flex">
@@ -371,284 +431,143 @@ function Catalogue() {
               </div>
 
               <div className="mt-5 max-w-lg text-center text-xs lg:text-sm">
-                <p className="text-primary">
-                  Pilih varian terbaik yang cocok dengan selera dan kebutuhan
-                  nutrisi harian keluarga tercinta Anda.
-                </p>
+                <p className="text-primary">{satu("katalog").deskripsi}</p>
               </div>
             </div>
 
-            <div className="flex flex-col items-center justify-center gap-7 xl:flex-row">
-              <div className="relative h-fit w-full max-w-xs">
-                <div className="translate-x-3 -translate-y-3 rounded-sm border-2 border-accentThrd bg-tertiary p-4">
-                  <div className="flex flex-col items-center justify-center gap-5">
-                    <div className="relative h-40 w-full overflow-hidden rounded-sm bg-[url(/product/Original.png)] bg-cover bg-center outline-2 outline-accentThrd">
-                      <div className="absolute m-2 flex items-center gap-2 select-none">
-                        <div className="flex items-center rounded-full bg-primary p-1 px-3">
-                          <span className="text-xs font-medium text-white">
-                            Organik
-                          </span>
-                        </div>
+            {/* Carousel horizontal (lihat components/katalog-geser.jsx): geser otomatis tanpa pengulangan, bisa di-drag/swipe.
+                Semua kartu sama besar: tinggi kartu disamakan (items-stretch), nama dapat membungkus utuh, dan harga
+                + tombol Pesan selalu menempel di dasar kartu, apa pun panjang namanya. */}
+            {produk.length > 0 ? (
+              <KatalogGeser
+                jumlah={produk.length}
+                label={satu("katalog").judul}
+              >
+                {produk.map((p) => {
+                  return (
+                    <div key={p.id} className="relative h-fit w-fit max-w-xs">
+                      <div className="h-full w-80 rounded-sm border-2 border-accentThrd bg-tertiary p-4">
+                        <div className="flex flex-1 flex-col items-center gap-5">
+                          <div className="relative aspect-16/10 w-full overflow-hidden rounded-sm bg-slate-100 outline-2 outline-accentThrd">
+                            <GambarProduk
+                              key={`${p.id}-${p.gambar_url || ""}-${fotoCadangan || ""}`}
+                              src={p.gambar_url}
+                              cadangan={fotoCadangan}
+                              alt={p.gambar_alt || p.nama}
+                              className="absolute inset-0 h-full w-full object-cover"
+                            />
+                            <div className="absolute m-2 flex items-center gap-2 select-none">
+                              <div className="flex items-center rounded-full bg-primary p-1 px-3">
+                                <span className="text-xs font-medium text-white">
+                                  {satu("katalog").data.lencana}
+                                </span>
+                              </div>
 
-                        <div className="flex items-center rounded-full bg-side p-1 px-3">
-                          <span className="text-xs font-medium text-white">
-                            Tersedia
-                          </span>
+                              <div
+                                className={`flex items-center rounded-full p-1 px-3 ${warnaStatus[p.status]}`}
+                              >
+                                <span className="text-xs font-medium text-white">
+                                  {labelStatus[p.status]}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex w-full flex-1 flex-col items-start gap-2 select-none">
+                            <div className="w-full space-y-2">
+                              <h3
+                                title={p.nama}
+                                className="wrap-break-words w-full text-xl leading-7 font-bold text-primary"
+                              >
+                                {p.nama}
+                              </h3>
+                            </div>
+
+                            <div className="mt-auto flex w-full flex-row items-end justify-between gap-3">
+                              <div className="min-w-0 text-lg font-bold text-accentThrd">
+                                <span className="mb-1 block text-xs font-medium text-quaternary">
+                                  {p.berat != null
+                                    ? `Harga kemasan ${p.labelBerat}`
+                                    : "Harga kemasan"}
+                                </span>
+                                <span>
+                                  {p.harga != null
+                                    ? rupiah(p.harga, "Rp. ")
+                                    : p.pesanHarga ||
+                                      (p.punyaVarian
+                                        ? "Harga varian belum tersedia"
+                                        : "Varian belum tersedia")}
+                                </span>
+                              </div>
+
+                              <Link
+                                to="/pesan"
+                                className="group block shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                                draggable={false}
+                              >
+                                <motion.div
+                                  initial="rest"
+                                  whileHover="hover"
+                                  animate="rest"
+                                  whileTap="tap"
+                                  variants={{
+                                    rest: {
+                                      backgroundColor: "#ffffff",
+                                      borderColor: "var(--color-accentThrd)",
+                                    },
+                                    tap: {
+                                      backgroundColor: "var(--color-side)",
+                                      borderColor: "var(--color-side)",
+                                    },
+                                  }}
+                                  className="relative flex items-center justify-center overflow-hidden rounded-full border p-2 px-5 font-medium select-none"
+                                >
+                                  <motion.span
+                                    variants={{
+                                      rest: {
+                                        color: "var(--color-accentThrd)",
+                                      },
+                                      hover: { color: "#ffffff" },
+                                      tap: { color: "#ffffff" },
+                                    }}
+                                    className="relative z-1"
+                                  >
+                                    {satu("katalog").data.tombol_pesan}
+                                  </motion.span>
+                                  <motion.div
+                                    variants={{
+                                      rest: {
+                                        scale: 0,
+                                      },
+                                      hover: {
+                                        scale: 2.4,
+                                      },
+                                      tap: {
+                                        scale: 0,
+                                      },
+                                    }}
+                                    transition={{
+                                      duration: 0.1,
+                                    }}
+                                    className="absolute h-10 w-10 rounded-full bg-accentThrd"
+                                  />
+                                </motion.div>
+                              </Link>
+                            </div>
+                          </div>
                         </div>
                       </div>
+
+                      <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary" />
                     </div>
-
-                    <div className="flex w-full flex-col items-start justify-center gap-2 select-none">
-                      <div className="w-full space-y-2">
-                        <span className="text-xl font-bold text-side">
-                          Beras Original
-                        </span>
-
-                        <span className="block text-xs font-medium text-quaternary">
-                          1 Kg
-                        </span>
-                      </div>
-
-                      <div className="flex w-full flex-row items-center justify-between">
-                        <div className="text-lg font-bold text-accentThrd">
-                          <span>Rp. XX.XXX</span>
-                        </div>
-
-                        <Link>
-                          <button className="group h-fit w-fit cursor-pointer">
-                            <motion.div
-                              className="relative overflow-hidden rounded-full border-2 border-primary bg-white p-1 px-3"
-                              initial="rest"
-                              whileHover="hover"
-                              animate="rest"
-                              whileTap="tap"
-                              variants={{
-                                rest: {
-                                  scale: 1,
-                                },
-                                hover: {
-                                  scale: 1.1,
-                                },
-                              }}
-                              transition={{
-                                duration: 0.1,
-                                type: "spring",
-                                stiffness: 100,
-                                damping: 10,
-                              }}
-                            >
-                              <span className="relative z-1 font-bold text-primary group-hover:text-white group-active:text-primary">
-                                Pesan
-                              </span>
-
-                              <motion.div
-                                variants={{
-                                  rest: {
-                                    scale: 0,
-                                  },
-                                  hover: {
-                                    scale: 2.4,
-                                  },
-                                  tap: {
-                                    scale: 0,
-                                  },
-                                }}
-                                transition={{
-                                  duration: 0.1,
-                                }}
-                                className="absolute top-0 left-1/2 h-8 w-8 -translate-x-1/2 rounded-full bg-primary"
-                              />
-                            </motion.div>
-                          </button>
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="absolute top-0 -z-1 h-full w-full rounded-sm bg-primary" />
-              </div>
-
-              <div className="relative h-fit w-full max-w-xs">
-                <div className="translate-x-3 -translate-y-3 rounded-sm border-2 border-accentThrd bg-tertiary p-4">
-                  <div className="flex flex-col items-center justify-center gap-5">
-                    <div className="relative h-40 w-full overflow-hidden rounded-sm bg-[url(/product/Aromatik.png)] bg-cover bg-center outline-2 outline-accentThrd">
-                      <div className="absolute m-2 flex items-center gap-2 select-none">
-                        <div className="flex items-center rounded-full bg-fuchsia-400 p-1 px-3">
-                          <span className="text-xs font-medium text-white">
-                            Organik
-                          </span>
-                        </div>
-
-                        <div className="flex items-center rounded-full bg-red-500 p-1 px-3">
-                          <span className="text-xs font-medium text-white">
-                            Stok Terbatas
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex w-full flex-col items-start justify-center gap-2 select-none">
-                      <div className="w-full space-y-2">
-                        <span className="text-xl font-bold text-fuchsia-400">
-                          Beras Aromatik
-                        </span>
-
-                        <span className="block text-xs font-medium text-quaternary">
-                          1 Kg
-                        </span>
-                      </div>
-
-                      <div className="flex w-full flex-row items-center justify-between">
-                        <div className="text-lg font-bold text-accentThrd">
-                          <span>Rp. XX.XXX</span>
-                        </div>
-
-                        <Link>
-                          <button className="group h-fit w-fit cursor-pointer">
-                            <motion.div
-                              className="relative overflow-hidden rounded-full border-2 border-primary bg-white p-1 px-3"
-                              initial="rest"
-                              whileHover="hover"
-                              animate="rest"
-                              whileTap="tap"
-                              variants={{
-                                rest: {
-                                  scale: 1,
-                                },
-                                hover: {
-                                  scale: 1.1,
-                                },
-                              }}
-                              transition={{
-                                duration: 0.1,
-                                type: "spring",
-                                stiffness: 100,
-                                damping: 10,
-                              }}
-                            >
-                              <span className="relative z-1 font-bold text-primary group-hover:text-white group-active:text-primary">
-                                Pesan
-                              </span>
-
-                              <motion.div
-                                variants={{
-                                  rest: {
-                                    scale: 0,
-                                  },
-                                  hover: {
-                                    scale: 2.4,
-                                  },
-                                  tap: {
-                                    scale: 0,
-                                  },
-                                }}
-                                transition={{
-                                  duration: 0.1,
-                                }}
-                                className="absolute top-0 left-1/2 h-8 w-8 -translate-x-1/2 rounded-full bg-primary"
-                              />
-                            </motion.div>
-                          </button>
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="absolute top-0 -z-1 h-full w-full rounded-sm bg-primary" />
-              </div>
-
-              <div className="relative h-fit w-full max-w-xs">
-                <div className="translate-x-3 -translate-y-3 rounded-sm border-2 border-accentThrd bg-tertiary p-4">
-                  <div className="flex flex-col items-center justify-center gap-5">
-                    <div className="relative h-40 w-full overflow-hidden rounded-sm bg-[url(/product/Merah.png)] bg-cover bg-center outline-2 outline-accentThrd">
-                      <div className="absolute m-2 flex items-center gap-2 select-none">
-                        <div className="flex items-center rounded-full bg-[#691500] p-1 px-3">
-                          <span className="text-xs font-medium text-white">
-                            Organik
-                          </span>
-                        </div>
-
-                        <div className="flex items-center rounded-full bg-side p-1 px-3">
-                          <span className="text-xs font-medium text-white">
-                            Tersedia
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex w-full flex-col items-start justify-center gap-2 select-none">
-                      <div className="w-full space-y-2">
-                        <span className="text-xl font-bold text-[#691500]">
-                          Beras Merah
-                        </span>
-
-                        <span className="block text-xs font-medium text-quaternary">
-                          1 Kg
-                        </span>
-                      </div>
-
-                      <div className="flex w-full flex-row items-center justify-between">
-                        <div className="text-lg font-bold text-accentThrd">
-                          <span>Rp. XX.XXX</span>
-                        </div>
-
-                        <Link>
-                          <button className="group h-fit w-fit cursor-pointer">
-                            <motion.div
-                              className="relative overflow-hidden rounded-full border-2 border-primary bg-white p-1 px-3"
-                              initial="rest"
-                              whileHover="hover"
-                              animate="rest"
-                              whileTap="tap"
-                              variants={{
-                                rest: {
-                                  scale: 1,
-                                },
-                                hover: {
-                                  scale: 1.1,
-                                },
-                              }}
-                              transition={{
-                                duration: 0.1,
-                                type: "spring",
-                                stiffness: 100,
-                                damping: 10,
-                              }}
-                            >
-                              <span className="relative z-1 font-bold text-primary group-hover:text-white group-active:text-primary">
-                                Pesan
-                              </span>
-
-                              <motion.div
-                                variants={{
-                                  rest: {
-                                    scale: 0,
-                                  },
-                                  hover: {
-                                    scale: 2.4,
-                                  },
-                                  tap: {
-                                    scale: 0,
-                                  },
-                                }}
-                                transition={{
-                                  duration: 0.1,
-                                }}
-                                className="absolute top-0 left-1/2 h-8 w-8 -translate-x-1/2 rounded-full bg-primary"
-                              />
-                            </motion.div>
-                          </button>
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="absolute top-0 -z-1 h-full w-full rounded-sm bg-primary" />
-              </div>
-            </div>
+                  );
+                })}
+              </KatalogGeser>
+            ) : (
+              <p className="text-center font-medium text-quaternary">
+                {satu("katalog").data.kosong}
+              </p>
+            )}
           </div>
         </div>
       </section>
@@ -659,6 +578,7 @@ function Catalogue() {
 
 // Nutrition Table //
 function Nutrition() {
+  const { satu, daftar } = useKonten("produk");
   return (
     <div className="nutrition">
       <section id="nutrisi" className="pt-36 pb-32">
@@ -668,7 +588,7 @@ function Nutrition() {
               <div className="mb-3 flex items-center justify-center gap-3">
                 <div className="h-0.5 w-5 rounded-lg bg-side"></div>
                 <h3 className="text-sm font-light text-side uppercase">
-                  Nutrition Table
+                  {satu("nutrisi_kepala").subjudul}
                 </h3>
                 <div className="h-0.5 w-5 rounded-lg bg-side"></div>
               </div>
@@ -681,7 +601,7 @@ function Nutrition() {
                 </div>
 
                 <h2 className="max-w-lg text-center text-3xl font-extrabold text-quaternary lg:max-w-xl lg:text-5xl">
-                  Tabel Nutrisi Setiap Beras Rejonik
+                  {satu("nutrisi_kepala").judul}
                 </h2>
 
                 <div className="hidden items-center gap-3 lg:flex">
@@ -693,74 +613,57 @@ function Nutrition() {
 
               <div className="mt-5 max-w-lg text-center text-xs lg:text-sm">
                 <p className="text-primary">
-                  Anda dapat melihat kandungan nutrisi dari beras yang kami
-                  jual.
+                  {satu("nutrisi_kepala").deskripsi}
                 </p>
               </div>
             </div>
 
-            <div className="mx-auto h-fit relative">
-              <div className="overflow-x-auto rounded-sm outline-2 outline-accentThrd translate-x-2 -translate-y-2 lg:translate-x-3 lg:-translate-y-3">
+            <div className="relative mx-auto h-fit">
+              <div className="overflow-x-auto rounded-sm outline-2 outline-accentThrd lg:translate-x-3 lg:-translate-y-3">
                 <table className="mx-auto min-w-175 table-fixed overflow-hidden bg-tertiary">
                   <thead className="bg-side text-xl font-bold text-white select-none">
                     <tr className="t-contain">
-                      <th className="t-hnd">Varian Beras</th>
-                      <th className="t-hnd">Kalori (Per 100g)</th>
-                      <th className="t-hnd">Kandungan Serat</th>
-                      <th className="t-hnd">Indeks Glikemik (GI)</th>
-                      <th className="t-hnd">Saran Penggunaan</th>
-                      <th className="t-hnd">Manfaat</th>
+                      <th className="t-hnd">
+                        {satu("nutrisi_kepala").data.kolom_varian}
+                      </th>
+                      <th className="t-hnd">
+                        {satu("nutrisi_kepala").data.kolom_kalori}
+                      </th>
+                      <th className="t-hnd">
+                        {satu("nutrisi_kepala").data.kolom_serat}
+                      </th>
+                      <th className="t-hnd">
+                        {satu("nutrisi_kepala").data.kolom_gi}
+                      </th>
+                      <th className="t-hnd">
+                        {satu("nutrisi_kepala").data.kolom_saran}
+                      </th>
+                      <th className="t-hnd">
+                        {satu("nutrisi_kepala").data.kolom_manfaat}
+                      </th>
                     </tr>
                   </thead>
 
                   <tbody className="font-medium text-quaternary">
-                    <tr className="t-contain">
-                      <td className="t-hnd t-content">Beras Original</td>
-                      <td className="t-hnd t-content">180 kkal</td>
-                      <td className="t-hnd t-content">Sedang</td>
-                      <td className="t-hnd t-content font-bold text-accentThrd">
-                        Sedang
-                      </td>
-                      <td className="t-hnd t-content">Sehari-hari</td>
-                      <td className="t-hnd t-content">
-                        Sumber energi, mudah dicerna, bebas gluten, kandungan
-                        mineral
-                      </td>
-                    </tr>
-
-                    <tr className="t-contain">
-                      <td className="t-hnd t-content">Beras Merah</td>
-                      <td className="t-hnd t-content">110 kkal</td>
-                      <td className="t-hnd t-content">Sangat Tinggi</td>
-                      <td className="t-hnd t-content font-bold text-primary">
-                        Rendah
-                      </td>
-                      <td className="t-hnd t-content">Diet</td>
-                      <td className="t-hnd t-content">
-                        Kaya akan serat, antioksidan, menjaga kesehatan jantung,
-                        membantu menurunkan berat badan, mengontrol gula darah,
-                        melancarkan pencernaan, menangkal radikal bebas
-                      </td>
-                    </tr>
-
-                    <tr className="t-contain">
-                      <td className="t-hnd t-content">Beras Aromatik</td>
-                      <td className="t-hnd t-content">175 kkal</td>
-                      <td className="t-hnd t-content">Sedang</td>
-                      <td className="t-hnd t-content font-bold text-accentThrd">
-                        Sedang
-                      </td>
-                      <td className="t-hnd t-content">Hidangan Spesial</td>
-                      <td className="t-hnd t-content">
-                        Menambah nafsu makan, sumber energi, membantu
-                        pencernaan, efek menenangkan, potensi kontrol gula darah
-                      </td>
-                    </tr>
+                    {daftar("nutrisi").map((n) => (
+                      <tr key={n.id} className="t-contain">
+                        <td className="t-hnd t-content">{n.judul}</td>
+                        <td className="t-hnd t-content">{n.data.kalori}</td>
+                        <td className="t-hnd t-content">{n.data.serat}</td>
+                        <td
+                          className={`t-hnd t-content font-bold ${/rendah/i.test(n.data.gi || "") ? "text-primary" : "text-accentThrd"}`}
+                        >
+                          {n.data.gi}
+                        </td>
+                        <td className="t-hnd t-content">{n.data.saran}</td>
+                        <td className="t-hnd t-content">{n.data.manfaat}</td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
 
-              <div className="w-full h-full absolute bg-primary rounded-sm -z-1 top-0" />
+              <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary" />
             </div>
           </div>
         </div>

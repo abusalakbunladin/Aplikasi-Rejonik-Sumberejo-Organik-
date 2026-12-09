@@ -1,0 +1,232 @@
+/* Carousel katalog produk: satu kartu lebar di HP dan tiga kartu di desktop. */
+.katalog-bingkai {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.katalog-geser {
+  --kg-gap: 1.75rem;
+  --kg-sisi: 1rem;
+  --kg-tonjol: 0.75rem;
+  --kg-lebar-maks: 20rem;
+
+  container-type: inline-size;
+  width: calc(100% + 2rem);
+  min-width: 0;
+  margin-inline: -1rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  touch-action: pan-y;
+  scroll-behavior: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.katalog-geser::-webkit-scrollbar {
+  display: none;
+}
+
+.katalog-geser[data-bisa-geser="true"] {
+  cursor: grab;
+}
+
+.katalog-geser[data-menggeser="true"] {
+  cursor: grabbing;
+}
+
+.katalog-geser:focus-visible {
+  outline: 2px solid var(--color-side);
+  outline-offset: 2px;
+}
+
+.katalog-jalur {
+  display: flex;
+  align-items: stretch;
+  gap: var(--kg-gap);
+  width: max-content;
+  min-height: 100%;
+  margin-inline: auto;
+  padding: 1rem 1.25rem 1rem 0.5rem;
+}
+
+.katalog-panah {
+  position: absolute;
+  z-index: 20;
+  top: 50%;
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
+  transform: translateY(-50%);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 25%, white);
+  border-radius: 9999px;
+  background: white;
+  color: var(--color-primary);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 14%);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, opacity 150ms ease;
+}
+
+.katalog-panah span {
+  display: block;
+  margin-top: -0.16em;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.katalog-panah--kiri {
+  left: 0.25rem;
+}
+
+.katalog-panah--kanan {
+  right: 0.25rem;
+}
+
+.katalog-panah:not(:disabled):hover {
+  background: var(--color-primary);
+  color: white;
+}
+
+.katalog-panah:not(:disabled):active {
+  transform: translateY(-50%) scale(0.94);
+  background: var(--color-side);
+  color: white;
+}
+
+.katalog-panah:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.katalog-panah:focus-visible,
+.katalog-titik__tombol:focus-visible {
+  outline: 2px solid var(--color-side);
+  outline-offset: 2px;
+}
+
+/* Desktop katalog: tiga kartu terlihat; kartu berikutnya dicapai dengan panah, drag, atau tombol panah keyboard. */
+@media (min-width: 1024px) {
+  .katalog-geser:not(.katalog-geser--beranda) {
+    width: min(calc(100% + 2rem), 66.25rem);
+    margin-inline: auto;
+  }
+
+  .katalog-jalur:not(.katalog-jalur--beranda) {
+    padding: 1rem calc(var(--kg-sisi) + var(--kg-tonjol)) 0.25rem var(--kg-sisi);
+  }
+
+  .katalog-kartu:not(.katalog-kartu-beranda) {
+    width: min(
+      var(--kg-lebar-maks),
+      calc((100cqw - 2 * var(--kg-sisi) - 2 * var(--kg-tonjol) - 2 * var(--kg-gap)) / 3)
+    );
+  }
+}
+
+/* ===== Beranda: tiga kartu desktop tetap anak langsung baris flex; HP/tablet memakai carousel. ===== */
+.katalog-bingkai--beranda {
+  align-self: stretch;
+  width: 100%;
+}
+
+.katalog-geser--beranda {
+  --kg-gap: 1.5rem;
+  --kg-lebar-min: 15rem;
+  --kg-lebar-maks: 19rem;
+  --kg-intip: 3.5rem;
+  align-self: stretch;
+}
+
+.katalog-jalur--beranda {
+  padding: 1rem calc(var(--kg-sisi) + var(--kg-tonjol)) 1rem var(--kg-sisi);
+}
+
+@media (width < 64rem) {
+  .katalog-kartu-beranda {
+    flex: 0 0 auto;
+    width: clamp(
+      var(--kg-lebar-min),
+      calc(100cqw - var(--kg-sisi) - var(--kg-gap) - var(--kg-intip)),
+      var(--kg-lebar-maks)
+    );
+  }
+}
+
+@media (width >= 64rem) {
+  .katalog-bingkai--beranda,
+  .katalog-geser--beranda,
+  .katalog-jalur--beranda {
+    display: contents;
+  }
+
+  .katalog-geser--beranda {
+    -webkit-user-select: auto;
+    user-select: auto;
+  }
+}
+
+/* Semua tombol titik memiliki bidang sentuh 44x44px; ukuran bulatan visual tetap kecil. */
+.katalog-titik {
+  display: flex;
+  justify-content: center;
+  gap: 0.125rem;
+  margin-top: 0.25rem;
+}
+
+.katalog-titik__tombol {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 9999px;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.katalog-titik__tombol > span {
+  display: block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--color-primary) 30%, transparent);
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.katalog-titik__tombol[aria-current="true"] > span {
+  width: 1.5rem;
+  background: var(--color-primary);
+}
+
+.katalog-titik__tombol:active > span {
+  background: var(--color-side);
+  transform: scale(0.9);
+}
+
+@media (width >= 64rem) {
+  .katalog-titik {
+    display: none;
+  }
+}
+
+@media (width < 1024px) {
+  .katalog-panah {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .katalog-panah,
+  .katalog-titik__tombol > span {
+    transition: none;
+  }
+}

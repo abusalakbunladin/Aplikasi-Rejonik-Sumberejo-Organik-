@@ -1,0 +1,7 @@
+/* Font halaman pemesanan mengikuti desain Figma (Lexend). Hanya berlaku di dalam .pesan-root.
+   Aturan global "section { font-family: Inter }" di index.css akan menimpa font untuk setiap
+   <section> bersarang, jadi di sini dipaksa ikut Lexend juga. */
+.pesan-root,
+.pesan-root section {
+  font-family: "Lexend", "Inter", ui-sans-serif, system-ui, sans-serif;
+}

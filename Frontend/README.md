@@ -1,21 +1,29 @@
-<<<<<<< HEAD
-# React + Vite
+# Frontend — Aplikasi Rejonik (Sumberejo Organik)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Antarmuka situs (React + Vite + Tailwind). Semua teks dan foto halaman publik dibaca dari backend lewat `/api`
+(`src/lib/api.js`, `src/lib/KontenProvider.jsx`), jadi frontend tidak membawa konten sendiri.
 
-Currently, two official plugins are available:
+## Menjalankan
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Dari folder ini (Node.js 20.19+ atau 22.12+, syarat Vite 8):
 
-## React Compiler
+```
+npm install
+npm run dev      # http://localhost:5173 ; permintaan /api diteruskan ke backend di 127.0.0.1:8000
+npm run build    # hasil di dist/ ; disajikan oleh backend (atau nginx)
+npm run lint
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Backend harus sudah berjalan (`python manage.py jalankan` di folder `backend/`, atau `jalankan.bat` / `./jalankan.sh` di
+akar proyek). Atur `VITE_PROXY_TARGET` bila backend ada di host lain dan `VITE_API_URL` bila API ada di server lain
+(lihat `.env.example`).
 
-## Expanding the ESLint configuration
+## Folder `public/`
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
-=======
-# Aplikasi-Rejonik-Sumberejo-Organik-
-Aplikasi Rejonik (Sumberejo Organik)
->>>>>>> f1950e0e158ea50137a91f7c54524b00f62a4bd6
+Sengaja hampir kosong: foto situs disimpan di backend (`backend/app/seed_media/`) dan diatur dari panel admin. Isi
+`public/` lama di repo (foto bawaan versi sebelumnya) tidak dipakai lagi oleh frontend ini dan boleh dibiarkan atau
+dihapus dari repo sesuai keputusan tim.
+
+## Dokumentasi
+
+Panduan menjalankan, deploy, panel admin, dan pengujian ada di `docs/PANDUAN.md` (bagian 7 catatan rilis). Indeks dokumen: `docs/README.md`.

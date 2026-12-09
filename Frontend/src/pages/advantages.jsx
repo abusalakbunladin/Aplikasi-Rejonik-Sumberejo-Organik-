@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
+import { useMedia } from "../lib/useMedia.js";
 import { animate, stagger } from "animejs";
 import Navbar from "./components/navbar.jsx";
 import Footer from "./components/footer.jsx";
 import Order from "./components/order-section.jsx";
+import { useKonten, latar } from "../lib/konten.js";
 
 export default function Advantages() {
   return (
@@ -19,11 +21,14 @@ export default function Advantages() {
 
 // Hero //
 function Hero() {
+  const { satu } = useKonten("keunggulan");
   const heroRef = useRef(null);
+  const sudahAnimasi = useRef(false);
+  const layarLebar = useMedia("(min-width: 1024px)");
 
   useEffect(() => {
-    if (!heroRef.current) return;
-    if (window.innerWidth < 1024) return;
+    if (!heroRef.current || !layarLebar || sudahAnimasi.current) return;
+    sudahAnimasi.current = true;
 
     animate(heroRef.current.querySelectorAll(".h-deco"), {
       scale: [0, 1],
@@ -98,13 +103,14 @@ function Hero() {
       duration: 600,
       ease: "outElastic(0.9,0.7)",
     });
-  });
+  }, [layarLebar]);
 
   return (
     <div className="hero" ref={heroRef}>
       <section
         id="home"
-        className="bg-[url(/brand/sawah-senjah.png)] bg-cover bg-center bg-no-repeat pt-90 pb-40"
+        className="bg-cover bg-center bg-no-repeat pt-90 pb-40"
+        style={latar(satu("hero").gambar_url)}
       >
         <div className="container mx-auto">
           <div className="w-full px-4">
@@ -113,7 +119,7 @@ function Hero() {
 
               <div className="h-s-t rounded-full bg-accent/50 p-1 px-3 outline-2 outline-accentScnd select-none">
                 <span className="text-xl font-semibold text-white">
-                  Beras Organik Premium
+                  {satu("hero").subjudul}
                 </span>
               </div>
 
@@ -123,8 +129,8 @@ function Hero() {
             <div className="flex items-center justify-center gap-4 select-none">
               <div className="relative hidden h-50 w-50 items-center rounded-full lg:flex">
                 <img
-                  src="/brand/wheat2.png"
-                  alt="Deco"
+                  src={satu("hero").gambar2_url}
+                  alt={satu("hero").gambar2_alt}
                   width="170"
                   className="h-t-img1 relative z-1 scale-x-[-1]"
                 />
@@ -135,8 +141,10 @@ function Hero() {
 
               <div className="flex flex-col items-center justify-center gap-2">
                 <div className="flex flex-col items-center justify-center overflow-hidden text-5xl font-extrabold text-white lg:text-6xl xl:text-7xl">
-                  <span className="h-title block">Nikmati di Setiap</span>
-                  <span className="h-title mb-2 block">Suapannya</span>
+                  <span className="h-title block">{satu("hero").judul}</span>
+                  <span className="h-title mb-2 block">
+                    {satu("hero").data.judul_baris2}
+                  </span>
                 </div>
 
                 <div className="h-l-deco h-1 w-60 rounded-full bg-side/50" />
@@ -145,8 +153,8 @@ function Hero() {
 
               <div className="relative hidden h-50 w-50 items-center rounded-full lg:flex">
                 <img
-                  src="/brand/wheat2.png"
-                  alt="Deco"
+                  src={satu("hero").gambar2_url}
+                  alt={satu("hero").gambar2_alt}
                   width="170"
                   className="h-t-img2 relative z-1"
                 />
@@ -165,6 +173,7 @@ function Hero() {
 
 // Atribute //
 function Attribute() {
+  const { satu } = useKonten("keunggulan");
   return (
     <div className="attribute">
       <section
@@ -177,13 +186,14 @@ function Attribute() {
               <div className="hidden h-1 w-15 rounded-full bg-accentScnd md:block" />
 
               <a
-                href="https://www.flaticon.com/free-icons/wheat"
+                href={satu("atribusi").data.url}
                 target="_blank"
-                title="wheat icons"
+                title={satu("atribusi").data.judul_tautan}
                 className="font-bold text-white"
               >
-                Wheat icons created by{" "}
-                <span className="text-accent">DinosoftLabs</span> - Flaticon
+                {satu("atribusi").data.awal}{" "}
+                <span className="text-accent">{satu("atribusi").judul}</span>{" "}
+                {satu("atribusi").data.akhir}
               </a>
 
               <div className="hidden h-1 w-15 rounded-full bg-accentScnd md:block" />
@@ -198,8 +208,9 @@ function Attribute() {
 
 // Advantages //
 function Content() {
+  const { satu } = useKonten("keunggulan");
   const advanCard =
-    "h-fit w-full max-w-2xl rounded-sm border-2 border-accentThrd bg-tertiary p-5 translate-x-3 -translate-y-3";
+    "h-fit w-full max-w-2xl rounded-sm border-2 border-accentThrd bg-tertiary p-5 ";
   const advanWrapper = "relative w-fit h-fit";
 
   return (
@@ -216,7 +227,7 @@ function Content() {
                 </div>
 
                 <h2 className="max-w-lg text-center text-3xl font-extrabold text-quaternary lg:max-w-xl lg:text-4xl">
-                  Keunggulan Beras Rejonik
+                  {satu("kepala").judul}
                 </h2>
 
                 <div className="hidden items-center gap-3 lg:flex">
@@ -227,10 +238,7 @@ function Content() {
               </div>
 
               <div className="mt-5 text-center text-xs lg:text-sm">
-                <p className="text-primary">
-                  Lihat beberapa alasan mengapa beras Rejonik lebih unggul
-                  daripada beras lain.
-                </p>
+                <p className="text-primary">{satu("kepala").deskripsi}</p>
               </div>
             </div>
 
@@ -238,189 +246,163 @@ function Content() {
               <div className={`${advanWrapper}`}>
                 <div className={`${advanCard}`}>
                   <div className="flex flex-col items-center justify-center gap-5 md:flex-row">
-                    <div className="h-50 w-full rounded-sm bg-[url(/advantages/img/Asli-Organik.png)] bg-cover bg-center md:w-50" />
+                    <div
+                      className="h-50 w-full rounded-sm bg-cover bg-center md:w-50"
+                      style={latar(satu("keunggulan").gambar2_url)}
+                    />
 
                     <div className="flex flex-col gap-5">
                       <div className="flex w-fit flex-col items-center justify-center gap-1">
                         <h2 className="text-2xl font-bold text-quaternary select-none">
-                          100% Organik
+                          {satu("keunggulan").judul}
                         </h2>
 
                         <div className="h-1 w-full rounded-full bg-side" />
                       </div>
 
                       <div className="max-w-full text-xs font-medium text-slate-500 md:max-w-sm">
-                        <p>
-                          Beras kami diproduksi dari varietas unggul yang
-                          ditanam sepenuhnya dengan pupuk alami tanpa campuran
-                          bahan kimia. Mengandung serat alami serta kaebohidrat
-                          kompleks yang dicerna secara berkala, membantu menjaga
-                          tingkat gula darah tetap stabil, melancarkan
-                          pencernaan, dan memberikan energi berkelanjutan tanpa
-                          efek lemas.
-                        </p>
+                        <p>{satu("keunggulan").deskripsi}</p>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="absolute bg-primary w-full h-full rounded-sm -z-1 top-0" />
+                <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary" />
               </div>
 
               <div className={`${advanWrapper}`}>
                 <div className={`${advanCard}`}>
                   <div className="flex flex-col items-center justify-center gap-5 md:flex-row">
-                    <div className="h-50 w-full rounded-sm bg-[url(/advantages/img/Tanpa-Pestisida-Kimia.png)] bg-cover bg-center md:w-50" />
+                    <div
+                      className="h-50 w-full rounded-sm bg-cover bg-center md:w-50"
+                      style={latar(satu("keunggulan", 1).gambar2_url)}
+                    />
 
                     <div className="flex flex-col gap-5">
                       <div className="flex w-fit flex-col items-center justify-center gap-1">
                         <h2 className="text-2xl font-bold text-quaternary select-none">
-                          Tanpa Pestisida Kimia
+                          {satu("keunggulan", 1).judul}
                         </h2>
 
                         <div className="h-1 w-full rounded-full bg-side" />
                       </div>
 
                       <div className="max-w-full text-xs font-medium text-slate-500 md:max-w-sm">
-                        <p>
-                          Setiap bulir dibudidayakan tanpa menyentuh pestisida,
-                          herbisida, dan bahan kimia berbahaya. Kami
-                          mengandalkan ekosistem hayati dan metode alami untuk
-                          mengendalikan hama. Hasilnya adalah beras murni yang
-                          aman dikonsumsi seluruh anggota keluarga, sekaligus
-                          menjaga kesuburan tanah dan lingkungan sekitar.
-                        </p>
+                        <p>{satu("keunggulan", 1).deskripsi}</p>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="absolute bg-primary w-full h-full rounded-sm -z-1 top-0" />
+                <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary" />
               </div>
 
               <div className={`${advanWrapper}`}>
                 <div className={`${advanCard}`}>
                   <div className="flex flex-col items-center justify-center gap-5 md:flex-row">
-                    <div className="h-50 w-full rounded-sm bg-[url(/advantages/img/Kemasan-Higienis.png)] bg-cover bg-center md:w-50" />
+                    <div
+                      className="h-50 w-full rounded-sm bg-cover bg-center md:w-50"
+                      style={latar(satu("keunggulan", 2).gambar2_url)}
+                    />
 
                     <div className="flex flex-col gap-5">
                       <div className="flex w-fit flex-col items-center justify-center gap-1">
                         <h2 className="text-2xl font-bold text-quaternary select-none">
-                          Kemasan Higienis
+                          {satu("keunggulan", 2).judul}
                         </h2>
 
                         <div className="h-1 w-full rounded-full bg-side" />
                       </div>
 
                       <div className="max-w-full text-xs font-medium text-slate-500 md:max-w-sm">
-                        <p>
-                          Beras dikemas menggunakan teknologi vacuum sealing
-                          terkini yang menjaga kesegaran, aroma, dan kelembapan
-                          beras secara optimal. Proses pengemasan dilakukan
-                          secara steril tanpa sentuhan tangan langsung,
-                          memastikan produk beras bebas debu, kutu, maupun
-                          kontaminasi luar hingga sampai ke dapur Anda.
-                        </p>
+                        <p>{satu("keunggulan", 2).deskripsi}</p>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="absolute bg-primary w-full h-full rounded-sm -z-1 top-0" />
+                <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary" />
               </div>
 
               <div className={`${advanWrapper}`}>
                 <div className={`${advanCard}`}>
                   <div className="flex flex-col items-center justify-center gap-5 md:flex-row">
-                    <div className="h-50 w-full rounded-sm bg-[url(/advantages/img/Langsung-dari-Petani.png)] bg-cover bg-center md:w-50" />
+                    <div
+                      className="h-50 w-full rounded-sm bg-cover bg-center md:w-50"
+                      style={latar(satu("keunggulan", 3).gambar2_url)}
+                    />
 
                     <div className="flex flex-col gap-5">
                       <div className="flex w-fit flex-col items-center justify-center gap-1">
                         <h2 className="text-2xl font-bold text-quaternary select-none">
-                          Langsung dari Petani
+                          {satu("keunggulan", 3).judul}
                         </h2>
 
                         <div className="h-1 w-full rounded-full bg-side" />
                       </div>
 
                       <div className="max-w-full text-xs font-medium text-slate-500 md:max-w-sm">
-                        <p>
-                          Kami bekerja sama langsung dengan kelompok petani
-                          lokal Sumberejo melalui jalur distribusi yang
-                          transparan dan adil. Tanpa keterlibatan tengkulakatau
-                          rantai perantara yang panjang, kami memastikan petani
-                          mendapatkan apresiasi harga yang layak sekaligus
-                          menjamin Anda menerima beras segar hasil panen
-                          terbaru.
-                        </p>
+                        <p>{satu("keunggulan", 3).deskripsi}</p>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="absolute bg-primary w-full h-full rounded-sm -z-1 top-0" />
+                <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary" />
               </div>
 
               <div className={`${advanWrapper}`}>
                 <div className={`${advanCard}`}>
                   <div className="flex flex-col items-center justify-center gap-5 md:flex-row">
-                    <div className="h-50 w-full rounded-sm bg-[url(/advantages/img/Harga-Terjangkau.png)] bg-cover bg-center md:w-50" />
+                    <div
+                      className="h-50 w-full rounded-sm bg-cover bg-center md:w-50"
+                      style={latar(satu("keunggulan", 4).gambar2_url)}
+                    />
 
                     <div className="flex flex-col gap-5">
                       <div className="flex w-fit flex-col items-center justify-center gap-1">
                         <h2 className="text-2xl font-bold text-quaternary select-none">
-                          Harga Terjangkau
+                          {satu("keunggulan", 4).judul}
                         </h2>
 
                         <div className="h-1 w-full rounded-full bg-side" />
                       </div>
 
                       <div className="max-w-full text-xs font-medium text-slate-500 md:max-w-sm">
-                        <p>
-                          Kami percaya bahwa gaya hidup sehat dan konsumsi
-                          makanan organik berkualitas harus dapat diakses oleh
-                          semua lapisan masyarakat. Dengan memotong rantai
-                          distribusi berlebih dan mnegoptimalkan pengelolaan
-                          koperasi, kami mampu menghadirkan beras organik
-                          premium dengan harga yang bersahabat.
-                        </p>
+                        <p>{satu("keunggulan", 4).deskripsi}</p>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="absolute bg-primary w-full h-full rounded-sm -z-1 top-0" />
+                <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary" />
               </div>
 
               <div className={`${advanWrapper}`}>
                 <div className={`${advanCard}`}>
                   <div className="flex flex-col items-center justify-center gap-5 md:flex-row">
-                    <div className="h-50 w-full rounded-sm bg-[url(/advantages/img/Pengiriman-Cepat.png)] bg-cover bg-center md:w-50" />
+                    <div
+                      className="h-50 w-full rounded-sm bg-cover bg-center md:w-50"
+                      style={latar(satu("keunggulan", 5).gambar2_url)}
+                    />
 
                     <div className="flex flex-col gap-5">
                       <div className="flex w-fit flex-col items-center justify-center gap-1">
                         <h2 className="text-2xl font-bold text-quaternary select-none">
-                          Pengiriman Cepat
+                          {satu("keunggulan", 5).judul}
                         </h2>
 
                         <div className="h-1 w-full rounded-full bg-side" />
                       </div>
 
                       <div className="max-w-full text-xs font-medium text-slate-500 md:max-w-sm">
-                        <p>
-                          Sistem logistik dan perdagangan kami terintegrasi
-                          untuk memastikan pesanan Anda diproses dengan sigap.
-                          Beras dikemas rapi dan dikirimkan secara aman
-                          menggunakan layanan ekspedisi terpercaya, memastikan
-                          pasokan beras segar keluarga Anda tiba tepat waktu
-                          tanpa kendala.
-                        </p>
+                        <p>{satu("keunggulan", 5).deskripsi}</p>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <div className="absolute bg-primary w-full h-full rounded-sm -z-1 top-0" />
+                <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary" />
               </div>
             </div>
           </div>
@@ -429,13 +411,17 @@ function Content() {
         <div className="hidden flex-col xl:flex">
           <div className="relative flex flex-row-reverse items-center justify-between overflow-hidden bg-linear-to-l from-secondary/50 from-20% to-white/0 to-50% p-10 px-20">
             <div className="absolute left-1/2 -z-1 flex h-80 w-80 -translate-x-1/2 scale-150 items-center justify-center rounded-full bg-side opacity-40 select-none">
-              <img src="/advantages/Organik.svg" alt="Organik" width="220" />
+              <img
+                src={satu("keunggulan").gambar_url}
+                alt={satu("keunggulan").gambar_alt}
+                width="220"
+              />
             </div>
 
             <div className="flex h-120 w-120 overflow-hidden rounded-md bg-side select-none">
               <img
-                src="/advantages/img/Asli-Organik.png"
-                alt="Organik"
+                src={satu("keunggulan").gambar2_url}
+                alt={satu("keunggulan").gambar2_alt}
                 className="object-cover"
               />
             </div>
@@ -443,7 +429,7 @@ function Content() {
             <div className="flex flex-col gap-10">
               <div className="flex w-fit flex-col gap-2 select-none">
                 <h2 className="text-5xl font-extrabold text-accentThrd">
-                  100% Organik
+                  {satu("keunggulan").judul}
                 </h2>
 
                 <div className="h-1 w-full rounded-full bg-linear-to-r from-primary from-30% to-side to-40%" />
@@ -452,12 +438,7 @@ function Content() {
               <div className="relative h-fit w-fit">
                 <div className="relative z-1 max-w-xl translate-x-3 -translate-y-3 rounded-sm bg-tertiary p-3 outline-2 outline-accentThrd 2xl:max-w-2xl">
                   <p className="text-sm leading-6 text-quaternary">
-                    Beras kami diproduksi dari varietas unggul yang ditanam
-                    sepenuhnya dengan pupuk alami tanpa campuran bahan kimia.
-                    Mengandung serat alami serta kaebohidrat kompleks yang
-                    dicerna secara berkala, membantu menjaga tingkat gula darah
-                    tetap stabil, melancarkan pencernaan, dan memberikan energi
-                    berkelanjutan tanpa efek lemas.
+                    {satu("keunggulan").deskripsi}
                   </p>
                 </div>
 
@@ -469,16 +450,16 @@ function Content() {
           <div className="relative flex flex-row items-center justify-between overflow-hidden bg-linear-to-r from-secondary/50 from-20% to-white/0 to-50% p-10 px-20">
             <div className="absolute left-1/2 -z-1 flex h-80 w-80 -translate-x-1/2 scale-150 items-center justify-center rounded-full bg-side opacity-40 select-none">
               <img
-                src="/advantages/Bebas-kimia.svg"
-                alt="Bebas Kimia"
+                src={satu("keunggulan", 1).gambar_url}
+                alt={satu("keunggulan", 1).gambar_alt}
                 width="220"
               />
             </div>
 
             <div className="flex h-120 w-120 overflow-hidden rounded-md bg-side select-none">
               <img
-                src="/advantages/img/Tanpa-Pestisida-Kimia.png"
-                alt="Bebas Kimia"
+                src={satu("keunggulan", 1).gambar2_url}
+                alt={satu("keunggulan", 1).gambar2_alt}
                 className="object-cover"
               />
             </div>
@@ -486,7 +467,7 @@ function Content() {
             <div className="flex flex-col items-end gap-10">
               <div className="flex w-fit flex-col gap-2 select-none">
                 <h2 className="text-5xl font-extrabold text-accentThrd">
-                  Tanpa Pestisida Kimia
+                  {satu("keunggulan", 1).judul}
                 </h2>
 
                 <div className="h-1 w-full rounded-full bg-linear-to-l from-primary from-30% to-side to-40%" />
@@ -495,12 +476,7 @@ function Content() {
               <div className="relative h-fit w-fit">
                 <div className="relative z-1 max-w-xl translate-x-3 -translate-y-3 rounded-sm bg-tertiary p-3 outline-2 outline-accentThrd 2xl:max-w-2xl">
                   <p className="text-sm leading-6 text-quaternary">
-                    Setiap bulir dibudidayakan tanpa menyentuh pestisida,
-                    herbisida, dan bahan kimia berbahaya. Kami mengandalkan
-                    ekosistem hayati dan metode alami untuk mengendalikan hama.
-                    Hasilnya adalah beras murni yang aman dikonsumsi seluruh
-                    anggota keluarga, sekaligus menjaga kesuburan tanah dan
-                    lingkungan sekitar.
+                    {satu("keunggulan", 1).deskripsi}
                   </p>
                 </div>
 
@@ -511,13 +487,17 @@ function Content() {
 
           <div className="relative flex flex-row-reverse items-center justify-between overflow-hidden bg-linear-to-l from-secondary/50 from-20% to-white/0 to-50% p-10 px-20">
             <div className="absolute left-1/2 -z-1 flex h-80 w-80 -translate-x-1/2 scale-150 items-center justify-center rounded-full bg-side opacity-40 select-none">
-              <img src="/advantages/Higienis.png" alt="Higienis" width="220" />
+              <img
+                src={satu("keunggulan", 2).gambar_url}
+                alt={satu("keunggulan", 2).gambar_alt}
+                width="220"
+              />
             </div>
 
             <div className="flex h-120 w-120 items-center justify-center overflow-hidden rounded-md bg-side select-none">
               <img
-                src="/advantages/img/Kemasan-Higienis.png"
-                alt="Higienis"
+                src={satu("keunggulan", 2).gambar2_url}
+                alt={satu("keunggulan", 2).gambar2_alt}
                 className="object-cover"
               />
             </div>
@@ -525,7 +505,7 @@ function Content() {
             <div className="flex flex-col gap-10">
               <div className="flex w-fit flex-col gap-2 select-none">
                 <h2 className="text-5xl font-extrabold text-accentThrd">
-                  Kemasan Higienis
+                  {satu("keunggulan", 2).judul}
                 </h2>
 
                 <div className="h-1 w-full rounded-full bg-linear-to-r from-primary from-30% to-side to-40%" />
@@ -534,12 +514,7 @@ function Content() {
               <div className="relative h-fit w-fit">
                 <div className="relative z-1 max-w-xl translate-x-3 -translate-y-3 rounded-sm bg-tertiary p-3 outline-2 outline-accentThrd 2xl:max-w-2xl">
                   <p className="text-sm leading-6 text-quaternary">
-                    Beras dikemas menggunakan teknologi vacuum sealing terkini
-                    yang menjaga kesegaran, aroma, dan kelembapan beras secara
-                    optimal. Proses pengemasan dilakukan secara steril tanpa
-                    sentuhan tangan langsung, memastikan produk beras bebas
-                    debu, kutu, maupun kontaminasi luar hingga sampai ke dapur
-                    Anda.
+                    {satu("keunggulan", 2).deskripsi}
                   </p>
                 </div>
 
@@ -551,16 +526,16 @@ function Content() {
           <div className="relative flex flex-row items-center justify-between overflow-hidden bg-linear-to-r from-secondary/50 from-20% to-white/0 to-50% p-10 px-20">
             <div className="absolute left-1/2 -z-1 flex h-80 w-80 -translate-x-1/2 scale-150 items-center justify-center rounded-full bg-side opacity-40 select-none">
               <img
-                src="/advantages/Dari-Petani.svg"
-                alt="Dari Petani"
+                src={satu("keunggulan", 3).gambar_url}
+                alt={satu("keunggulan", 3).gambar_alt}
                 width="220"
               />
             </div>
 
             <div className="flex h-120 w-120 overflow-hidden rounded-md bg-side select-none">
               <img
-                src="/advantages/img/Langsung-dari-Petani.png"
-                alt="Dari Petani"
+                src={satu("keunggulan", 3).gambar2_url}
+                alt={satu("keunggulan", 3).gambar2_alt}
                 className="object-cover"
               />
             </div>
@@ -568,7 +543,7 @@ function Content() {
             <div className="flex flex-col items-end gap-10">
               <div className="flex w-fit flex-col gap-2 select-none">
                 <h2 className="text-5xl font-extrabold text-accentThrd">
-                  Langsung dari Petani
+                  {satu("keunggulan", 3).judul}
                 </h2>
 
                 <div className="h-1 w-full rounded-full bg-linear-to-l from-primary from-30% to-side to-40%" />
@@ -577,12 +552,7 @@ function Content() {
               <div className="relative h-fit w-fit">
                 <div className="relative z-1 max-w-xl translate-x-3 -translate-y-3 rounded-sm bg-tertiary p-3 outline-2 outline-accentThrd 2xl:max-w-2xl">
                   <p className="text-sm leading-6 text-quaternary">
-                    Kami bekerja sama langsung dengan kelompok petani lokal
-                    Sumberejo melalui jalur distribusi yang transparan dan adil.
-                    Tanpa keterlibatan tengkulakatau rantai perantara yang
-                    panjang, kami memastikan petani mendapatkan apresiasi harga
-                    yang layak sekaligus menjamin Anda menerima beras segar
-                    hasil panen terbaru.
+                    {satu("keunggulan", 3).deskripsi}
                   </p>
                 </div>
 
@@ -594,16 +564,16 @@ function Content() {
           <div className="relative flex flex-row-reverse items-center justify-between overflow-hidden bg-linear-to-l from-secondary/50 from-20% to-white/0 to-50% p-10 px-20">
             <div className="absolute left-1/2 -z-1 flex h-80 w-80 -translate-x-1/2 scale-150 items-center justify-center rounded-full bg-side opacity-40 select-none">
               <img
-                src="/advantages/Terjangkau.svg"
-                alt="Terjangkau"
+                src={satu("keunggulan", 4).gambar_url}
+                alt={satu("keunggulan", 4).gambar_alt}
                 width="220"
               />
             </div>
 
             <div className="flex h-120 w-120 overflow-hidden rounded-md bg-side select-none">
               <img
-                src="/advantages/img/Harga-Terjangkau.png"
-                alt="Terjangkau"
+                src={satu("keunggulan", 4).gambar2_url}
+                alt={satu("keunggulan", 4).gambar2_alt}
                 className="object-cover"
               />
             </div>
@@ -611,7 +581,7 @@ function Content() {
             <div className="flex flex-col gap-10">
               <div className="flex w-fit flex-col gap-2 select-none">
                 <h2 className="text-5xl font-extrabold text-accentThrd">
-                  Harga Terjangkau
+                  {satu("keunggulan", 4).judul}
                 </h2>
 
                 <div className="h-1 w-full rounded-full bg-linear-to-r from-primary from-30% to-side to-40%" />
@@ -620,11 +590,7 @@ function Content() {
               <div className="relative h-fit w-fit">
                 <div className="relative z-1 max-w-xl translate-x-3 -translate-y-3 rounded-sm bg-tertiary p-3 outline-2 outline-accentThrd 2xl:max-w-2xl">
                   <p className="text-sm leading-6 text-quaternary">
-                    Kami percaya bahwa gaya hidup sehat dan konsumsi makanan
-                    organik berkualitas harus dapat diakses oleh semua lapisan
-                    masyarakat. Dengan memotong rantai distribusi berlebih dan
-                    mnegoptimalkan pengelolaan koperasi, kami mampu menghadirkan
-                    beras organik premium dengan harga yang bersahabat.
+                    {satu("keunggulan", 4).deskripsi}
                   </p>
                 </div>
 
@@ -636,16 +602,16 @@ function Content() {
           <div className="relative flex flex-row items-center justify-between overflow-hidden bg-linear-to-r from-secondary/50 from-20% to-white/0 to-50% p-10 px-20">
             <div className="absolute left-1/2 -z-1 flex h-80 w-80 -translate-x-1/2 scale-150 items-center justify-center rounded-full bg-side opacity-40 select-none">
               <img
-                src="/advantages/Pengiriman-Cepat.svg"
-                alt="Pengiriman Cepat"
+                src={satu("keunggulan", 5).gambar_url}
+                alt={satu("keunggulan", 5).gambar_alt}
                 width="220"
               />
             </div>
 
             <div className="flex h-120 w-120 overflow-hidden rounded-md bg-side select-none">
               <img
-                src="/advantages/img/Pengiriman-Cepat.png"
-                alt="Pengiriman Cepat"
+                src={satu("keunggulan", 5).gambar2_url}
+                alt={satu("keunggulan", 5).gambar2_alt}
                 className="object-cover"
               />
             </div>
@@ -653,7 +619,7 @@ function Content() {
             <div className="flex flex-col items-end gap-10">
               <div className="flex w-fit flex-col gap-2 select-none">
                 <h2 className="text-5xl font-extrabold text-accentThrd">
-                  Pengiriman Cepat
+                  {satu("keunggulan", 5).judul}
                 </h2>
 
                 <div className="h-1 w-full rounded-full bg-linear-to-l from-primary from-30% to-side to-40%" />
@@ -662,11 +628,7 @@ function Content() {
               <div className="relative h-fit w-fit">
                 <div className="relative z-1 max-w-xl translate-x-3 -translate-y-3 rounded-sm bg-tertiary p-3 outline-2 outline-accentThrd 2xl:max-w-2xl">
                   <p className="text-sm leading-6 text-quaternary">
-                    Sistem logistik dan perdagangan kami terintegrasi untuk
-                    memastikan pesanan Anda diproses dengan sigap. Beras dikemas
-                    rapi dan dikirimkan secara aman menggunakan layanan
-                    ekspedisi terpercaya, memastikan pasokan beras segar
-                    keluarga Anda tiba tepat waktu tanpa kendala.
+                    {satu("keunggulan", 5).deskripsi}
                   </p>
                 </div>
 

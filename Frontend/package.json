@@ -1,13 +1,14 @@
 {
   "name": "aplikasi-web-rejonik",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.2.9",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.js"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

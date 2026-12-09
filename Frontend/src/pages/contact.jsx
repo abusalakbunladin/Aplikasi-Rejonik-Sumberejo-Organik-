@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { useMedia } from "../lib/useMedia.js";
 import { motion } from "motion/react";
-import { animate, stagger } from "animejs";
-import { Link } from "react-router-dom";
+import { animate } from "animejs";
 import Navbar from "./components/navbar.jsx";
 import Footer from "./components/footer.jsx";
 import Order from "./components/order-section.jsx";
+import { useKonten, latar } from "../lib/konten.js";
+import FormulirKontak from "./components/formulir-kontak.jsx";
 
 export default function Contact() {
   return (
@@ -20,11 +22,14 @@ export default function Contact() {
 
 // Hero //
 function Hero() {
+  const { satu } = useKonten("kontak");
   const heroRef = useRef(null);
+  const sudahAnimasi = useRef(false);
+  const layarLebar = useMedia("(min-width: 1024px)");
 
   useEffect(() => {
-    if (!heroRef.current) return;
-    if (window.innerWidth < 1024) return;
+    if (!heroRef.current || !layarLebar || sudahAnimasi.current) return;
+    sudahAnimasi.current = true;
 
     animate(heroRef.current.querySelector(".h-t-bg"), {
       x: [-900, 10],
@@ -76,15 +81,16 @@ function Hero() {
       duration: 700,
       ease: "outElastic(1,0.76)",
     });
-  });
+  }, [layarLebar]);
 
   return (
-    <div className="hero relative h-fit" ref={heroRef}>
+    <div className="hero relative h-fit overflow-x-clip" ref={heroRef}>
       <div className="h-t-bg absolute top-1/2 h-130 w-full -translate-y-1/3 scale-x-150 bg-side/40 lg:w-1/2 lg:rounded-r-full xl:-translate-x-50" />
 
       <section
         id="hero"
-        className="bg-[url(/contact/Telepon_Merah.png)] bg-cover bg-right lg:bg-center pt-90 pb-40"
+        className="bg-cover bg-right pt-90 pb-40 lg:bg-center"
+        style={latar(satu("hero").gambar_url)}
       >
         <div className="container mx-auto">
           <div className="w-full px-4">
@@ -92,7 +98,7 @@ function Hero() {
               <div className="flex flex-col justify-center gap-4">
                 <div className="h-t-scd w-fit rounded-full bg-tertiary/40 p-0.5 px-3 outline-2 outline-accentThrd select-none">
                   <h1 className="font-semibold text-accentThrd">
-                    Hubungi Kami
+                    {satu("hero").subjudul}
                   </h1>
                 </div>
 
@@ -101,7 +107,7 @@ function Hero() {
                     <div className="h-t-deco h-20 w-1 rounded-full bg-side" />
 
                     <span className="h-title relative h-fit w-fit max-w-2xl text-4xl font-extrabold text-quaternary xl:text-5xl">
-                      Punya Pertanyaan? Kami Ada di Sini untuk Anda
+                      {satu("hero").judul}
                       <div className="h-t-aper absolute top-0 hidden h-full w-full rounded-sm bg-side lg:block" />
                     </span>
                   </div>
@@ -110,9 +116,7 @@ function Hero() {
 
                   <div className="max-w-lg">
                     <p className="h-t-p font-medium text-accentThrd">
-                      Kami akan memberi layanan terbaik bagi pelanggan dan
-                      menjamin produk berkualitas tanpa adanya masalah pada
-                      produk kami.
+                      {satu("hero").deskripsi}
                     </p>
                   </div>
                 </div>
@@ -128,6 +132,7 @@ function Hero() {
 
 // Content //
 function Content() {
+  const { satu } = useKonten("kontak");
   return (
     <div className="content">
       <section id="kontak" className="pt-36 pb-36">
@@ -137,13 +142,15 @@ function Content() {
               <div className="flex flex-col items-center justify-center lg:items-start lg:gap-3">
                 <div className="flex items-center gap-3">
                   <div className="h-1 w-2.5 rounded-full bg-side" />
-                  <h3 className="text-side uppercase">Contact Us</h3>
+                  <h3 className="text-side uppercase">
+                    {satu("pengantar").subjudul}
+                  </h3>
                   <div className="h-1 w-2.5 rounded-full bg-side" />
                 </div>
 
                 <div className="w-fit max-w-2xl">
                   <h2 className="text-3xl font-extrabold text-quaternary xl:text-4xl">
-                    Butuh Bantuan, Konsultasi, atau Informasi Lebih Lanjut?
+                    {satu("pengantar").judul}
                   </h2>
                 </div>
               </div>
@@ -152,17 +159,14 @@ function Content() {
 
               <div className="lg:max-w-lg xl:max-w-2xl">
                 <p className="text-xs font-medium text-primary lg:text-sm">
-                  Kami siap membantu Anda mulai dari pertanyaan produk,
-                  ketersediaan stok, kerja sama distribusi, hingga konsultasi
-                  pengiriman. Pilih saluran yang paling nyaman untuk
-                  berkomunikasi dengan tim kami.
+                  {satu("pengantar").deskripsi}
                 </p>
               </div>
             </div>
 
             <div className="mb-10 flex flex-col items-center justify-center gap-7 lg:flex-row lg:items-start">
-              <div className="relative h-fit w-fit">
-                <div className="max-w-sm translate-x-3 -translate-y-3 rounded-sm border-2 border-accentThrd bg-tertiary p-5">
+              <div className="relative h-fit w-full lg:max-w-sm">
+                <div className="w-full rounded-sm border-2 border-accentThrd bg-tertiary p-5 lg:max-w-sm">
                   <div className="mb-5 flex flex-col items-start justify-center gap-3">
                     <div className="flex justify-center gap-5">
                       <div className="flex h-13 w-13 items-center justify-center rounded-full bg-side">
@@ -176,8 +180,8 @@ function Content() {
                             d="M12 2c-3.3 0-6 2.7-6 6 0 4.5 6 12 6 12s6-7.5 6-12c0-3.3-2.7-6-6-6z"
                             fill="none"
                             stroke="#FFFFFF"
-                            stroke-width="1.8"
-                            stroke-linejoin="round"
+                            strokeWidth="1.8"
+                            strokeLinejoin="round"
                           />
                           <circle
                             cx="12"
@@ -185,25 +189,24 @@ function Content() {
                             r="2"
                             fill="none"
                             stroke="#FFFFFF"
-                            stroke-width="1.8"
+                            strokeWidth="1.8"
                           />
                         </svg>
                       </div>
 
                       <div className="flex flex-col justify-center gap-1 select-none">
-                        <h4 className="text-lg font-bold text-accentThrd">
-                          Kantor & Gudang
+                        <h4 className="text-xl font-bold text-accentThrd lg:text-lg">
+                          {satu("pengantar").data.judul_kantor}
                         </h4>
                         <p className="text-xs font-medium text-side uppercase">
-                          Alamat Utama
+                          {satu("pengantar").data.label_alamat}
                         </p>
                       </div>
                     </div>
 
                     <div className="max-w-sm">
                       <p className="text-[10px] text-primary">
-                        Desa Krajan Mimbaan, Kec. Panji, Kab. Situbondo, Jawa
-                        Timur 68323
+                        {satu("kontak", 0, "umum").data.alamat}
                       </p>
                     </div>
                   </div>
@@ -224,8 +227,8 @@ function Content() {
                             />
                           </svg>
                         </td>
-                        <td className="truncate p-2 font-medium text-quaternary">
-                          080-5432-6468
+                        <td className="truncate p-2 text-right font-medium text-quaternary">
+                          {satu("kontak", 0, "umum").data.telepon}
                         </td>
                       </tr>
                       <tr className="text-xs outline-1 outline-primary">
@@ -244,20 +247,20 @@ function Content() {
                               rx="2"
                               fill="none"
                               stroke="#4AAB00"
-                              stroke-width="1.8"
+                              strokeWidth="1.8"
                             />
                             <path
                               d="M3 6.5l9 6.5 9-6.5"
                               fill="none"
                               stroke="#4AAB00"
-                              stroke-width="1.8"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
+                              strokeWidth="1.8"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
                             />
                           </svg>
                         </td>
-                        <td className="truncate p-2 font-medium text-quaternary">
-                          berasrejonik@gmail.com
+                        <td className="truncate p-2 text-right font-medium text-quaternary">
+                          {satu("kontak", 0, "umum").data.email}
                         </td>
                       </tr>
                     </tbody>
@@ -265,7 +268,7 @@ function Content() {
 
                   <div className="mb-3 text-center select-none">
                     <p className="font-medium text-side uppercase">
-                      Jam Operasional
+                      {satu("pengantar").data.label_jam}
                     </p>
                   </div>
 
@@ -285,34 +288,34 @@ function Content() {
                               r="10"
                               fill="none"
                               stroke="#4AAB00"
-                              stroke-width="1.8"
+                              strokeWidth="1.8"
                             />
                             <path
                               d="M12 7v5l3.5 2"
                               fill="none"
                               stroke="#4AAB00"
-                              stroke-width="1.8"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
+                              strokeWidth="1.8"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
                             />
                           </svg>
                         </td>
                         <td className="truncate p-2 font-medium text-quaternary">
-                          Senin - Jumat, 08.00 - 17.00 WIB
+                          {satu("kontak", 0, "umum").data.jam_operasional}
                         </td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
 
-                <div className="absolute top-0 -z-1 h-full w-full rounded-sm bg-primary" />
+                <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary" />
               </div>
 
-              <div className="relative h-fit w-fit">
-                <div className="max-w-sm translate-x-3 -translate-y-3 rounded-sm border-2 border-accentThrd bg-tertiary p-5">
+              <div className="relative h-fit w-full lg:max-w-sm">
+                <div className="w-full rounded-sm border-2 border-accentThrd bg-tertiary p-5 lg:max-w-sm">
                   <div className="flex flex-col items-center justify-center gap-5">
-                    <div className="flex flex-col items-start justify-center gap-3">
-                      <div className="flex justify-center gap-5">
+                    <div className="flex w-full flex-col items-start justify-center gap-3">
+                      <div className="flex gap-5">
                         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-side">
                           <svg
                             width="30"
@@ -328,56 +331,51 @@ function Content() {
                               rx="2"
                               fill="none"
                               stroke="#FFFFFF"
-                              stroke-width="1.8"
+                              strokeWidth="1.8"
                             />
                             <path
                               d="M3 6.5l9 6.5 9-6.5"
                               fill="none"
                               stroke="#FFFFFF"
-                              stroke-width="1.8"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
+                              strokeWidth="1.8"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
                             />
                           </svg>
                         </div>
 
                         <div className="flex flex-col justify-center gap-1 select-none">
-                          <h4 className="text-lg font-bold text-accentThrd">
-                            Kirim Pesan
+                          <h4 className="text-xl font-bold text-accentThrd lg:text-lg">
+                            {satu("formulir").judul}
                           </h4>
 
                           <p className="text-xs text-side uppercase">
-                            Contact Form
+                            {satu("formulir").subjudul}
                           </p>
                         </div>
                       </div>
 
-                      <div className="max-w-sm select-none">
+                      <div className="select-none lg:max-w-sm">
                         <p className="text-[10px] font-medium text-primary">
-                          Isi form di bawah ini untuk pertanyaan produk,
-                          ketersediaan stok, kerja sama, atau kebutuhan
-                          informasi lainnya. Tim kami akan merespons Anda
-                          secepatnya melalui email atau telepon.
+                          {satu("formulir").deskripsi}
                         </p>
                       </div>
                     </div>
 
-                    <div className="text-2xl font-black text-yellow-600 select-none">
-                      Waiting for the Backend
-                    </div>
+                    <FormulirKontak />
                   </div>
                 </div>
 
-                <div className="absolute top-0 -z-1 h-full w-full rounded-sm bg-primary" />
+                <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary" />
               </div>
             </div>
 
             <div className="mx-auto mb-7 flex max-w-200 flex-col items-center justify-center gap-10">
               <div className="relative h-fit w-full">
-                <div className="w-full translate-x-3 -translate-y-3 rounded-sm border-2 border-accentThrd bg-tertiary p-5">
+                <div className="w-full rounded-sm border-2 border-accentThrd bg-tertiary p-5">
                   <div className="flex flex-col items-start justify-center gap-5">
                     <h4 className="text-2xl font-extrabold text-accentThrd select-none">
-                      Informasi Tambahan
+                      {satu("info_kepala").judul}
                     </h4>
 
                     <div className="flex flex-col items-start justify-center gap-5">
@@ -399,24 +397,24 @@ function Content() {
                                   rx="2"
                                   fill="none"
                                   stroke="#4AAB00"
-                                  stroke-width="1.8"
+                                  strokeWidth="1.8"
                                 />
                                 <path
                                   d="M3 6.5l9 6.5 9-6.5"
                                   fill="none"
                                   stroke="#4AAB00"
-                                  stroke-width="1.8"
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
+                                  strokeWidth="1.8"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
                                 />
                               </svg>
                               <span className="font-bold text-accentThrd">
-                                Respon Email
+                                {satu("info").judul}
                               </span>
                             </td>
                             <td className="p-2 px-3">
                               <span className="text-xs font-medium text-quaternary">
-                                Respon akan dikirm sekitar 1 - 2 hari kerja
+                                {satu("info").deskripsi}
                               </span>
                             </td>
                           </tr>
@@ -434,12 +432,12 @@ function Content() {
                                 />
                               </svg>
                               <span className="font-bold text-accentThrd">
-                                Prioritas
+                                {satu("info", 1).judul}
                               </span>
                             </td>
                             <td className="p-2 px-3">
                               <span className="text-xs font-medium text-quaternary">
-                                Pertanyaan stok dan pengiriman dirpioritaskan
+                                {satu("info", 1).deskripsi}
                               </span>
                             </td>
                           </tr>
@@ -455,8 +453,8 @@ function Content() {
                                   d="M12 2c-3.3 0-6 2.7-6 6 0 4.5 6 12 6 12s6-7.5 6-12c0-3.3-2.7-6-6-6z"
                                   fill="none"
                                   stroke="#4AAB00"
-                                  stroke-width="1.8"
-                                  stroke-linejoin="round"
+                                  strokeWidth="1.8"
+                                  strokeLinejoin="round"
                                 />
                                 <circle
                                   cx="12"
@@ -464,17 +462,16 @@ function Content() {
                                   r="2"
                                   fill="none"
                                   stroke="#4AAB00"
-                                  stroke-width="1.8"
+                                  strokeWidth="1.8"
                                 />
                               </svg>
                               <span className="font-bold text-accentThrd">
-                                Kunjungan
+                                {satu("info", 2).judul}
                               </span>
                             </td>
                             <td className="p-2 px-3">
                               <span className="text-xs font-medium text-quaternary">
-                                Kunjungan ke kantor & gudang disarankan setelah
-                                konfirmasi
+                                {satu("info", 2).deskripsi}
                               </span>
                             </td>
                           </tr>
@@ -484,109 +481,102 @@ function Content() {
                   </div>
                 </div>
 
-                <div className="absolute top-0 -z-1 h-full w-full rounded-sm bg-primary" />
+                <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary" />
               </div>
             </div>
 
             <div className="mx-auto flex max-w-200 flex-col items-center justify-center gap-10">
               <div className="relative h-fit w-full">
-                <div className="w-full translate-x-3 -translate-y-3 rounded-sm border-2 border-accentThrd bg-tertiary p-5">
+                <div className="w-full rounded-sm border-2 border-accentThrd bg-tertiary p-5">
                   <div className="flex flex-col items-center justify-center gap-5">
                     <div className="flex w-full flex-col items-start justify-center gap-5 lg:flex-row lg:items-center lg:justify-between">
                       <div className="flex flex-col gap-3">
                         <h4 className="text-2xl font-extrabold text-accentThrd select-none">
-                          Butuh bantuan cepat?
+                          {satu("bantuan").judul}
                         </h4>
 
                         <div className="max-w-md">
                           <p className="text-xs font-medium text-primary">
-                            Jika Anda membutuhkan informasi produk, stok,
-                            pengiriman, atau kebutuhan khusus, hubungi tim kami
-                            langsung melalui nomor atau email di atas. Kami akan
-                            membantu Anda menemukan solusi yang tepat.
+                            {satu("bantuan").deskripsi}
                           </p>
                         </div>
                       </div>
 
-                      <div className="mx-auto flex items-center justify-center gap-3 select-none">
-                        <div>
-                          <motion.button
-                            className="relative cursor-pointer overflow-hidden rounded-full border p-2 px-4"
-                            initial="rest"
-                            whileHover="hover"
-                            animate="rest"
+                      <div className="flex w-full items-center justify-center gap-3 select-none lg:mx-auto lg:w-fit">
+                        <motion.button
+                          className="relative w-full cursor-pointer overflow-hidden rounded-full border p-2 px-4 lg:w-fit"
+                          initial="rest"
+                          whileHover="hover"
+                          animate="rest"
+                          variants={{
+                            rest: {
+                              color: "#4AAB00",
+                              borderColor: "#4AAB00",
+                              backgroundColor: "#FFFFFF",
+                            },
+                            hover: {
+                              color: "#FFFFFF",
+                            },
+                          }}
+                          transition={{
+                            duration: 0.1,
+                          }}
+                        >
+                          <span className="relative z-1 font-semibold">
+                            {satu("bantuan").data.label_telepon}
+                          </span>
+
+                          <motion.div
                             variants={{
-                              rest: {
-                                color: "#4AAB00",
-                                borderColor: "#4AAB00",
-                                backgroundColor: "#FFFFFF",
-                              },
-                              hover: {
-                                color: "#FFFFFF",
-                              },
+                              rest: { scale: 0 },
+                              hover: { scale: 8.5 },
                             }}
                             transition={{
                               duration: 0.1,
                             }}
-                          >
-                            <span className="relative z-1 font-semibold">
-                              Telepon
-                            </span>
+                            className="absolute top-0 left-1/2 h-10 w-10 -translate-x-1/2 rounded-full bg-side"
+                          />
+                        </motion.button>
 
-                            <motion.div
-                              variants={{
-                                rest: { scale: 0 },
-                                hover: { scale: 2.4 },
-                              }}
-                              transition={{
-                                duration: 0.1,
-                              }}
-                              className="absolute top-0 left-1/2 h-10 w-10 -translate-x-1/2 rounded-full bg-side"
-                            />
-                          </motion.button>
-                        </div>
+                        <motion.button
+                          className="relative w-full cursor-pointer overflow-hidden rounded-full border p-2 px-4 lg:w-fit"
+                          initial="rest"
+                          whileHover="hover"
+                          animate="rest"
+                          variants={{
+                            rest: {
+                              color: "#FFFFFF",
+                              borderColor: "#4AAB00",
+                              backgroundColor: "#4AAB00",
+                            },
+                            hover: {
+                              color: "#4AAB00",
+                            },
+                          }}
+                          transition={{
+                            duration: 0.1,
+                          }}
+                        >
+                          <span className="relative z-1 font-semibold">
+                            {satu("bantuan").data.label_email}
+                          </span>
 
-                        <div>
-                          <motion.button
-                            className="relative cursor-pointer overflow-hidden rounded-full border p-2 px-4"
-                            initial="rest"
-                            whileHover="hover"
-                            animate="rest"
+                          <motion.div
                             variants={{
-                              rest: {
-                                color: "#FFFFFF",
-                                borderColor: "#4AAB00",
-                                backgroundColor: "#4AAB00",
-                              },
-                              hover: {
-                                color: "#4AAB00",
-                              },
+                              rest: { scale: 0 },
+                              hover: { scale: 8.5 },
                             }}
                             transition={{
                               duration: 0.1,
                             }}
-                          >
-                            <span className="relative z-1 font-semibold">
-                              Email
-                            </span>
-
-                            <motion.div
-                              variants={{
-                                rest: { scale: 0 },
-                                hover: { scale: 2.4 },
-                              }}
-                              transition={{
-                                duration: 0.1,
-                              }}
-                              className="absolute top-0 left-1/2 h-10 w-10 -translate-x-1/2 rounded-full bg-white"
-                            />
-                          </motion.button>
-                        </div>
+                            className="absolute top-0 left-1/2 h-10 w-10 -translate-x-1/2 rounded-full bg-white"
+                          />
+                        </motion.button>
                       </div>
                     </div>
 
-                    <div className="items-strecth flex w-full flex-col justify-center gap-5 md:flex-row">
-                      <div className="mx-auto flex w-full max-w-65 flex-col justify-between rounded-md bg-white p-4 outline-2 outline-primary md:mx-0">
+                    <div className="items-strecth flex w-full flex-col justify-center gap-5 lg:flex-row">
+                      <div className="mx-auto flex w-full flex-col justify-between rounded-md bg-white p-4 outline-2 outline-primary md:mx-0 lg:max-w-65">
                         <div className="mb-5 flex items-center gap-5 select-none">
                           <div className="flex h-13 w-13 items-center justify-center rounded-full bg-side">
                             <svg
@@ -603,16 +593,18 @@ function Content() {
                           </div>
 
                           <h4 className="text-2xl font-extrabold text-accentThrd">
-                            Telepon
+                            {satu("bantuan").data.label_telepon}
                           </h4>
                         </div>
 
                         <div className="w-full rounded-md bg-tertiary p-2 text-center outline-2 outline-accentThrd">
-                          <p className="font-bold text-side">080-5432-6468</p>
+                          <p className="font-bold text-side">
+                            {satu("kontak", 0, "umum").data.telepon}
+                          </p>
                         </div>
                       </div>
 
-                      <div className="mx-auto flex w-full max-w-65 flex-col justify-between rounded-md bg-white p-4 outline-2 outline-primary md:mx-0">
+                      <div className="mx-auto flex w-full flex-col justify-between rounded-md bg-white p-4 outline-2 outline-primary md:mx-0 lg:max-w-65">
                         <div className="mb-5 flex items-center gap-5 select-none">
                           <div className="flex h-13 w-13 items-center justify-center rounded-full bg-side">
                             <svg
@@ -629,32 +621,32 @@ function Content() {
                                 rx="2"
                                 fill="none"
                                 stroke="#FFFFFF"
-                                stroke-width="1.8"
+                                strokeWidth="1.8"
                               />
                               <path
                                 d="M3 6.5l9 6.5 9-6.5"
                                 fill="none"
                                 stroke="#FFFFFF"
-                                stroke-width="1.8"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
+                                strokeWidth="1.8"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
                               />
                             </svg>
                           </div>
 
                           <h4 className="text-2xl font-extrabold text-accentThrd">
-                            Email
+                            {satu("bantuan").data.label_email}
                           </h4>
                         </div>
 
                         <div className="w-full rounded-md bg-tertiary p-2 text-center outline-2 outline-accentThrd">
                           <p className="font-bold text-side">
-                            berasrejonik@gamil.com
+                            {satu("kontak", 0, "umum").data.email}
                           </p>
                         </div>
                       </div>
 
-                      <div className="mx-auto flex w-full max-w-65 flex-col justify-between rounded-md bg-white p-4 outline-2 outline-primary md:mx-0">
+                      <div className="mx-auto flex w-full flex-col justify-between rounded-md bg-white p-4 outline-2 outline-primary md:mx-0 lg:max-w-65">
                         <div className="mb-5 flex items-center gap-5 select-none">
                           <div className="flex h-13 w-13 items-center justify-center rounded-full bg-side">
                             <svg
@@ -667,8 +659,8 @@ function Content() {
                                 d="M12 2c-3.3 0-6 2.7-6 6 0 4.5 6 12 6 12s6-7.5 6-12c0-3.3-2.7-6-6-6z"
                                 fill="none"
                                 stroke="#FFFFFF"
-                                stroke-width="1.8"
-                                stroke-linejoin="round"
+                                strokeWidth="1.8"
+                                strokeLinejoin="round"
                               />
                               <circle
                                 cx="12"
@@ -676,20 +668,19 @@ function Content() {
                                 r="2"
                                 fill="none"
                                 stroke="#FFFFFF"
-                                stroke-width="1.8"
+                                strokeWidth="1.8"
                               />
                             </svg>
                           </div>
 
                           <h4 className="text-2xl font-extrabold text-accentThrd">
-                            Lokasi
+                            {satu("bantuan").data.label_lokasi}
                           </h4>
                         </div>
 
                         <div className="w-full rounded-md bg-tertiary p-2 text-justify outline-2 outline-accentThrd">
                           <p className="mx-auto text-xs font-bold text-side">
-                            Desa Krajan Mimbaan, Kec. Panji, Kab. Situbondo,
-                            Jawa Timur 68323
+                            {satu("kontak", 0, "umum").data.alamat}
                           </p>
                         </div>
                       </div>
@@ -697,7 +688,7 @@ function Content() {
                   </div>
                 </div>
 
-                <div className="absolute top-0 -z-1 h-full w-full rounded-sm bg-primary" />
+                <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary" />
               </div>
             </div>
           </div>

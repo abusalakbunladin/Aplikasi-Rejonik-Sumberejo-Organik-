@@ -1,10 +1,13 @@
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
+import { useKonten } from "../../lib/konten.js";
+import { gulirKeAtas } from "../../lib/gulir.js";
 
 // Order //
 export default function Order() {
+  const { satu } = useKonten("umum");
   const handleOrdClick = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    gulirKeAtas();
   };
 
   return (
@@ -18,26 +21,26 @@ export default function Order() {
             <div className="flex flex-col items-center justify-center gap-10">
               <div className="text-center select-none">
                 <h2 className="mb-10 text-3xl font-extrabold text-white md:text-4xl lg:text-5xl">
-                  Tertarik dengan
+                  {satu("ajakan_pesan").judul}
                   <span className="ml-2.5 bg-linear-to-r from-accentScnd to-accent bg-clip-text text-transparent">
-                    Rejonik
+                    {satu("ajakan_pesan").subjudul}
                   </span>
-                  ?
+                  {satu("ajakan_pesan").data.tanda}
                 </h2>
 
                 <div className="text-xs font-semibold text-white md:text-sm lg:text-base">
-                  <p>Anda dapat menikmati beras alami dan sehat</p>
-                  <p>Segera pesan beras Rejonik untuk keluarga sehat anda</p>
+                  <p>{satu("ajakan_pesan").deskripsi}</p>
+                  <p>{satu("ajakan_pesan").data.kalimat2}</p>
                 </div>
               </div>
 
               <div className="flex flex-col gap-5 text-center select-none">
                 <p className="text-xl font-bold text-white">
-                  Pesan Sekarang Melalui :
+                  {satu("ajakan_pesan").data.label_pesan}
                 </p>
 
                 <div className="flex flex-row gap-5">
-                  <Link to="/" onClick={handleOrdClick}>
+                  <Link to="/pesan" onClick={handleOrdClick}>
                     <motion.button
                       initial={{
                         scale: 1,
@@ -63,12 +66,12 @@ export default function Order() {
                       }}
                       className="cursor-pointer rounded-full border-2 p-2 px-5 font-bold"
                     >
-                      Situs Resmi
+                      {satu("ajakan_pesan").data.tombol_situs}
                     </motion.button>
                   </Link>
 
                   <a
-                    href="https://shopee.co.id/Beras-Organik-Rejonik-(Sumberejo-Organik)-100-Alami-Sehat-1kg-i.37236857.42632798351?extraParams=%7B%22display_model_id%22%3A356243430169%2C%22model_selection_logic%22%3A3%7D"
+                    href={satu("ajakan_pesan").data.url_toko}
                     target="_blank"
                   >
                     <motion.button
@@ -115,7 +118,7 @@ export default function Order() {
                           />
                         </g>
                       </svg>
-                      Shopee
+                      {satu("ajakan_pesan").data.tombol_toko}
                     </motion.button>
                   </a>
                 </div>

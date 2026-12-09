@@ -4,6 +4,11 @@ import { animate } from "animejs";
 import Navbar from "./components/navbar.jsx";
 import Footer from "./components/footer.jsx";
 import Order from "./components/order-section.jsx";
+import { useKonten, latar } from "../lib/konten.js";
+import { useMedia } from "../lib/useMedia.js";
+import { pilihanUnduhanSertifikat, labelJenisDokumen } from "../lib/dokumen.js";
+import { formatUkuranMedia } from "../admin/components/mediaUtils.js";
+import { gulirKeElemenJikaPerlu } from "../lib/gulir.js";
 
 export default function Certificate() {
   return (
@@ -22,11 +27,14 @@ export default function Certificate() {
 
 // Hero //
 function Hero() {
+  const { satu } = useKonten("sertifikasi");
   const heroRef = useRef(null);
+  const sudahAnimasi = useRef(false);
+  const layarLebar = useMedia("(min-width: 1024px)");
 
   useEffect(() => {
-    if (!heroRef.current) return;
-    if (window.innerWidth < 1024) return;
+    if (!heroRef.current || !layarLebar || sudahAnimasi.current) return;
+    sudahAnimasi.current = true;
 
     animate(heroRef.current.querySelector(".h-t-bg"), {
       x: [-900, 0],
@@ -79,7 +87,7 @@ function Hero() {
       duration: 700,
       ease: "outElastic(1,0.76)",
     });
-  });
+  }, [layarLebar]);
 
   return (
     <div className="hero relative h-fit" ref={heroRef}>
@@ -87,7 +95,8 @@ function Hero() {
 
       <section
         id="hero"
-        className="bg-[url(/brand/Sertifikasi-polos.png)] bg-cover bg-center pt-90 pb-40"
+        className="bg-cover bg-center pt-90 pb-40"
+        style={latar(satu("hero").gambar_url)}
       >
         <div className="container mx-auto">
           <div className="w-full px-4">
@@ -95,7 +104,7 @@ function Hero() {
               <div className="flex flex-col justify-center gap-4">
                 <div className="h-t-scd w-fit rounded-full bg-tertiary/40 p-0.5 px-3 outline-2 outline-accentThrd select-none">
                   <h1 className="font-semibold text-accentThrd">
-                    Sertifikasi Rejonik
+                    {satu("hero").subjudul}
                   </h1>
                 </div>
 
@@ -104,7 +113,7 @@ function Hero() {
                     <div className="h-t-deco h-12 w-1 rounded-full bg-side" />
 
                     <span className="h-title relative h-fit w-fit text-5xl font-extrabold text-quaternary xl:text-6xl">
-                      Sertifikasi & Jaminan Mutu
+                      {satu("hero").judul}
                       <div className="h-t-aper absolute top-0 hidden h-full w-full rounded-sm bg-side lg:block" />
                     </span>
                   </div>
@@ -113,9 +122,7 @@ function Hero() {
 
                   <div className="max-w-lg">
                     <p className="h-t-p font-medium text-white lg:text-slate-500">
-                      Setiap beras Rejonik telah melalui proses sertifikasi
-                      resmi dari Lembaga terpacaya untuk memastikan kualitas,
-                      keamanan, dan keaslian produk organik kami.
+                      {satu("hero").deskripsi}
                     </p>
                   </div>
                 </div>
@@ -131,6 +138,7 @@ function Hero() {
 
 // Title //
 function Title() {
+  const { satu } = useKonten("sertifikasi");
   return (
     <div className="title">
       <section id="title" className="py-10">
@@ -141,14 +149,16 @@ function Title() {
                 <div className="flex items-center gap-2 select-none">
                   <div className="h-2 w-2 rounded-full bg-side lg:h-1" />
 
-                  <h3 className="text-side uppercase">Certificate</h3>
+                  <h3 className="text-side uppercase">
+                    {satu("pengantar").subjudul}
+                  </h3>
 
                   <div className="h-2 w-2 rounded-full bg-side lg:h-1" />
                 </div>
 
                 <div className="select-none">
                   <h2 className="text-3xl font-extrabold text-quaternary">
-                    Sertifikat yang dimiliki Rejonik
+                    {satu("pengantar").judul}
                   </h2>
                 </div>
               </div>
@@ -157,10 +167,7 @@ function Title() {
 
               <div className="max-w-md text-xs select-none lg:max-w-xl">
                 <p className="font-medium text-primary">
-                  Rejonik memiliki halaman khusus untuk tempat dimana pengunjung
-                  dapat melihat sertifikat yang dimiliki oleh Rejonik. Terdapat
-                  jenis jaminan, nomor dokumen, masa berlaku, dan Lembaga
-                  penerbit tanpa membuka dokumen sama sekali.
+                  {satu("pengantar").deskripsi}
                 </p>
               </div>
             </div>
@@ -174,6 +181,7 @@ function Title() {
 
 // R.Path //
 function Rpath() {
+  const { satu } = useKonten("sertifikasi");
   return (
     <div className="rpath">
       <section id="rpath" className="pt-36 pb-30">
@@ -184,7 +192,7 @@ function Rpath() {
                 <div className="mb-3 flex items-center justify-center gap-3">
                   <div className="h-0.5 w-5 rounded-lg bg-side"></div>
                   <h3 className="text-sm font-light text-side uppercase">
-                    Reading Flow
+                    {satu("alur_kepala").subjudul}
                   </h3>
                   <div className="h-0.5 w-5 rounded-lg bg-side"></div>
                 </div>
@@ -197,7 +205,7 @@ function Rpath() {
                   </div>
 
                   <h2 className="max-w-lg text-center text-3xl font-extrabold text-quaternary lg:max-w-xl lg:text-4xl">
-                    Cara Membaca Halaman Sertifikat
+                    {satu("alur_kepala").judul}
                   </h2>
 
                   <div className="hidden items-center gap-3 lg:flex">
@@ -209,102 +217,97 @@ function Rpath() {
               </div>
 
               <div className="mt-5 max-w-lg text-center text-xs lg:text-sm">
-                <p className="text-primary">
-                  Berikut alur membaca halaman sertifikat supaya Anda tidak
-                  terasa sedang membaca halaman dokumen yang padat.
-                </p>
+                <p className="text-primary">{satu("alur_kepala").deskripsi}</p>
               </div>
             </div>
 
             <div className="flex flex-col items-center justify-center gap-7 lg:flex-row lg:gap-0">
               <div className="relative h-fit w-fit">
-                <div className="flex h-50 w-full max-w-xs translate-x-3 -translate-y-3 flex-col items-start justify-center gap-4 rounded-sm bg-tertiary p-4 outline-2 outline-accentThrd lg:h-auto lg:translate-x-0 lg:translate-y-0 lg:items-center lg:bg-transparent lg:outline-0">
+                <div className="flex h-50 w-full max-w-xs flex-col items-start justify-center gap-4 rounded-sm bg-tertiary p-4 outline-2 outline-accentThrd lg:h-auto lg:translate-x-0 lg:translate-y-0 lg:items-center lg:bg-transparent lg:outline-0">
                   <div className="flex flex-row items-center justify-center gap-5 select-none lg:flex-col lg:gap-2">
                     <div className="flex h-15 w-15 items-center justify-center rounded-full bg-side select-none">
                       <span className="text-3xl font-bold text-white">1</span>
                     </div>
 
                     <h4 className="text-lg font-extrabold text-accentThrd">
-                      Kenali Sertifikat
+                      {satu("alur").judul}
                     </h4>
                   </div>
 
                   <div className="max-w-md select-none lg:text-center">
                     <p className="text-sm font-medium text-quaternary">
-                      Lihat semua jenis sertifikat yang dimiliki oleh Rejonik.
+                      {satu("alur").deskripsi}
                     </p>
                   </div>
                 </div>
 
-                <div className="absolute top-0 -z-1 h-full w-full rounded-sm bg-primary lg:hidden" />
+                <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary lg:hidden" />
               </div>
 
               <div className="relative h-fit w-fit">
-                <div className="flex h-50 w-full max-w-xs translate-x-3 -translate-y-3 flex-col items-start justify-center gap-4 rounded-sm bg-tertiary p-4 outline-2 outline-accentThrd lg:h-auto lg:translate-x-0 lg:translate-y-0 lg:items-center lg:bg-transparent lg:outline-0">
+                <div className="flex h-50 w-full max-w-xs flex-col items-start justify-center gap-4 rounded-sm bg-tertiary p-4 outline-2 outline-accentThrd lg:h-auto lg:translate-x-0 lg:translate-y-0 lg:items-center lg:bg-transparent lg:outline-0">
                   <div className="flex flex-row items-center justify-center gap-5 select-none lg:flex-col lg:gap-2">
                     <div className="flex h-15 w-15 items-center justify-center rounded-full bg-side select-none">
                       <span className="text-3xl font-bold text-white">2</span>
                     </div>
 
                     <h4 className="text-lg font-extrabold text-accentThrd">
-                      Pilih Sertifikat
+                      {satu("alur", 1).judul}
                     </h4>
                   </div>
 
                   <div className="max-w-md select-none lg:text-center">
                     <p className="text-sm font-medium text-quaternary">
-                      Pilih sertifikat yang ingin dilihat lebih lengkap.
+                      {satu("alur", 1).deskripsi}
                     </p>
                   </div>
                 </div>
 
-                <div className="absolute top-0 -z-1 h-full w-full rounded-sm bg-primary lg:hidden" />
+                <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary lg:hidden" />
               </div>
 
               <div className="relative h-fit w-fit">
-                <div className="flex h-50 w-full max-w-xs translate-x-3 -translate-y-3 flex-col items-start justify-center gap-4 rounded-sm bg-tertiary p-4 outline-2 outline-accentThrd lg:h-auto lg:translate-x-0 lg:translate-y-0 lg:items-center lg:bg-transparent lg:outline-0">
+                <div className="flex h-50 w-full max-w-xs flex-col items-start justify-center gap-4 rounded-sm bg-tertiary p-4 outline-2 outline-accentThrd lg:h-auto lg:translate-x-0 lg:translate-y-0 lg:items-center lg:bg-transparent lg:outline-0">
                   <div className="flex flex-row items-center justify-center gap-5 select-none lg:flex-col lg:gap-2">
                     <div className="flex h-15 w-15 items-center justify-center rounded-full bg-side select-none">
                       <span className="text-3xl font-bold text-white">3</span>
                     </div>
 
                     <h4 className="text-lg font-extrabold text-accentThrd">
-                      Periksa Dokumen
+                      {satu("alur", 2).judul}
                     </h4>
                   </div>
 
                   <div className="max-w-md select-none lg:text-center">
                     <p className="text-sm font-medium text-quaternary">
-                      Periksa dari nomor, lembaga, masa berlaku, dan gambar yang
-                      tertara pada sertifikat.
+                      {satu("alur", 2).deskripsi}
                     </p>
                   </div>
                 </div>
 
-                <div className="absolute top-0 -z-1 h-full w-full rounded-sm bg-primary lg:hidden" />
+                <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary lg:hidden" />
               </div>
 
               <div className="relative h-fit w-fit">
-                <div className="flex h-50 w-full max-w-xs translate-x-3 -translate-y-3 flex-col items-start justify-center gap-4 rounded-sm bg-tertiary p-4 outline-2 outline-accentThrd lg:h-auto lg:translate-x-0 lg:translate-y-0 lg:items-center lg:bg-transparent lg:outline-0">
+                <div className="flex h-50 w-full max-w-xs flex-col items-start justify-center gap-4 rounded-sm bg-tertiary p-4 outline-2 outline-accentThrd lg:h-auto lg:translate-x-0 lg:translate-y-0 lg:items-center lg:bg-transparent lg:outline-0">
                   <div className="flex flex-row items-center justify-center gap-5 select-none lg:flex-col lg:gap-2">
                     <div className="flex h-15 w-15 items-center justify-center rounded-full bg-side select-none">
                       <span className="text-3xl font-bold text-white">4</span>
                     </div>
 
                     <h4 className="text-lg font-extrabold text-accentThrd">
-                      Verifikasi
+                      {satu("alur", 3).judul}
                     </h4>
                   </div>
 
                   <div className="max-w-md select-none lg:text-center">
                     <p className="text-sm font-medium text-quaternary">
-                      Verifikasi semua sertifikat untuk memastikan keasliannya
-                      disetiap sertifikat yang ada.
+                      {satu("alur", 3).deskripsi}
                     </p>
                   </div>
                 </div>
 
-                <div className="absolute top-0 -z-1 h-full w-full rounded-sm bg-primary lg:hidden" />
+                <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary lg:hidden" />
               </div>
             </div>
           </div>
@@ -317,6 +320,7 @@ function Rpath() {
 
 // Why //
 function Why() {
+  const { satu } = useKonten("sertifikasi");
   return (
     <div className="why">
       <section id="mengapa" className="pt-36 pb-32">
@@ -327,7 +331,7 @@ function Why() {
                 <div className="mb-3 flex items-center justify-center gap-3">
                   <div className="h-0.5 w-5 rounded-lg bg-side"></div>
                   <h3 className="text-sm font-light text-side uppercase">
-                    Why was it published?
+                    {satu("alasan_kepala").subjudul}
                   </h3>
                   <div className="h-0.5 w-5 rounded-lg bg-side"></div>
                 </div>
@@ -340,7 +344,7 @@ function Why() {
                   </div>
 
                   <h2 className="max-w-lg text-center text-3xl font-extrabold text-quaternary lg:max-w-xl lg:text-4xl">
-                    Informasi Penting Dalam Satu Pandangan
+                    {satu("alasan_kepala").judul}
                   </h2>
 
                   <div className="hidden items-center gap-3 lg:flex">
@@ -353,15 +357,14 @@ function Why() {
 
               <div className="mt-5 max-w-lg text-center text-xs lg:text-sm">
                 <p className="text-primary">
-                  Bagian ini bisa menjadi penghubung antara sertifikasi dan
-                  kepercayaan Anda sebagai konsumen.
+                  {satu("alasan_kepala").deskripsi}
                 </p>
               </div>
             </div>
 
             <div className="flex flex-col items-center justify-center gap-7 lg:flex-row">
               <div className="relative h-fit w-fit">
-                <div className="h-60 w-full max-w-xs translate-x-3 -translate-y-3 rounded-sm border-2 border-accentThrd bg-tertiary p-5 select-none">
+                <div className="h-60 w-full max-w-xs rounded-sm border-2 border-accentThrd bg-tertiary p-5 select-none">
                   <div className="flex flex-col items-center justify-center gap-7">
                     <div className="flex flex-col items-center justify-center gap-5">
                       <div className="flex h-15 w-15 items-center justify-center rounded-full bg-side">
@@ -374,33 +377,32 @@ function Why() {
                           <path
                             d="M30 52 L45 67 L72 35"
                             stroke="white"
-                            stroke-width="8"
+                            strokeWidth="8"
                             fill="none"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
                           />
                         </svg>
                       </div>
 
                       <h4 className="font-extrabold text-accentThrd">
-                        Informasi Ringkas
+                        {satu("alasan").judul}
                       </h4>
                     </div>
 
                     <div className="max-w-xs text-center font-medium">
                       <p className="text-sm text-quaternary">
-                        Semua informasi ditampilkan lengkap dangan versi yang
-                        lebih ringkas.
+                        {satu("alasan").deskripsi}
                       </p>
                     </div>
                   </div>
                 </div>
 
-                <div className="absolute top-0 -z-1 h-full w-full rounded-sm bg-primary" />
+                <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary" />
               </div>
 
               <div className="relative h-fit w-fit">
-                <div className="h-60 w-full max-w-xs translate-x-3 -translate-y-3 rounded-sm border-2 border-accentThrd bg-tertiary p-5 select-none">
+                <div className="h-60 w-full max-w-xs rounded-sm border-2 border-accentThrd bg-tertiary p-5 select-none">
                   <div className="flex flex-col items-center justify-center gap-7">
                     <div className="flex flex-col items-center justify-center gap-5">
                       <div className="flex h-15 w-15 items-center justify-center rounded-full bg-side">
@@ -413,33 +415,32 @@ function Why() {
                           <path
                             d="M30 52 L45 67 L72 35"
                             stroke="white"
-                            stroke-width="8"
+                            strokeWidth="8"
                             fill="none"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
                           />
                         </svg>
                       </div>
 
                       <h4 className="font-extrabold text-accentThrd">
-                        Validasi Terjamin
+                        {satu("alasan", 1).judul}
                       </h4>
                     </div>
 
                     <div className="max-w-xs text-center font-medium">
                       <p className="text-sm text-quaternary">
-                        Keaslian sertifikat sudah terjamin dan Anda tidak perlu
-                        ragu atas keasliannya.
+                        {satu("alasan", 1).deskripsi}
                       </p>
                     </div>
                   </div>
                 </div>
 
-                <div className="absolute top-0 -z-1 h-full w-full rounded-sm bg-primary" />
+                <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary" />
               </div>
 
               <div className="relative h-fit w-fit">
-                <div className="h-60 w-full max-w-xs translate-x-3 -translate-y-3 rounded-sm border-2 border-accentThrd bg-tertiary p-5 select-none">
+                <div className="h-60 w-full max-w-xs rounded-sm border-2 border-accentThrd bg-tertiary p-5 select-none">
                   <div className="flex flex-col items-center justify-center gap-7">
                     <div className="flex flex-col items-center justify-center gap-5">
                       <div className="flex h-15 w-15 items-center justify-center rounded-full bg-side">
@@ -452,29 +453,28 @@ function Why() {
                           <path
                             d="M30 52 L45 67 L72 35"
                             stroke="white"
-                            stroke-width="8"
+                            strokeWidth="8"
                             fill="none"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
                           />
                         </svg>
                       </div>
 
                       <h4 className="font-extrabold text-accentThrd">
-                        Beras Berkualitas Tinggi Terjamin
+                        {satu("alasan", 2).judul}
                       </h4>
                     </div>
 
                     <div className="max-w-xs text-center font-medium">
                       <p className="text-sm text-quaternary">
-                        Beras Rejonik sudah dijamin bebas bahan kimia berbahaya
-                        dan berkualitas tinggi.
+                        {satu("alasan", 2).deskripsi}
                       </p>
                     </div>
                   </div>
                 </div>
 
-                <div className="absolute top-0 -z-1 h-full w-full rounded-sm bg-primary" />
+                <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary" />
               </div>
             </div>
           </div>
@@ -487,75 +487,49 @@ function Why() {
 
 // Certificate //
 function Content() {
-  const certificatesData = [
-    {
-      id: 1,
-      title: "Certificate 1",
-      icon: "/img/LittleRio.png",
-      description:
-        "Lorem ipsum dolor sit amet consectetur adipisicing elit. Sapiente, ratione.",
-      noCert: "ID0042000001857220121",
-      expired: "12 Des 2045",
-      lembaga: "LSO-ORGANIK Indonesia",
-      kategori: "Produk Pertanian Organik",
-      status: "Terverifikasi",
-      image: "/img/imagetest.jpg.jpeg",
-      downloadUrl: "#",
-    },
-    {
-      id: 2,
-      title: "Certificate 2",
-      icon: "/img/LittleRio.png",
-      description:
-        "Lorem ipsum dolor sit amet consectetur adipisicing elit. Sapiente, ratione.",
-      noCert: "ID0042000001857220122",
-      expired: "15 Jan 2046",
-      lembaga: "Kementan RI",
-      kategori: "Keamanan Pangan",
-      status: "Terverifikasi",
-      image: "/img/imagetest.jpeg",
-      downloadUrl: "#",
-    },
-    {
-      id: 3,
-      title: "Certificate 3",
-      icon: "/img/LittleRio.png",
-      description:
-        "Lorem ipsum dolor sit amet consectetur adipisicing elit. Sapiente, ratione.",
-      noCert: "ID0042000001857220123",
-      expired: "20 Feb 2047",
-      lembaga: "SUCOFINDO",
-      kategori: "Sistem Manajemen Mutu",
-      status: "Terverifikasi",
-      image: "/img/imagetest.jpg.jpeg",
-      downloadUrl: "#",
-    },
-    {
-      id: 4,
-      title: "Certificate 4",
-      icon: "/img/LittleRio.png",
-      description:
-        "Lorem ipsum dolor sit amet consectetur adipisicing elit. Sapiente, ratione.",
-      noCert: "ID0042000001857220124",
-      expired: "10 Mar 2048",
-      lembaga: "Laboratorium Pengujian Mutu",
-      kategori: "Uji Laboratorium",
-      status: "Terverifikasi",
-      image: "/img/imagetest.jpeg",
-      downloadUrl: "#",
-    },
-  ];
+  const { satu, daftar } = useKonten("sertifikasi");
+  const certificatesData = daftar("sertifikat").map((k) => ({
+    id: k.id,
+    title: k.judul,
+    icon: k.gambar_url,
+    description: k.deskripsi,
+    noCert: k.data.no_sertifikat,
+    expired: k.data.berlaku_hingga,
+    lembaga: k.data.lembaga,
+    kategori: k.data.kategori,
+    status: k.data.status,
+    image: k.gambar2_url,
+    ...pilihanUnduhanSertifikat(k),
+    fileNama: k.dokumen_nama || "",
+    fileJenis: labelJenisDokumen(k.dokumen_mime),
+    fileUkuran: formatUkuranMedia(k.dokumen_ukuran),
+  }));
 
-  const [selectedCert, setSelectedCert] = useState(certificatesData[0]);
+  const [dipilihId, setDipilihId] = useState(null);
+  const detailJudulRef = useRef(null);
+  const selectedCert =
+    certificatesData.find((c) => c.id === dipilihId) ?? certificatesData[0];
 
   const handleSelectedCert = (cert) => {
-    setSelectedCert(cert);
+    setDipilihId(cert.id);
 
     const detailSection = document.getElementById("detail-sertifikat");
-    if (detailSection) {
-      detailSection.scrollIntoView({ behavior: "smooth" });
-    }
+    if (!detailSection?.getClientRects().length) return;
+    gulirKeElemenJikaPerlu(detailSection, { block: "start" });
+    detailJudulRef.current?.focus({ preventScroll: true });
   };
+
+  if (!selectedCert) {
+    return (
+      <div className="certificate">
+        <section id="sertifikat" className="pt-36 pb-32">
+          <p className="text-center font-medium text-quaternary">
+            {satu("daftar_kepala").judul}
+          </p>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="certificate">
@@ -567,7 +541,7 @@ function Content() {
                 <div className="mb-3 flex items-center justify-center gap-3">
                   <div className="h-0.5 w-5 rounded-lg bg-side"></div>
                   <h3 className="text-sm font-light text-side uppercase">
-                    Product Certificate
+                    {satu("daftar_kepala").subjudul}
                   </h3>
                   <div className="h-0.5 w-5 rounded-lg bg-side"></div>
                 </div>
@@ -580,7 +554,7 @@ function Content() {
                   </div>
 
                   <h2 className="max-w-lg text-center text-3xl font-extrabold text-quaternary lg:max-w-xl lg:text-4xl">
-                    Sertifikat yang Dimiliki Oleh Rejonik
+                    {satu("daftar_kepala").judul}
                   </h2>
 
                   <div className="hidden items-center gap-3 lg:flex">
@@ -593,8 +567,7 @@ function Content() {
 
               <div className="mt-5 max-w-lg text-center text-xs lg:text-sm">
                 <p className="text-primary">
-                  Kami memperlihatkan sertifikat yang dimiliki produk kami untuk
-                  membuktikan kami menghadirkan beras organik terbaik.
+                  {satu("daftar_kepala").deskripsi}
                 </p>
               </div>
             </div>
@@ -604,80 +577,89 @@ function Content() {
                 const isActive = selectedCert.id === cert.id;
                 return (
                   <div key={cert.id} className="relative h-fit w-fit">
-                    <div
-                      className={`w-80 translate-x-3 -translate-y-3 rounded-sm border-2 bg-tertiary p-5 ${
-                        isActive
-                          ? "border-side ring-2 ring-side"
-                          : "border-accentThrd"
-                      }`}
+                    <motion.div
+                      className={`relative h-75 w-80 translate-x-3 -translate-y-3 overflow-hidden rounded-sm border-2 bg-tertiary p-5 transition ${isActive ? "border-primary" : "border-accentThrd"}`}
+                      initial="not"
+                      animate={isActive ? "active" : "not"}
                     >
-                      <div className="flex flex-col items-center justify-between gap-6">
+                      <div className="relative z-1 flex flex-col items-center justify-center gap-6">
                         <div className="flex flex-col items-center justify-center gap-5 select-none">
-                          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-side">
+                          <div
+                            className={`flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2 border-accentThrd transition ${isActive ? "bg-white" : "bg-side"}`}
+                          >
                             <img src={cert.icon} alt={cert.title} />
                           </div>
 
                           <div className="flex flex-col gap-1">
-                            <h3 className="text-xl font-bold text-accentThrd">
+                            <h3
+                              className={`text-xl font-bold transition ${isActive ? "text-white" : "text-accentThrd"}`}
+                            >
                               {cert.title}
                             </h3>
 
-                            <p className="text-xs font-medium text-quaternary">
+                            <p
+                              className={`text-xs font-medium transition ${isActive ? "text-white" : "text-quaternary"}`}
+                            >
                               {cert.description}
                             </p>
                           </div>
                         </div>
 
-                        <div className="h-0.5 w-full rounded-full bg-quaternary" />
+                        <div
+                          className={`h-0.5 w-full rounded-full transition ${isActive ? "bg-white" : "bg-quaternary"}`}
+                        />
 
-                        <button
+                        <motion.button
                           type="button"
                           onClick={() => handleSelectedCert(cert)}
                           className="w-full cursor-pointer"
+                          initial="not"
+                          animate={isActive ? "active" : "not"}
                         >
                           <motion.div
-                            initial="rest"
-                            whileHover="hover"
-                            animate="rest"
+                            className="relative flex w-full items-center justify-center gap-1 rounded-full border p-2 outline outline-side select-none"
                             variants={{
-                              rest: {
+                              not: {
                                 color: "#FFFFFF",
                                 backgroundColor: "#4AAB00",
+                                borderColor: "var(--color-side)",
                               },
-                              hover: {
-                                color: "#4AAB00",
-                                backgroundColor: "#FFFFFF",
+                              active: {
+                                color: "var(--color-primary)",
+                                backgroundColor: "#ffffff",
+                                borderColor: "var(--color-primary)",
                               },
                             }}
                             whileTap={{
                               opacity: 0.8,
                             }}
-                            className="flex w-full items-center justify-center gap-1 rounded-full p-2 outline outline-side select-none"
                           >
-                            <span>Lihat Detail</span>
-
-                            <motion.svg
-                              variants={{
-                                rest: { x: 0 },
-                                hover: { x: 5 },
-                              }}
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="20"
-                              height="20"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              aria-hidden="true"
-                            >
-                              <path d="m9 18 6-6-6-6"></path>
-                            </motion.svg>
+                            <span className="relative z-1">
+                              {isActive
+                                ? "Sedang Dilihat"
+                                : satu("daftar_kepala").data.tombol_detail ||
+                                  "Lihat Detail"}
+                            </span>
                           </motion.div>
-                        </button>
+                        </motion.button>
                       </div>
-                    </div>
+
+                      <motion.div
+                        className="absolute top-0 left-0 h-full w-230 -skew-x-48 bg-side"
+                        variants={{
+                          not: {
+                            skewX: -48,
+                            x: -1100,
+                          },
+                          active: {
+                            x: -350,
+                          },
+                        }}
+                        transition={{
+                          duration: 0.2,
+                        }}
+                      />
+                    </motion.div>
 
                     <div className="absolute top-0 -z-1 h-full w-full rounded-sm bg-primary" />
                   </div>
@@ -687,12 +669,16 @@ function Content() {
 
             <div
               id="detail-sertifikat"
-              className="mb-10 flex items-center justify-center gap-5 text-center select-none 2xl:hidden"
+              className="mb-10 flex scroll-mt-28 items-center justify-center gap-5 text-center select-none 2xl:hidden"
             >
               <div className="hidden h-0.5 w-full rounded-full bg-quaternary lg:block" />
               <div className="w-full max-w-sm">
-                <h2 className="text-3xl font-bold text-quaternary">
-                  Detail Setifikat
+                <h2
+                  ref={detailJudulRef}
+                  tabIndex={-1}
+                  className="text-3xl font-bold text-quaternary outline-none focus-visible:ring-2 focus-visible:ring-side"
+                >
+                  {satu("daftar_kepala").data.judul_detail}
                 </h2>
               </div>
               <div className="hidden h-0.5 w-full rounded-full bg-quaternary lg:block" />
@@ -704,80 +690,89 @@ function Content() {
                   const isActive = selectedCert.id === cert.id;
                   return (
                     <div key={cert.id} className="relative h-fit w-fit">
-                      <div
-                        className={`h w-80 rounded-sm border-2 bg-tertiary p-5 transition-all ${
-                          isActive
-                            ? "translate-x-0 translate-y-0 scale-105 border-side ring-2 ring-side"
-                            : "translate-x-3 -translate-y-3 border-accentThrd"
-                        }`}
+                      <motion.div
+                        className={`relative h-75 w-80 translate-x-3 -translate-y-3 overflow-hidden rounded-sm border-2 bg-tertiary p-5 transition ${isActive ? "border-primary" : "border-accentThrd"}`}
+                        initial="not"
+                        animate={isActive ? "active" : "not"}
                       >
-                        <div className="flex flex-col items-center justify-center gap-6">
+                        <div className="relative z-1 flex flex-col items-center justify-center gap-6">
                           <div className="flex flex-col items-center justify-center gap-5 select-none">
-                            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-side">
+                            <div
+                              className={`flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2 border-accentThrd transition ${isActive ? "bg-white" : "bg-side"}`}
+                            >
                               <img src={cert.icon} alt={cert.title} />
                             </div>
 
                             <div className="flex flex-col gap-1">
-                              <h3 className="text-xl font-bold text-accentThrd">
+                              <h3
+                                className={`text-xl font-bold transition ${isActive ? "text-white" : "text-accentThrd"}`}
+                              >
                                 {cert.title}
                               </h3>
 
-                              <p className="text-xs font-medium text-quaternary">
+                              <p
+                                className={`text-xs font-medium transition ${isActive ? "text-white" : "text-quaternary"}`}
+                              >
                                 {cert.description}
                               </p>
                             </div>
                           </div>
 
-                          <div className="h-0.5 w-full rounded-full bg-quaternary" />
+                          <div
+                            className={`h-0.5 w-full rounded-full transition ${isActive ? "bg-white" : "bg-quaternary"}`}
+                          />
 
-                          <button
+                          <motion.button
                             type="button"
                             onClick={() => handleSelectedCert(cert)}
                             className="w-full cursor-pointer"
+                            initial="not"
+                            animate={isActive ? "active" : "not"}
                           >
                             <motion.div
-                              initial="rest"
-                              whileHover="hover"
-                              animate="rest"
+                              className="relative flex w-full items-center justify-center gap-1 rounded-full border p-2 outline outline-side select-none"
                               variants={{
-                                rest: {
+                                not: {
                                   color: "#FFFFFF",
                                   backgroundColor: "#4AAB00",
+                                  borderColor: "var(--color-side)",
                                 },
-                                hover: {
-                                  color: "#4AAB00",
-                                  backgroundColor: "#FFFFFF",
+                                active: {
+                                  color: "var(--color-primary)",
+                                  backgroundColor: "#ffffff",
+                                  borderColor: "var(--color-primary)",
                                 },
                               }}
                               whileTap={{
                                 opacity: 0.8,
                               }}
-                              className="flex w-full items-center justify-center gap-1 rounded-full p-2 outline outline-side select-none"
                             >
-                              <span>Lihat Detail</span>
-
-                              <motion.svg
-                                variants={{
-                                  rest: { x: 0 },
-                                  hover: { x: 5 },
-                                }}
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="20"
-                                height="20"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                aria-hidden="true"
-                              >
-                                <path d="m9 18 6-6-6-6"></path>
-                              </motion.svg>
+                              <span className="relative z-1">
+                                {isActive
+                                  ? "Sedang Dilihat"
+                                  : satu("daftar_kepala").data.tombol_detail ||
+                                    "Lihat Detail"}
+                              </span>
                             </motion.div>
-                          </button>
+                          </motion.button>
                         </div>
-                      </div>
+
+                        <motion.div
+                          className="absolute top-0 left-0 h-full w-230 -skew-x-48 bg-side"
+                          variants={{
+                            not: {
+                              skewX: -48,
+                              x: -1100,
+                            },
+                            active: {
+                              x: -350,
+                            },
+                          }}
+                          transition={{
+                            duration: 0.2,
+                          }}
+                        />
+                      </motion.div>
 
                       <div className="absolute top-0 -z-1 h-full w-full rounded-sm bg-primary" />
                     </div>
@@ -786,9 +781,9 @@ function Content() {
               </div>
 
               <div className="relative mx-auto h-fit w-full max-w-3xl">
-                <div className="overflow-x-auto rounded-sm outline-2 outline-accentThrd lg:w-fit translate-x-3 -translate-y-3">
+                <div className="overflow-x-auto rounded-sm outline-2 outline-accentThrd lg:w-fit">
                   <div className="mx-auto h-fit max-w-3xl">
-                    <div className="h-170 min-w-165.5 w-full rounded-sm bg-tertiary p-5">
+                    <div className="h-170 w-full min-w-165.5 rounded-sm bg-tertiary p-5">
                       <div className="flex flex-col items-center justify-center gap-3">
                         <div className="flex w-full items-center gap-5">
                           <div className="flex h-30 w-30 items-center justify-center rounded-full bg-side/40 outline-2 outline-accentThrd">
@@ -802,10 +797,10 @@ function Content() {
                                 <path
                                   d="M30 52 L45 67 L72 35"
                                   stroke="white"
-                                  stroke-width="8"
+                                  strokeWidth="8"
                                   fill="none"
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
                                 />
                               </svg>
                             </div>
@@ -813,7 +808,7 @@ function Content() {
 
                           <div className="flex flex-col justify-center select-none">
                             <h4 className="text-sm text-side uppercase">
-                              Original Certificate
+                              {satu("daftar_kepala").data.judul_dokumen}
                             </h4>
                             <div className="flex w-fit flex-col">
                               <h3 className="text-4xl font-bold text-accentThrd">
@@ -831,7 +826,7 @@ function Content() {
                               <tbody className="text-xs">
                                 <tr className="outline outline-primary">
                                   <td className="p-2 px-5 font-bold text-accentThrd">
-                                    Nomor Sertifikat
+                                    {satu("daftar_kepala").data.label_nomor}
                                   </td>
                                   <td className="p-2 px-5 text-quaternary">
                                     {selectedCert.noCert}
@@ -839,7 +834,7 @@ function Content() {
                                 </tr>
                                 <tr className="outline outline-primary">
                                   <td className="p-2 px-5 font-bold text-accentThrd">
-                                    Lembaga
+                                    {satu("daftar_kepala").data.label_lembaga}
                                   </td>
                                   <td className="p-2 px-5 text-quaternary">
                                     {selectedCert.lembaga}
@@ -847,7 +842,7 @@ function Content() {
                                 </tr>
                                 <tr className="outline outline-primary">
                                   <td className="p-2 px-5 font-bold text-accentThrd">
-                                    Status
+                                    {satu("daftar_kepala").data.label_status}
                                   </td>
                                   <td className="flex items-center gap-2 p-2 px-5 text-side">
                                     <div className="h-2 w-2 rounded-full bg-side" />
@@ -864,7 +859,7 @@ function Content() {
                               <tbody className="text-xs">
                                 <tr className="outline outline-primary">
                                   <td className="p-2 px-5 font-bold text-accentThrd">
-                                    Berlaku Hingga
+                                    {satu("daftar_kepala").data.label_berlaku}
                                   </td>
                                   <td className="p-2 px-5 text-quaternary">
                                     {selectedCert.expired}
@@ -872,7 +867,7 @@ function Content() {
                                 </tr>
                                 <tr className="outline outline-primary">
                                   <td className="p-2 px-5 font-bold text-accentThrd">
-                                    Kategori
+                                    {satu("daftar_kepala").data.label_kategori}
                                   </td>
                                   <td className="p-2 px-5 text-quaternary">
                                     {selectedCert.kategori}
@@ -887,20 +882,33 @@ function Content() {
                           <div className="h-fit w-80 overflow-hidden rounded-md bg-tertiary p-2 outline-2 outline-accentThrd select-none">
                             <img
                               src={selectedCert.image}
-                              alt="Sertifikat"
+                              alt={selectedCert.title}
                               className="rounded-md"
                             />
                           </div>
                           <div className="flex h-fit w-80 flex-col gap-5 overflow-hidden rounded-md bg-tertiary p-4 outline-2 outline-accentThrd select-none">
                             <span className="font-bold text-accentThrd">
-                              Download Dokumen
+                              {satu("daftar_kepala").data.judul_unduh}
                             </span>
 
-                            <a
-                              href={selectedCert.downloadUrl}
-                              className="w-full"
-                            >
-                              <motion.button
+                            {selectedCert.downloadUrl ? (
+                              <motion.a
+                                href={selectedCert.downloadUrl}
+                                download={
+                                  !selectedCert.downloadLegacy
+                                    ? selectedCert.fileNama
+                                    : undefined
+                                }
+                                target={
+                                  selectedCert.downloadLegacy
+                                    ? "_blank"
+                                    : undefined
+                                }
+                                rel={
+                                  selectedCert.downloadLegacy
+                                    ? "noopener noreferrer"
+                                    : undefined
+                                }
                                 initial={{
                                   color: "#FFFFFF",
                                   backgroundColor: "#4AAB00",
@@ -909,14 +917,33 @@ function Content() {
                                   color: "#4AAB00",
                                   backgroundColor: "#FFFFFF",
                                 }}
-                                whileTap={{
-                                  opacity: 0.8,
-                                }}
-                                className="w-full rounded-full p-2 outline outline-side"
+                                whileTap={{ opacity: 0.8 }}
+                                className="block w-full rounded-full p-2 text-center outline outline-side"
                               >
-                                Unduh
+                                {satu("daftar_kepala").data.tombol_unduh}
+                              </motion.a>
+                            ) : (
+                              <motion.button
+                                type="button"
+                                aria-disabled="true"
+                                disabled
+                                className="w-full cursor-not-allowed rounded-full bg-slate-300 p-2 text-slate-600 opacity-70 outline outline-slate-400"
+                              >
+                                {satu("daftar_kepala").data.tombol_unduh}
                               </motion.button>
-                            </a>
+                            )}
+                            {selectedCert.downloadUrl &&
+                              !selectedCert.downloadLegacy && (
+                                <p className="text-center text-xs text-quaternary">
+                                  {selectedCert.fileJenis} ·{" "}
+                                  {selectedCert.fileUkuran}
+                                </p>
+                              )}
+                            {!selectedCert.downloadUrl && (
+                              <p className="text-center text-xs text-quaternary">
+                                Dokumen belum tersedia untuk diunduh
+                              </p>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -924,7 +951,7 @@ function Content() {
                   </div>
                 </div>
 
-                <div className="absolute top-0 -z-1 h-full w-full rounded-sm bg-primary" />
+                <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary" />
               </div>
             </div>
           </div>
