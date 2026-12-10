@@ -2,7 +2,6 @@
 import base64
 import secrets
 
-# Gambar goresan sederhana dengan segmen. Setiap karakter diubah dengan transformasi berbeda.
 _SEGMEN = {
     "a": "M 5 3 L 19 3", "b": "M 20 4 L 20 18", "c": "M 20 21 L 20 35",
     "d": "M 5 36 L 19 36", "e": "M 4 21 L 4 35", "f": "M 4 4 L 4 18",
@@ -16,7 +15,6 @@ _DIGIT = {
 
 
 def buat_soal() -> tuple[str, int]:
-    """Buat satu soal; operand dan operator mengikuti rentang yang ditentukan."""
     operator = secrets.choice(("+", "−", "×"))
     if operator == "+":
         a, b = secrets.randbelow(19) + 2, secrets.randbelow(19) + 2
@@ -55,7 +53,6 @@ def gambar_svg(soal: str) -> str:
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{lebar}" height="{tinggi}" viewBox="0 0 {lebar} {tinggi}" role="img">',
         '<rect width="100%" height="100%" rx="13" fill="#f7f9f4"/>',
     ]
-    # Garis dan kurva pengganggu berada di bawah karakter dan memakai kontras lebih rendah.
     for _ in range(secrets.randbelow(3) + 3):
         x1, y1 = secrets.randbelow(lebar), secrets.randbelow(tinggi)
         x2, y2 = secrets.randbelow(lebar), secrets.randbelow(tinggi)
@@ -83,7 +80,6 @@ def gambar_svg(soal: str) -> str:
             'stroke-linecap="round" stroke-linejoin="round"/></g>'
         )
         posisi += 27 if karakter in ("1", "−", "=") else 30
-    # Noise titik kecil, tanpa menutupi bentuk angka.
     for _ in range(secrets.randbelow(13) + 12):
         x, y = secrets.randbelow(lebar), secrets.randbelow(tinggi)
         radius = 0.45 + secrets.randbelow(10) / 10

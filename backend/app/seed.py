@@ -48,7 +48,6 @@ def _simpan_catatan(db: Session, kunci: str, nilai) -> None:
 
 
 def _media_bawaan(db: Session, nama_seed: str | None, cache: dict) -> Media | None:
-    """Pastikan gambar bawaan ada di folder uploads dan tercatat di tabel media."""
     if not nama_seed:
         return None
     if nama_seed in cache:

@@ -618,7 +618,7 @@ class OrderBatalkanPenjualan(BaseModel):
 
     @model_validator(mode="after")
     def lengkapi_alasan(self):
-        if not self.alasan:  # kosong atau hanya spasi
+        if not self.alasan:
             if self.alasan_kode is None:
                 raise ValueError("Alasan pembatalan wajib diisi (3-250 karakter)")
             if self.alasan_kode == "lainnya":
@@ -690,7 +690,7 @@ class PengingatPembayaranItem(BaseModel):
     id: int
     nama_pembeli: str
     metode: str
-    total_dibayar: int  # subtotal produk + ongkir
+    total_dibayar: int
     dibuat_pada: WaktuUTC
     # Waktu alamat disetujui. None = tidak tercatat (pesanan disetujui sebelum riwayat ada): `perlu_ditinjau` bernilai true,
     # pesanan ini TIDAK dikedaluwarsakan otomatis dan admin yang memutuskan. Dalam kasus itu `jam_menunggu` dihitung sejak
@@ -798,8 +798,8 @@ class LaporanStokRendah(BaseModel):
     """Satu varian pada laporan stok (`GET /api/laporan/stok-rendah`). Lima field pertama adalah bentuk LAMA (sebelum P10) dan tetap
     ada dengan arti yang sama; sisanya tambahan P10. Definisi: app/stok_laporan.py dan docs/PANDUAN.md bagian 7.12."""
 
-    id: int  # id varian
-    nama: str  # nama produk
+    id: int
+    nama: str
     berat: Kg
     stok: int  # stok siap jual (sudah dipotong pesanan yang belum dibayar)
     status: Literal["habis", "rendah", "aman"]  # habis: stok <= 0; rendah: stok <= batas; aman: selain itu (hanya dengan semua=true)

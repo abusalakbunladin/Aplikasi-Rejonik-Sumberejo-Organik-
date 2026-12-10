@@ -155,7 +155,6 @@ def kolom_dipakai(bagian: dict) -> set[str]:
 
 
 def maks_item(bagian: dict) -> int | None:
-    """Batas maksimum item, bila bagian tetap atau daftar punya batas khusus."""
     return bagian.get("maks_item") if bagian["daftar"] else len(bagian["item"])
 
 

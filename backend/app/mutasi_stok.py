@@ -28,7 +28,7 @@ MAKS_STOK = 2_147_483_647
 
 
 class MutasiStokError(ValueError):
-    """Mutasi tidak dapat diterapkan (jenis, jumlah, saldo, atau varian tidak valid)."""
+    pass
 
 
 @dataclass(frozen=True)

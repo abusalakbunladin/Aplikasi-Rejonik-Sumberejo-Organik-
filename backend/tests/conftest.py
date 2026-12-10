@@ -163,7 +163,6 @@ def situs():
 
 
 def _masuk(klien, username, sandi, peran):
-    """Buat akun berperan `peran`, masuk, dan kembalikan header Authorization-nya."""
     with SessionLocal() as db:
         db.add(User(username=username, hashed_password=get_password_hash(sandi), peran=peran))
         db.commit()

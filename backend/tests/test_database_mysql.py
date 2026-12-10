@@ -46,14 +46,12 @@ def _pasang_mysqldump_tiruan(monkeypatch, folder, hasil):
 
 
 def _foto_unggahan(folder):
-    """Folder 'uploads' berisi satu foto, seperti hasil unggahan admin."""
     foto = folder / "uploads"
     (foto / "produk").mkdir(parents=True)
     (foto / "produk" / "beras.png").write_bytes(b"png-palsu")
     return foto
 
 
-# ---- DATABASE_URL wajib, tanpa SQLite bawaan -------------------------------------------------------------------
 @pytest.mark.parametrize("nilai", [None, "", "   "])
 def test_database_url_kosong_ditolak_dengan_pesan_jelas(monkeypatch, nilai):
     if nilai is None:
@@ -69,7 +67,6 @@ def test_database_url_terisi_dipakai_apa_adanya(monkeypatch):
     assert database.ambil_database_url() == "mysql+pymysql://u:p@localhost:3306/rejonik"
 
 
-# ---- hanya MySQL: alamat lain ditolak ----------------------------------------------------------------------------
 @pytest.mark.parametrize(
     "url",
     [
@@ -99,7 +96,7 @@ def test_alamat_bukan_mysql_pymysql_ditolak_tanpa_membocorkan_sandi(url):
     with pytest.raises(RuntimeError, match="hanya memakai MySQL") as galat:
         database.pastikan_url_mysql(url)
     assert "rahasia-sekali" not in str(galat.value)
-    assert "mysql+pymysql://USER:SANDI@HOST:3306/NAMA_DATABASE" in str(galat.value)  # petunjuk bentuk yang benar
+    assert "mysql+pymysql://USER:SANDI@HOST:3306/NAMA_DATABASE" in str(galat.value)
 
 
 @pytest.mark.parametrize("url", ["bukan-url", "mysql+pymysql://u:rahasia-sekali@h:abc/d", "://"])
@@ -161,7 +158,7 @@ def test_jalankan_py_berhenti_dini_bila_alamat_bukan_mysql_atau_kosong(monkeypat
 
 def test_jalankan_py_memeriksa_juga_alamat_dari_variabel_lingkungan(monkeypatch, tmp_path):
     jalankan = _muat_jalankan()
-    monkeypatch.setattr(jalankan, "BACKEND", tmp_path)  # tanpa .env sama sekali
+    monkeypatch.setattr(jalankan, "BACKEND", tmp_path)
     monkeypatch.setenv("DATABASE_URL", "sqlite:///x.db")
     with pytest.raises(SystemExit):
         jalankan.periksa_database_env()
@@ -169,7 +166,6 @@ def test_jalankan_py_memeriksa_juga_alamat_dari_variabel_lingkungan(monkeypatch,
     assert jalankan.periksa_database_env() is None
 
 
-# ---- memecah DATABASE_URL untuk mysqldump ----------------------------------------------------------------------
 def test_url_mysql_dipecah_dan_sandi_di_url_decode():
     info = manage._bagian_url_mysql("mysql+pymysql://rejonik:p%40ss%23w0rd@localhost:3308/rejonik?charset=utf8mb4")
     # "localhost" dipetakan ke 127.0.0.1 agar klien mysql memakai TCP (dan port 3308) seperti aplikasi
@@ -186,7 +182,6 @@ def test_url_bukan_mysql_atau_rusak_ditolak(url):
     assert manage._bagian_url_mysql(url) is None
 
 
-# ---- manage.py cadangkan -----------------------------------------------------------------------------------------
 @hanya_posix
 def test_cadangkan_menjalankan_mysqldump_dan_menyimpan_berkas(monkeypatch, tmp_path):
     catatan = _pasang_mysqldump_tiruan(monkeypatch, tmp_path, "ok")
@@ -233,7 +228,7 @@ def test_cadangkan_tetap_berhasil_walau_arsip_foto_gagal(monkeypatch, tmp_path):
     monkeypatch.setattr(tarfile, "open", disk_penuh)
     tujuan = tmp_path / "hasil"
 
-    assert manage.perintah_cadangkan(argparse.Namespace(ke=str(tujuan))) == 0  # berkas .sql sudah utuh
+    assert manage.perintah_cadangkan(argparse.Namespace(ke=str(tujuan))) == 0
     assert len(list(tujuan.glob("rejonik-*.sql"))) == 1
     assert list(tujuan.glob("*.uploads.tar.gz")) == []
 
@@ -258,7 +253,6 @@ def test_cadangkan_ditolak_bila_database_bukan_mysql(monkeypatch, tmp_path, url)
     assert list(tmp_path.glob("*.sql")) == []
 
 
-# ---- cadangan dan pemulihan dengan mysqldump / mysql ASLI (bukan tiruan) ---------------------------------------
 @pytest.mark.skipif(not (shutil.which("mysqldump") and shutil.which("mysql")), reason="klien MySQL (mysqldump & mysql) belum terpasang")
 def test_cadangan_mysqldump_asli_bisa_dipulihkan_utuh_ke_database_lain(monkeypatch, tmp_path, klien, admin, varian, db_sementara):
     from tests.test_gabungan import badan_order

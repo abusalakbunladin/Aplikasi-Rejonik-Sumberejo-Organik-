@@ -47,12 +47,10 @@ def list_media(db: Session = Depends(get_db), current_user: str = Depends(get_cu
     daftar = db.query(Media).order_by(Media.tanggal.desc(), Media.id.desc()).all()
     pemakaian: dict[int, set[str]] = defaultdict(set)
 
-    # Satu query untuk seluruh produk yang memiliki gambar. Satu produk dihitung satu kali.
     produk_bergambar = db.query(Produk.id, Produk.gambar_id, Produk.nama).filter(Produk.gambar_id.isnot(None)).all()
     for produk_id, gambar_id, nama in produk_bergambar:
         pemakaian[gambar_id].add(f"Produk: {nama} (#{produk_id})")
 
-    # Satu query untuk seluruh konten yang memakai salah satu dari dua kolom gambar.
     konten_bergambar = (
         db.query(KontenSitus.id, KontenSitus.gambar_id, KontenSitus.gambar2_id, KontenSitus.halaman, KontenSitus.bagian, KontenSitus.judul)
         .filter(or_(KontenSitus.gambar_id.isnot(None), KontenSitus.gambar2_id.isnot(None)))

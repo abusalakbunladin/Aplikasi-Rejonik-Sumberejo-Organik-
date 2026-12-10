@@ -188,7 +188,7 @@ def test_jatah_per_nomor_sama_untuk_nomor_terdaftar_dan_tidak(klien, varian, mon
     monkeypatch.setattr(batasi_cek, "maks", 100)
     batasi_cek_telepon._catatan.clear()
     batasi_cek._catatan.clear()
-    buat_pesanan(klien, varian["id"], "081234567890")  # nomor ini memiliki pesanan
+    buat_pesanan(klien, varian["id"], "081234567890")
     maks = batasi_cek_telepon.maks
 
     for telepon, status_awal in (("081234567890", 200), ("081299999999", 404)):

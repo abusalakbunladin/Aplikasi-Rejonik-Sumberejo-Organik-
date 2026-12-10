@@ -20,7 +20,6 @@ def total_item_bawaan() -> int:
     return sum(len(b["item"]) for b in konten_skema.daftar_bagian())
 
 
-# ---------- skema & isi bawaan konsisten ----------
 def test_skema_konsisten():
     muat = konten_skema.muat()
     kode_halaman = {h["kode"] for h in muat["halaman"]}
@@ -54,7 +53,6 @@ def test_skema_konsisten():
                          gambar_id=1 if it.get("gambar") else None)  # id contoh: item yang isinya hanya gambar tetap sah
 
 
-# ---------- pengisian awal ----------
 def test_isi_awal_membuat_konten_dan_katalog(situs):
     hasil = seed.isi_awal()
     assert hasil == {"konten": total_item_bawaan(), "produk": 3}
@@ -62,7 +60,7 @@ def test_isi_awal_membuat_konten_dan_katalog(situs):
     publik = situs.get("/api/konten").json()
     assert len(publik) == total_item_bawaan()
     hero = next(k for k in publik if (k["halaman"], k["bagian"]) == ("home", "hero"))
-    assert hero["judul"] == "Sumberejo Organik" and hero["gambar_url"].startswith("/api/uploads/seed") is False  # nama berkas bawaan
+    assert hero["judul"] == "Sumberejo Organik" and hero["gambar_url"].startswith("/api/uploads/seed") is False
     assert situs.get(hero["gambar_url"]).status_code == 200  # gambar benar-benar disajikan backend
 
     produk = situs.get("/api/produk").json()
@@ -99,7 +97,6 @@ def test_konten_lama_di_bagian_asing_tidak_mengganggu(klien, admin):
     assert any(k["bagian"] == "pengumuman_lama" for k in klien.get("/konten/semua", headers=admin).json())
 
 
-# ---------- aturan konten untuk admin ----------
 def test_skema_hanya_untuk_admin(klien, admin):
     assert klien.get("/konten/skema").status_code == 401
     skema = klien.get("/konten/skema", headers=admin).json()
@@ -114,7 +111,7 @@ def test_bagian_tetap_tidak_bisa_ditambah_dihapus_atau_dipindah(klien, admin):
     seed.isi_awal()
     hero = next(k for k in klien.get("/konten", params={"halaman": "home"}).json() if k["bagian"] == "hero")
     isi = {"halaman": "home", "bagian": "hero", "judul": "Baru"}
-    assert klien.post("/konten", json=isi, headers=admin).status_code == 400  # tempatnya cuma satu
+    assert klien.post("/konten", json=isi, headers=admin).status_code == 400
     assert klien.delete(f"/konten/{hero['id']}", headers=admin).status_code == 400
     assert klien.put(f"/konten/{hero['id']}", json={**isi, "halaman": "tentang", "bagian": "hero"}, headers=admin).status_code == 400
     # urutan dan status aktif dipatok: letak item di desain halaman tidak boleh bergeser
@@ -154,7 +151,6 @@ def test_gambar_kedua_ikut_menjaga_media(klien, admin):
     assert klien.post("/konten", json={"halaman": "sertifikasi", "bagian": "sertifikat", "judul": "x", "gambar2_id": 9999}, headers=admin).status_code == 404
 
 
-# ---------- pesan dari formulir Kontak ----------
 PESAN = {"nama": "Budi", "kontak": "budi@mail.com", "subjek": "Tanya stok", "pesan": "Apakah beras merah masih ada?"}
 
 
@@ -188,7 +184,7 @@ def test_pesan_kontak_menerima_nomor_wa_dan_merapikannya(klien, admin):
 
 def test_pesan_kontak_jebakan_bot_tidak_disimpan(klien):
     r = klien.post("/pesan-kontak", json={**PESAN, "situs_web": "http://spam.example"})
-    assert r.status_code == 200  # bot dibuat percaya berhasil
+    assert r.status_code == 200
     with SessionLocal() as db:
         assert db.query(PesanKontak).count() == 0
 
@@ -205,12 +201,11 @@ def test_pesan_kontak_captcha_lokal_dan_batas_laju(klien, monkeypatch):
     assert kode == [200] * 5 + [429]
 
 
-# ---------- satu server untuk situs + API ----------
 def test_header_keamanan_dan_cache_api(situs):
     r = situs.get("/api/konfigurasi")
     assert r.status_code == 200
     assert r.headers["x-frame-options"] == "DENY" and r.headers["x-content-type-options"] == "nosniff"
-    assert r.headers["referrer-policy"] == "strict-origin-when-cross-origin"  # kebijakan referrer tetap ketat
+    assert r.headers["referrer-policy"] == "strict-origin-when-cross-origin"
     assert r.headers["cache-control"] == "no-store"
     assert situs.get("/api/docs").status_code == 200  # dokumentasi API ada di /api/docs saat bukan produksi
 
@@ -273,10 +268,9 @@ def test_frontend_belum_dibangun_memberi_petunjuk(tmp_path, monkeypatch):
     monkeypatch.setenv("FRONTEND_DIST", str(tmp_path / "kosong"))
     r = aplikasi_uji().get("/")
     assert r.status_code == 503 and "npm run build" in r.text
-    assert aplikasi_uji().get("/api/ping").json() == {"ok": True}  # API tetap jalan
+    assert aplikasi_uji().get("/api/ping").json() == {"ok": True}
 
 
-# ---------- persiapan database & admin ----------
 def test_siapkan_database_mysql_dan_admin():
     # Database uji sudah dibangun conftest lewat Alembic; siapkan_database() aman diulang dan melaporkan MySQL.
     # (Membangun database KOSONG dari nol diuji di test_migrasi_mysql.py, pada database sementara.)
@@ -310,23 +304,21 @@ def test_media_bawaan_tercatat_sekali(situs):
     assert len(nama) == len(set(nama)) and len(nama) >= 30
 
 
-# ---------- nomor WhatsApp pesanan ----------
 def test_nomor_wa_pesanan_mengikuti_kontak_bila_env_kosong(klien, varian, admin, monkeypatch):
     badan = dict(
         nama_pembeli="Budi", no_telepon="081234567890", metode="ambil",
         items=[{"produk_varian_id": varian["id"], "jumlah": 1}],
     )
     monkeypatch.setenv("ADMIN_WA_NUMBER", "")
-    assert klien.post("/order", json=badan).json()["wa_link"] is None  # belum ada nomor di mana pun
+    assert klien.post("/order", json=badan).json()["wa_link"] is None
 
     klien.post("/konten", json={"halaman": "umum", "bagian": "kontak", "data": {"whatsapp": "0895-3471-47286"}}, headers=admin)
     assert klien.post("/order", json=badan).json()["wa_link"].startswith("https://wa.me/62895347147286?text=")
 
-    monkeypatch.setenv("ADMIN_WA_NUMBER", "6281234567890")  # pengaturan .env tetap menang
+    monkeypatch.setenv("ADMIN_WA_NUMBER", "6281234567890")
     assert klien.post("/order", json=badan).json()["wa_link"].startswith("https://wa.me/6281234567890?text=")
 
 
-# ---------- pengisian awal aman untuk beberapa worker ----------
 def test_isi_awal_dilewati_saat_proses_lain_sedang_mengisi():
     from datetime import UTC, datetime
     from app.models import Pengaturan
@@ -336,7 +328,7 @@ def test_isi_awal_dilewati_saat_proses_lain_sedang_mengisi():
         db.commit()
     assert seed.isi_awal() == {"konten": 0, "produk": 0}
     with SessionLocal() as db:
-        assert db.query(KontenSitus).count() == 0  # tidak ada yang diisi ganda
+        assert db.query(KontenSitus).count() == 0
         assert db.get(Pengaturan, seed.KUNCI_KUNCI) is not None  # kunci milik proses lain tidak boleh dilepas
 
 
@@ -350,5 +342,5 @@ def test_kunci_pengisian_basi_diambil_alih_dan_dilepas():
         db.commit()
     assert seed.isi_awal()["konten"] == total_item_bawaan()
     with SessionLocal() as db:
-        assert db.get(Pengaturan, seed.KUNCI_KUNCI) is None  # dilepas setelah selesai
-    assert seed.isi_awal() == {"konten": 0, "produk": 0}  # dan bisa diulang aman
+        assert db.get(Pengaturan, seed.KUNCI_KUNCI) is None
+    assert seed.isi_awal() == {"konten": 0, "produk": 0}

@@ -149,12 +149,12 @@ def test_cari_nama_tanpa_membedakan_huruf_dan_wildcard_dianggap_biasa(klien, hea
     b, = _buat_pesanan(nama="Siti 100% Organik")
     c, = _buat_pesanan(nama="Tono_Wibowo")
     assert _id(_ambil(klien, header_admin, cari="bUDI")) == [a]
-    assert _id(_ambil(klien, header_admin, cari="  santoso  ")) == [a]   # spasi di tepi diabaikan
+    assert _id(_ambil(klien, header_admin, cari="  santoso  ")) == [a]
     assert _id(_ambil(klien, header_admin, cari="100%")) == [b]          # % bukan wildcard
     assert _id(_ambil(klien, header_admin, cari="%")) == [b]
     assert _id(_ambil(klien, header_admin, cari="_")) == [c]             # _ bukan wildcard
     assert _id(_ambil(klien, header_admin, cari="###")) == []            # tanpa angka dan tanpa nama yang cocok
-    assert len(_id(_ambil(klien, header_admin, cari="   "))) == 3         # hanya spasi = tanpa pencarian
+    assert len(_id(_ambil(klien, header_admin, cari="   "))) == 3
 
 
 def test_cari_nomor_pesanan_harus_persis_dengan_atau_tanpa_tanda_pagar(klien, header_admin):

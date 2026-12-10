@@ -104,7 +104,6 @@ def _bakar_nonce(nonce: str, kedaluwarsa: int) -> None:
 
 
 def verifikasi_tantangan(id_tantangan: str | None, jawaban: str | None) -> None:
-    """Verifikasi tanda tangan, bakar nonce, lalu periksa waktu dan jawaban."""
     if not id_tantangan:
         raise HTTPException(status_code=400, detail="Verifikasi CAPTCHA belum dikirim. Muat soal dan isi jawabannya.")
     if len(id_tantangan) > 2048 or id_tantangan.count(".") != 1:

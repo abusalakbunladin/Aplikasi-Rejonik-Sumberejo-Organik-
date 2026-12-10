@@ -40,7 +40,6 @@ async def lifespan(app: FastAPI):
             "lalu mulai ulang server."
         )
 
-    # Isi konten & katalog bawaan bila belum pernah diisi (aman diulang).
     if os.getenv("ISI_AWAL", "true").lower() == "true":
         try:
             from app.seed import isi_awal

@@ -28,7 +28,6 @@ def stok(varian_id):
         return db.get(ProdukVarian, varian_id).stok
 
 
-# ---------- migrasi & konfigurasi ----------
 def test_alembic_hanya_satu_head():
     from alembic.config import Config
     from alembic.script import ScriptDirectory
@@ -65,7 +64,6 @@ def test_header_keamanan_dari_main(klien):
     assert r.headers["x-frame-options"] == "DENY" and r.headers["x-content-type-options"] == "nosniff"
 
 
-# ---------- order kirim / ambil ----------
 def test_order_kirim_mengurangi_stok_dan_membuat_wa_link(klien, varian):
     r = klien.post("/order", json=badan_order(varian["id"], 2))
     assert r.status_code == 200, r.text
@@ -192,7 +190,6 @@ def test_wa_link_null_bila_nomor_admin_kosong(klien, varian, monkeypatch):
     assert r.status_code == 200 and r.json()["wa_link"] is None
 
 
-# ---------- kedaluwarsa ----------
 def test_order_kedaluwarsa_mengembalikan_stok_dan_ditangani_pelacakan(klien, varian, admin):
     from app.kedaluwarsa import batalkan_order_kedaluwarsa
 
@@ -210,7 +207,6 @@ def test_order_kedaluwarsa_mengembalikan_stok_dan_ditangani_pelacakan(klien, var
     assert klien.get("/laporan/penjualan", headers=admin).json() == []
 
 
-# ---------- pembatas laju ----------
 def test_pembatas_laju_order_dan_login_terpisah(klien, varian, monkeypatch):
     monkeypatch.setenv("RATE_LIMIT_AKTIF", "true")
     kode = [klien.post("/order", json=badan_order(varian["id"], 1)).status_code for _ in range(11)]
@@ -230,7 +226,6 @@ def test_pembatas_lacak_punya_jatah_sendiri(klien, monkeypatch):
     assert kode == [404, 404, 404, 429]
 
 
-# ---------- CAPTCHA lokal ----------
 def test_captcha_tidak_mengirim_header_ditolak_di_semua_formulir_publik(klien, varian, monkeypatch):
     monkeypatch.setenv("CAPTCHA_AKTIF", "true")
     body = badan_order(varian["id"], 1)
@@ -266,7 +261,6 @@ def test_pembatas_laju_endpoint_captcha(klien, monkeypatch):
     assert klien.get("/captcha").status_code == 429
 
 
-# ---------- media, produk, konten ----------
 def test_media_unggah_sajikan_dan_hapus(klien, situs, admin):
     assert klien.post("/media", files={"file": ("a.png", PNG, "image/png")}).status_code == 401
     r = klien.post("/media", files={"file": ("foto.png", PNG, "image/png")}, data={"alt_text": "Foto beras"}, headers=admin)
@@ -354,7 +348,7 @@ def test_produk_dengan_deskripsi_dan_gambar(klien, admin):
     assert r.status_code == 200 and r.json()["gambar_id"] == m["id"] and r.json()["deskripsi"] == "Kaya serat"
     d = klien.delete(f"/media/{m['id']}", headers=admin)
     assert d.status_code == 400 and "produk" in d.json()["detail"]
-    assert klien.post("/produk", json={"nama": "Merah Super"}, headers=admin).status_code == 400  # nama kembar
+    assert klien.post("/produk", json={"nama": "Merah Super"}, headers=admin).status_code == 400
     assert klien.post("/produk", json={"nama": "Lain", "gambar_id": 9999}, headers=admin).status_code == 404
     r = klien.put(f"/produk/{p['id']}", json={"nama": "Merah Super", "gambar_id": None}, headers=admin)
     assert r.json()["gambar_id"] is None and r.json()["gambar_url"] is None
@@ -366,7 +360,6 @@ def test_put_varian_tidak_menimpa_stok(klien, varian, admin):
 
 
 def test_konten_situs_crud_dan_publik(klien, admin):
-    """Bagian berbentuk daftar (FAQ) bisa ditambah/diubah/dihapus; hanya yang aktif tampil di situs publik."""
     badan = {"halaman": "faq", "bagian": "pemesanan", "urutan": 1, "judul": "Apakah bisa COD?", "deskripsi": "Belum bisa."}
     assert klien.post("/konten", json=badan).status_code == 401
     k = klien.post("/konten", json=badan, headers=admin).json()
@@ -375,8 +368,8 @@ def test_konten_situs_crud_dan_publik(klien, admin):
     assert len(klien.get("/konten/semua", headers=admin).json()) == 2
     assert klien.get("/konten/semua").status_code == 401
     assert klien.post("/konten", json={**badan, "bagian": "Salah Format"}, headers=admin).status_code == 422
-    assert klien.post("/konten", json={"halaman": "faq", "bagian": "pemesanan"}, headers=admin).status_code == 422  # isi kosong
+    assert klien.post("/konten", json={"halaman": "faq", "bagian": "pemesanan"}, headers=admin).status_code == 422
     assert klien.post("/konten", json={**badan, "halaman": "tidak-ada"}, headers=admin).status_code == 422
-    assert klien.post("/konten", json={**badan, "bagian": "bagian_asing"}, headers=admin).status_code == 422  # tidak terdaftar
+    assert klien.post("/konten", json={**badan, "bagian": "bagian_asing"}, headers=admin).status_code == 422
     assert klien.put(f"/konten/{k['id']}", json={**badan, "judul": "Apakah bisa bayar di tempat?"}, headers=admin).json()["judul"] == "Apakah bisa bayar di tempat?"
     assert klien.delete(f"/konten/{k['id']}", headers=admin).status_code == 200

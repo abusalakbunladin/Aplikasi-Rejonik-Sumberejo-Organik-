@@ -105,7 +105,6 @@ def statistik_beranda(db: Session = Depends(get_db)):
         .scalar()
     )
 
-    # Stok pada setiap varian menyatakan jumlah kemasan yang masih tersedia.
     stok_beras = db.query(func.coalesce(func.sum(ProdukVarian.stok), 0)).scalar()
 
     # Setiap pemasok terdaftar dihitung sebagai petani mitra.

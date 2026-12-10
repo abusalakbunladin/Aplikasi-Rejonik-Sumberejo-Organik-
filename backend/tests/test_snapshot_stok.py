@@ -35,7 +35,6 @@ REVISI_SNAPSHOT = "ee9cbb01878e"
 KOLOM_SNAPSHOT = {"id", "tanggal_wib", "produk_varian_id", "nama_produk", "berat_kg", "harga", "stok", "diambil_pada", "susulan"}
 
 
-# ---------------------------------------------------------------- bantu
 def langkah_snapshot():
     """Hanya langkah snapshot: tes P3 tidak boleh bergantung pada langkah yang kelak ditambah prompt lain (mis. P14)."""
     return [l for l in tutup_hari.LANGKAH if l.nama == "snapshot-stok"]
@@ -103,7 +102,6 @@ def kosongkan_foto():
         db.commit()
 
 
-# ---------------------------------------------------------------- tes wajib P3
 def test_snapshot_harian_idempoten_dan_catch_up_menandai_susulan(klien, varian, admin, monkeypatch):
     v = varian["id"]
     # Senin 2 Nov: satu pesanan terverifikasi (3 pcs) -> stok 47.
@@ -174,7 +172,7 @@ def test_dua_proses_serentak_tidak_menggandakan_baris(varian, monkeypatch):
         gerbang = threading.Barrier(2)
 
         def kerja():
-            gerbang.wait()  # keduanya mulai bersamaan
+            gerbang.wait()
             konteks = tutup_hari.buat_konteks()
             hasil = tutup_hari.jalankan_semua(konteks, langkah_snapshot())
             assert all(h.berhasil for h in hasil), [h.ringkasan for h in hasil]
@@ -193,20 +191,20 @@ def test_baris_yang_sudah_ditulis_proses_lain_dilewati_tanpa_ditimpa(varian, mon
     """Tiruan balapan: proses B membaca keadaan SEBELUM proses A commit (penanda masih 1 Nov), lalu A menulis varian pertama
     untuk 2 Nov dan commit. INSERT IGNORE milik B melewati baris itu tanpa galat dan tanpa menimpanya."""
     v = varian["id"]
-    lain = banyak_varian(1, "Lain")  # varian kedua
+    lain = banyak_varian(1, "Lain")
     with SessionLocal() as db:
         v2 = db.query(ProdukVarian).filter(ProdukVarian.produk_id == lain).one().id
         db.execute(text(
             "INSERT INTO snapshot_stok(tanggal_wib, produk_varian_id, nama_produk, berat_kg, harga, stok, diambil_pada, susulan) "
             "VALUES ('2026-11-02', :v, 'Dari Proses Lain', 9, 1, 999, '2026-11-02 17:00:30', 0)"
         ), {"v": v})
-        db.add(Pengaturan(kunci=tutup_hari.KUNCI_TERAKHIR_DITUTUP, nilai="2026-11-01"))  # keadaan yang dibaca B
+        db.add(Pengaturan(kunci=tutup_hari.KUNCI_TERAKHIR_DITUTUP, nilai="2026-11-01"))
         db.commit()
     h = tutup(monkeypatch, 2026, 11, 2)
     assert (h.hari, h.baris_baru, h.baris_sudah_ada) == ([date(2026, 11, 2)], 1, 1)
     baris = {b["varian"]: b for b in foto()}
-    assert baris[v]["stok"] == 999 and baris[v]["nama"] == "Dari Proses Lain"  # tidak ditimpa
-    assert baris[v2]["stok"] == 0 and baris[v2]["diambil"] == datetime(2026, 11, 2, 17, 5, 0)  # yang belum ada tetap ditulis
+    assert baris[v]["stok"] == 999 and baris[v]["nama"] == "Dari Proses Lain"
+    assert baris[v2]["stok"] == 0 and baris[v2]["diambil"] == datetime(2026, 11, 2, 17, 5, 0)
     assert penanda() == "2026-11-02"
 
 
@@ -228,7 +226,6 @@ def test_penanda_adalah_sumber_kebenaran_dan_foto_hanya_cadangan_bila_penanda_hi
         assert tutup_hari.terakhir_ditutup(db) == date(2026, 11, 5)  # penanda rusak: jatuh ke foto terakhir
 
 
-# ---------------------------------------------------------------- varian baru dan terhapus, salinan
 def test_varian_baru_dan_varian_terhapus_ditangani(klien, varian, admin, monkeypatch):
     lama = varian["id"]
     tutup(monkeypatch, 2026, 11, 2)
@@ -282,11 +279,11 @@ def test_varian_baru_ikut_baris_susulan_dengan_stok_saat_diambil(varian, monkeyp
 
 
 def test_katalog_kosong_menggeser_penanda_tanpa_membuat_baris_hantu(monkeypatch):
-    h = tutup(monkeypatch, 2026, 11, 2)  # belum ada varian sama sekali
+    h = tutup(monkeypatch, 2026, 11, 2)
     assert h.hari == [date(2026, 11, 2)] and h.varian == 0 and h.baris_baru == 0 and foto() == []
     assert penanda() == "2026-11-02"  # hari itu tetap dianggap sudah diproses
 
-    banyak_varian(2)  # varian dibuat sesudahnya
+    banyak_varian(2)
     h = tutup(monkeypatch, 2026, 11, 3)
     assert h.hari == [date(2026, 11, 3)]  # 2 Nov tidak dikejar ulang
     assert {b["tanggal"] for b in foto()} == {date(2026, 11, 3)} and len(foto()) == 2
@@ -312,7 +309,6 @@ def test_katalog_besar_ditulis_per_potongan_tanpa_baris_hilang(varian, monkeypat
     assert hitung_unik() == (40, 40)
 
 
-# ---------------------------------------------------------------- hari mana yang ditutup
 @pytest.mark.parametrize(
     "utc, ditutup",
     [
@@ -341,11 +337,11 @@ def test_run_pertama_hanya_menutup_kemarin_walau_ada_riwayat_penjualan_lama(klie
 @pytest.mark.parametrize(
     "utc, susulan",
     [
-        ((2026, 11, 2, 17, 0, 0), False),  # tepat saat hari berakhir
-        ((2026, 11, 2, 17, 5, 0), False),  # jadwal timer
+        ((2026, 11, 2, 17, 0, 0), False),
+        ((2026, 11, 2, 17, 5, 0), False),
         ((2026, 11, 2, 18, 0, 0), False),  # tepat di batas toleransi satu jam
-        ((2026, 11, 2, 18, 0, 1), True),  # sedetik lewat batas
-        ((2026, 11, 3, 5, 0, 0), True),  # siang harinya
+        ((2026, 11, 2, 18, 0, 1), True),
+        ((2026, 11, 3, 5, 0, 0), True),
     ],
 )
 def test_batas_toleransi_susulan(varian, monkeypatch, utc, susulan):
@@ -363,7 +359,6 @@ def test_penanda_tidak_pernah_mundur(varian):
     assert penanda() == "2026-11-12"
 
 
-# ---------------------------------------------------------------- foto menurut kejadian nyata
 def test_foto_stok_akhir_hari_mengikuti_penjualan_dan_tidak_berubah_sesudahnya(klien, varian, admin, monkeypatch):
     v = varian["id"]
     bekukan(monkeypatch, 2026, 10, 30, 3)
@@ -379,7 +374,6 @@ def test_foto_stok_akhir_hari_mengikuti_penjualan_dan_tidak_berubah_sesudahnya(k
         assert db.get(ProdukVarian, v).stok == 35
 
 
-# ---------------------------------------------------------------- bentuk tabel
 def test_snapshot_stok_unik_per_tanggal_dan_varian_di_level_database():
     def baris(tanggal, v):
         return SnapshotStok(tanggal_wib=tanggal, produk_varian_id=v, nama_produk="X", berat_kg=1, harga=1, stok=1, diambil_pada=datetime(2026, 11, 3, 17, 5))
@@ -419,7 +413,6 @@ def test_snapshot_stok_tanpa_data_pribadi_pembeli():
     assert not kolom & {"nama_pembeli", "no_telepon", "kecamatan", "kode_pos", "nama_jalan", "detail_lainnya", "alamat", "provinsi", "kota"}
 
 
-# ---------------------------------------------------------------- daftar langkah
 def test_langkah_baru_mudah_ditambah_dan_satu_langkah_gagal_tidak_menghentikan_yang_lain(varian, monkeypatch):
     daftar = langkah_snapshot()
     monkeypatch.setattr(tutup_hari, "LANGKAH", daftar)  # daftar tersendiri: tes tidak mengotori daftar sungguhan
@@ -434,7 +427,7 @@ def test_langkah_baru_mudah_ditambah_dan_satu_langkah_gagal_tidak_menghentikan_y
         lihat.append((konteks.hari_ini, konteks.kemarin, konteks.data["snapshot-stok"].baris_baru))  # hasil langkah 1 tersedia
         return "ok"
 
-    assert [l.nama for l in tutup_hari.LANGKAH] == ["snapshot-stok", "rusak", "sesudah-snapshot"]  # urutan = urutan didaftarkan
+    assert [l.nama for l in tutup_hari.LANGKAH] == ["snapshot-stok", "rusak", "sesudah-snapshot"]
     bekukan(monkeypatch, 2026, 11, 2, 17, 5)
     hasil = tutup_hari.jalankan_semua()  # tanpa argumen: memakai daftar LANGKAH
     assert [(h.nama, h.berhasil) for h in hasil] == [("snapshot-stok", True), ("rusak", False), ("sesudah-snapshot", True)]
@@ -461,7 +454,6 @@ def test_tidak_ada_modul_aplikasi_yang_mengimpor_tutup_hari():
     assert "tutup_hari" not in (BACKEND / "app" / "main.py").read_text(encoding="utf-8")
 
 
-# ---------------------------------------------------------------- perintah manage.py tutup-hari
 def _env_manage(url, tmp_path):
     return _env_database(
         url, SECRET_KEY="kunci-uji-" + "x" * 40, APP_ENV="development", UPLOAD_DIR=str(tmp_path / "uploads"),
@@ -547,10 +539,9 @@ def test_manage_tutup_hari_kode_keluar_1_bila_ada_langkah_gagal(varian, monkeypa
     keluar = capsys.readouterr().out
     assert kode == 1
     assert "[ OK ] snapshot-stok" in keluar and "[GAGAL] rusak: ZeroDivisionError" in keluar
-    assert len(foto()) == 1  # snapshot tetap tertulis
+    assert len(foto()) == 1
 
 
-# ---------------------------------------------------------------- migrasi
 def test_migrasi_snapshot_naik_turun_naik_dan_aman_diulang(db_sementara):
     from alembic.script import ScriptDirectory
 
@@ -591,10 +582,9 @@ def test_migrasi_snapshot_naik_turun_naik_dan_aman_diulang(db_sementara):
     _alembic(db_sementara, "upgrade", "head")
     assert _versi(db_sementara) == _kepala_skrip()
     with db_sementara.engine.connect() as k:
-        assert k.execute(text("SELECT COUNT(*) FROM snapshot_stok")).scalar_one() == 1  # isinya tidak disentuh
+        assert k.execute(text("SELECT COUNT(*) FROM snapshot_stok")).scalar_one() == 1
 
 
-# ---------------------------------------------------------------- berkas deploy dan dokumen
 def _isi_unit(nama):
     return (DEPLOY / nama).read_text(encoding="utf-8")
 
@@ -631,11 +621,11 @@ def test_jadwal_timer_valid_menurut_systemd_dan_jatuh_pada_00_05_wib():
 def test_deploy_sh_memasang_kedua_unit_dan_sintaksnya_benar():
     isi = (DEPLOY / "deploy.sh").read_text(encoding="utf-8")
     assert 'TIMER_HARIAN="rejonik-tutup-hari"' in isi
-    assert 'for unit in "$TIMER_HARIAN.service" "$TIMER_HARIAN.timer"' in isi  # kedua unit disalin
+    assert 'for unit in "$TIMER_HARIAN.service" "$TIMER_HARIAN.timer"' in isi
     assert 'sudo tee "/etc/systemd/system/$unit"' in isi and "__USER__" in isi and "__PYTHON__" in isi
     assert 'systemctl enable "$TIMER_HARIAN.timer"' in isi and 'systemctl restart "$TIMER_HARIAN.timer"' in isi
-    assert isi.index("daemon-reload") < isi.index('systemctl enable "$TIMER_HARIAN.timer"')  # unit baru dibaca dulu
-    assert "manage.py tutup-hari" in isi  # run pertama setelah pemasangan
+    assert isi.index("daemon-reload") < isi.index('systemctl enable "$TIMER_HARIAN.timer"')
+    assert "manage.py tutup-hari" in isi
     assert "\r" not in isi  # akhir baris LF (.gitattributes)
     if shutil.which("bash"):
         r = subprocess.run(["bash", "-n", str(DEPLOY / "deploy.sh")], capture_output=True, text=True)

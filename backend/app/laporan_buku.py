@@ -51,7 +51,6 @@ class Konteks:
         return waktu.tanggal_wib(self.saat)
 
 
-# ---------------------------------------------------------------- hitungan kecil (murni, tanpa database)
 def _satu_desimal(nilai: Decimal) -> float:
     return float(nilai.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
 
@@ -77,7 +76,6 @@ def rata_rata_bulat(jumlah: int, banyak: int) -> int | None:
     return int((Decimal(jumlah) / Decimal(banyak)).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
-# ---------------------------------------------------------------- kueri
 def _jumlah_jenis(jenis: str, nilai):
     """SUM(CASE WHEN penjualan.jenis = :jenis THEN nilai ELSE 0 END), 0 bila tidak ada baris (SUM kosong = NULL)."""
     return func.coalesce(func.sum(case((Penjualan.jenis == jenis, nilai), else_=0)), 0)

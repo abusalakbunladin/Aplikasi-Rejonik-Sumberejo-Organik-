@@ -35,7 +35,6 @@ KUNCI_LAMA = {"id", "nama", "berat", "stok", "status"}
 _nomor = itertools.count(9000)
 
 
-# ---------------------------------------------------------------- bantu
 def beku(monkeypatch):
     bekukan(monkeypatch, 2026, 11, 23, 3, 0, 0)  # 10.00 WIB
 
@@ -105,7 +104,6 @@ def beri_curah(produk_id, masuk_kg, hasil_kg):
         db.commit()
 
 
-# ---------------------------------------------------------------- 1. batas tersimpan per varian
 def test_batas_stok_per_varian_menimpa_bawaan_dan_tersimpan(klien, varian, admin):
     v1 = varian["id"]
     v2 = buat_varian(varian["produk_id"], 5.0)
@@ -194,7 +192,7 @@ def test_batas_stok_tidak_bocor_ke_daftar_varian_publik_dan_tidak_hilang_saat_va
     r = klien.put(f"/produk-varian/{v}", json=dict(produk_id=varian["produk_id"], berat=1.0, harga=36000, stok=50), headers=admin)
     assert r.status_code == 200, r.text
     assert "batas_stok" not in r.json()
-    assert batas_tersimpan(v) == 12  # PUT lama tidak menyentuh batas
+    assert batas_tersimpan(v) == 12
 
 
 def test_mengubah_batas_tidak_menimpa_stok_yang_baru_berubah_oleh_pesanan(klien, varian, admin):
@@ -209,7 +207,6 @@ def test_mengubah_batas_tidak_menimpa_stok_yang_baru_berubah_oleh_pesanan(klien,
         assert (v_db.stok, v_db.batas_stok) == (46, 9)
 
 
-# ---------------------------------------------------------------- 2. stok tertahan
 def test_stok_tertahan_dihitung_dari_tahap_menunggu_alamat_dan_menunggu_pembayaran(klien, varian, admin, monkeypatch):
     beku(monkeypatch)
     v = varian["id"]
@@ -269,7 +266,6 @@ def test_tertahan_menjumlahkan_banyak_pesanan_dan_banyak_varian_dan_menghormati_
     assert (baris(hasil, v1)["tertahan"], baris(hasil, v2)["tertahan"]) == (10, 7)
 
 
-# ---------------------------------------------------------------- 3. beras curah siap kemas
 @pytest.mark.parametrize(
     "sisa, berat, harapan",
     [
@@ -291,7 +287,7 @@ def test_curah_siap_kemas_dari_sisa_giling_dibagi_berat_varian(klien, varian, ad
 
     hasil = stok_rendah(klien, admin, semua="true")
     assert [(baris(hasil, vid)["curah_sisa_kg"], baris(hasil, vid)["curah_siap_kemas_pcs"]) for vid in (v1, v5, v01)] == [(6.5, 6), (6.5, 1), (6.5, 65)]
-    assert (baris(hasil, lain)["curah_sisa_kg"], baris(hasil, lain)["curah_siap_kemas_pcs"]) == (0.0, 0)  # tanpa penggilingan
+    assert (baris(hasil, lain)["curah_sisa_kg"], baris(hasil, lain)["curah_siap_kemas_pcs"]) == (0.0, 0)
 
     # Mengemas 2 kg (2 pcs x 1 kg) mengurangi curah untuk SEMUA varian produk itu; angkanya sama dengan /hasil-giling.
     assert klien.post("/pengemasan", json={"produk_varian_id": v1, "jumlah_pcs": 2}, headers=admin).status_code == 200
@@ -328,7 +324,6 @@ def test_curah_sama_dengan_hasil_giling_untuk_banyak_produk(klien, varian, admin
         assert baris(hasil, vid)["curah_sisa_kg"] == g["sisa_kg"], g
 
 
-# ---------------------------------------------------------------- 4. laju jual, perkiraan habis, "data kurang"
 def test_perkiraan_habis_kosong_bila_tak_ada_penjualan(klien, varian, admin, monkeypatch):
     beku(monkeypatch)
     v = varian["id"]
@@ -348,13 +343,13 @@ def test_perkiraan_habis_data_kurang_bila_kurang_dari_tiga_transaksi(klien, vari
     beku(monkeypatch)
     v = varian["id"]
     atur_stok(v, 10)
-    jual(v, 30, hari_lalu=5)  # satu pesanan besar
+    jual(v, 30, hari_lalu=5)
     jual(v, 6, hari_lalu=2)
     b = baris(stok_rendah(klien, admin, semua="true"), v)
     assert (b["terjual_30_hari"], b["transaksi_30_hari"]) == (36, 2)
     assert (b["perkiraan_habis_hari"], b["perkiraan_habis_status"]) == (None, "data_kurang")  # tidak ditampilkan sebagai angka
 
-    jual(v, 6, hari_lalu=1)  # transaksi ketiga: cukup data
+    jual(v, 6, hari_lalu=1)
     b = baris(stok_rendah(klien, admin, semua="true"), v)
     assert (b["transaksi_30_hari"], b["perkiraan_habis_status"]) == (3, "ada")
     assert b["perkiraan_habis_hari"] == 10 * 30 // 42  # 7 hari: stok 10 / (42 pcs / 30 hari)
@@ -411,7 +406,7 @@ def test_hari_ini_ditentukan_server_dalam_wib_bukan_utc(klien, varian, admin, mo
 def test_laju_jual_dibaca_dari_buku_bukan_dari_tabel_orders(klien, varian, admin, monkeypatch):
     beku(monkeypatch)
     v = varian["id"]
-    pesanan_menunggu = pesan(klien, v, 9)  # belum dibayar: bukan penjualan
+    pesanan_menunggu = pesan(klien, v, 9)
     assert baris(stok_rendah(klien, admin, semua="true"), v)["terjual_30_hari"] == 0
     dibayar = [pesanan_terverifikasi(klien, admin, v, jumlah=n) for n in (2, 3, 5)]
     b = baris(stok_rendah(klien, admin, semua="true"), v)
@@ -434,7 +429,6 @@ def test_dua_baris_item_varian_sama_dalam_satu_pesanan_dihitung_satu_transaksi(k
     assert (b["terjual_30_hari"], b["transaksi_30_hari"]) == (5, 1)
 
 
-# ---------------------------------------------------------------- 5. saran batas (tidak pernah otomatis)
 def test_saran_batas_dari_penjualan_bersih_7_hari_terakhir_dan_tidak_menulis_apa_pun(klien, varian, admin, monkeypatch):
     beku(monkeypatch)
     v = varian["id"]
@@ -460,7 +454,6 @@ def test_saran_batas_murni(terjual, harapan):
     assert stok_laporan.saran_batas(terjual) == harapan
 
 
-# ---------------------------------------------------------------- 6. urutan paling mendesak
 def test_urutan_paling_mendesak_dulu_habis_lalu_perkiraan_habis_terkecil_lalu_stok(klien, varian, admin, monkeypatch):
     beku(monkeypatch)
     nama = {}
@@ -473,12 +466,12 @@ def test_urutan_paling_mendesak_dulu_habis_lalu_perkiraan_habis_terkecil_lalu_st
         nama[vid] = label
         return vid
 
-    tiga = lambda total: ((9, total - 2 * (total // 3)), (5, total // 3), (1, total // 3))  # tiga transaksi
+    tiga = lambda total: ((9, total - 2 * (total // 3)), (5, total // 3), (1, total // 3))
     a = siapkan("A habis tanpa penjualan", 0)
     b = siapkan("B stok 5 habis 2 hari", 5, tiga(75))  # 75 pcs/30 hari -> 5 / 2,5 = 2 hari
     c = siapkan("C stok 10 habis 5 hari", 10, tiga(60))  # 60/30 = 2/hari -> 5 hari
     d = siapkan("D stok 3 tanpa penjualan", 3)
-    e = siapkan("E stok 4 data kurang", 4, ((2, 8), (1, 8)))  # dua transaksi
+    e = siapkan("E stok 4 data kurang", 4, ((2, 8), (1, 8)))
     f = siapkan("F habis dengan penjualan", 0, tiga(30))
     g = siapkan("G stok 90 aman 90 hari", 90, tiga(30))
     urutan = [x["id"] for x in stok_rendah(klien, admin, semua="true") if x["id"] in nama]
@@ -487,7 +480,6 @@ def test_urutan_paling_mendesak_dulu_habis_lalu_perkiraan_habis_terkecil_lalu_st
     assert [nama[i] for i in urutan] == [nama[i] for i in (f, a, b, c, g, d, e)]
 
 
-# ---------------------------------------------------------------- 7. kompatibilitas respons lama
 def respons_lama(batas):
     """Salinan kueri `laporan_stok_rendah` SEBELUM P10 (tanpa urutan): himpunan (id, nama, berat, stok, status)."""
     with SessionLocal() as db:
@@ -509,7 +501,7 @@ def test_respons_lama_tetap_sama_isi_dan_arti_lima_field_pertama(klien, varian, 
     r = klien.get("/laporan/stok-rendah", params={} if batas is None else {"batas": batas}, headers=admin)
     assert r.status_code == 200, r.text
     hasil = r.json()
-    assert all(KUNCI_LAMA <= set(b) for b in hasil)  # kelima field lama masih ada
+    assert all(KUNCI_LAMA <= set(b) for b in hasil)
     baru = {(b["id"], b["nama"], b["berat"], b["stok"], b["status"]) for b in hasil}
     assert baru == respons_lama(5 if batas is None else batas)  # tanpa `semua` dan tanpa batas varian: persis respons lama
     assert all(b["status"] in ("habis", "rendah") for b in hasil)  # "aman" hanya muncul dengan semua=true
@@ -539,7 +531,6 @@ def test_parameter_batas_negatif_ditolak_422(klien, admin):
     assert klien.get("/laporan/stok-rendah", params={"batas": -1}, headers=admin).status_code == 422
 
 
-# ---------------------------------------------------------------- 8. migrasi d4f1b8a6c902 (naik-turun-naik)
 def _modul_migrasi():
     berkas = next((BACKEND / "alembic" / "versions").glob(f"{REVISI_P10}_*.py"))
     spesifikasi = importlib.util.spec_from_file_location("migrasi_p10", berkas)
@@ -555,7 +546,7 @@ def _bawaan(db):
 
 def test_migrasi_batas_stok_naik_turun_naik_dan_satu_head(db_sementara):
     skrip = ScriptDirectory.from_config(bootstrap._konfigurasi_alembic())
-    assert len(skrip.get_heads()) == 1  # tetap satu head
+    assert len(skrip.get_heads()) == 1
     assert skrip.get_revision(REVISI_P10).down_revision == REVISI_SEBELUM_P10
 
     alembic(db_sementara, "upgrade", REVISI_SEBELUM_P10)
@@ -565,14 +556,14 @@ def test_migrasi_batas_stok_naik_turun_naik_dan_satu_head(db_sementara):
         k.execute(text("INSERT INTO produk(nama, kategori_id) VALUES ('Original', 1)"))
         k.execute(text("INSERT INTO produk_varian(produk_id, berat, harga, stok) VALUES (1, 1, 35000, 7)"))
 
-    alembic(db_sementara, "upgrade", REVISI_P10)  # naik
+    alembic(db_sementara, "upgrade", REVISI_P10)
     assert versi_tercatat(db_sementara) == REVISI_P10
     assert tipe_kolom(db_sementara)[("produk_varian", "batas_stok")] == "int"
     assert _bawaan(db_sementara) == ["5"]
     with db_sementara.engine.connect() as k:  # baris lama: NULL (memakai bawaan), data lain utuh
         assert tuple(k.execute(text("SELECT batas_stok, stok, harga FROM produk_varian")).one()) == (None, 7, 35000)
 
-    alembic(db_sementara, "downgrade", REVISI_SEBELUM_P10)  # turun
+    alembic(db_sementara, "downgrade", REVISI_SEBELUM_P10)
     assert versi_tercatat(db_sementara) == REVISI_SEBELUM_P10
     assert ("produk_varian", "batas_stok") not in tipe_kolom(db_sementara)
     assert _bawaan(db_sementara) == []

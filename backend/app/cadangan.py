@@ -79,7 +79,6 @@ def tutupi_sandi(teks: str, *alamat: str) -> str:
     return teks
 
 
-# ================================================================ nama dan daftar cadangan
 def nama_dasar(nama_db: str, sekarang: datetime) -> str:
     return f"{nama_db}-{sekarang:%Y%m%d-%H%M%S}"
 
@@ -142,7 +141,6 @@ def daftar_set(folder: Path, nama_db: str | None = None) -> list[SetCadangan]:
     return sorted(hasil, key=lambda s: (s.waktu, s.db), reverse=True)
 
 
-# ================================================================ izin berkas
 @contextlib.contextmanager
 def umask_ketat():
     """Berkas baru lahir 600 dan folder baru 700 (bukan 644/755 lalu diperketat belakangan)."""
@@ -167,7 +165,6 @@ def siapkan_folder(folder: Path) -> None:
         os.chmod(folder, 0o700)
 
 
-# ================================================================ checksum
 def hitung_sha256(path: Path) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as f:
@@ -228,7 +225,6 @@ def verifikasi_set(s: SetCadangan) -> list[HasilChecksum]:
     return [verifikasi_sha256(p) for p in s.data]
 
 
-# ================================================================ rotasi (7 harian, 4 mingguan, 12 bulanan)
 def pilih_rotasi(daftar: list[SetCadangan], harian: int = HARIAN, mingguan: int = MINGGUAN, bulanan: int = BULANAN) -> tuple[list[SetCadangan], list[SetCadangan]]:
     """Mana yang disimpan dan mana yang dihapus (fungsi murni; tidak menyentuh berkas).
 
@@ -238,7 +234,7 @@ def pilih_rotasi(daftar: list[SetCadangan], harian: int = HARIAN, mingguan: int 
     adalah harian + mingguan + bulanan (23). Bila jumlah yang ada lebih sedikit, tidak ada yang dihapus."""
     if min(harian, mingguan, bulanan) < 1:
         raise KesalahanCadangan("Jumlah yang dipertahankan harus minimal 1 untuk harian, mingguan, dan bulanan.")
-    urut = sorted(daftar, key=lambda s: (s.waktu, s.db), reverse=True)  # terbaru dulu
+    urut = sorted(daftar, key=lambda s: (s.waktu, s.db), reverse=True)
     simpan: set[SetCadangan] = set()
 
     def ambil(kunci, jumlah: int) -> None:
@@ -300,7 +296,6 @@ def rotasi(folder: Path, nama_db: str, *, simulasi: bool = False, harian: int = 
     return hasil
 
 
-# ================================================================ jumlah baris (untuk uji pemulihan)
 def hitung_baris(url: str) -> dict[str, int]:
     """COUNT(*) semua tabel di database `url`. Koneksi tersendiri yang singkat (tanpa pool); galat dilempar ke pemanggil."""
     from sqlalchemy import create_engine, text
@@ -343,7 +338,6 @@ def baca_manifest(berkas_sql: Path) -> dict | None:
     return None
 
 
-# ================================================================ enkripsi (gpg, kunci publik)
 def cari_gpg() -> str | None:
     khusus = os.getenv("GPG_PATH")
     if khusus:
@@ -470,7 +464,6 @@ def lengkapi_enkripsi(daftar: list[SetCadangan], kunci: KunciPublik, gpg: str | 
     return baru, masalah
 
 
-# ================================================================ salinan di luar server
 def berkas_untuk_disalin(daftar: list[SetCadangan]) -> tuple[list[Path], list[str]]:
     """Berkas terenkripsi (+ .sha256) yang boleh dikirim ke luar server. Hanya berkas yang checksum-nya cocok: cadangan rusak
     tidak boleh menggantikan salinan luar yang baik. Mengembalikan (berkas, masalah)."""
@@ -608,7 +601,6 @@ def _salin_rclone(berkas: list[Path], alamat: str, timeout: int) -> list[str]:
     return [f"{len(berkas)} berkas diserahkan ke rclone (rclone membandingkan checksum; yang sudah identik dilewati)"]
 
 
-# ================================================================ uji pemulihan
 def _urut_tabel(nama: str) -> tuple:
     return (nama not in TABEL_KUNCI, TABEL_KUNCI.index(nama) if nama in TABEL_KUNCI else 0, nama)
 

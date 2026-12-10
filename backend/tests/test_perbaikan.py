@@ -18,7 +18,6 @@ from tests.test_gabungan import badan_order, stok
 BACKEND = Path(__file__).resolve().parents[1]
 
 
-# ---------- bantu ----------
 def buat_varian(produk_id, berat, harga=10000, stok_awal=100):
     with SessionLocal() as db:
         v = ProdukVarian(produk_id=produk_id, berat=berat, harga=harga, stok=stok_awal)
@@ -45,7 +44,6 @@ def giling(klien, admin, penerimaan_id, masuk, hasil):
     return klien.post("/penggilingan", json={"penerimaan_id": penerimaan_id, "berat_masuk_kg": masuk, "berat_hasil_kg": hasil}, headers=admin)
 
 
-# ---------- 1. presisi berat ----------
 def test_kolom_berat_memakai_double():
     for model, kolom in [(ProdukVarian, "berat"), (PenerimaanBahanBaku, "berat_kg"), (Penggilingan, "berat_masuk_kg"), (Penggilingan, "berat_hasil_kg")]:
         assert isinstance(model.__table__.c[kolom].type, Double), f"{model.__name__}.{kolom} harus Double"
@@ -76,7 +74,6 @@ def test_kemas_dua_kali_500_pcs_dari_giling_2200_kg(klien, admin, varian):
     assert r.status_code == 400  # 2200 kg habis
 
 
-# ---------- 2. menolak pesanan ----------
 def test_tolak_pesanan_mengunci_varian_urut_id_dan_mengembalikan_stok(klien, admin, varian):
     v2 = buat_varian(varian["produk_id"], 5.0, stok_awal=20)
     # item sengaja ditulis dari id besar ke kecil
@@ -132,7 +129,6 @@ def test_tolak_pesanan_serentak_tidak_deadlock_dan_stok_semuanya_kembali(klien, 
         assert db.query(Order).filter(Order.status_konfirmasi == "ditolak").count() == jumlah_pesanan
 
 
-# ---------- 3. rendemen inklusif ----------
 @pytest.mark.parametrize("masuk,hasil", [(1.4, 1.12), (2.0, 1.6), (3.0, 2.4), (1.4, 0.63), (2.2, 0.99), (4.0, 1.8)])
 def test_rendemen_tepat_di_batas_diterima(klien, admin, varian, masuk, hasil):
     pid = siapkan_bahan(klien, admin, varian["produk_id"], 100)
@@ -146,7 +142,6 @@ def test_rendemen_di_luar_batas_tetap_ditolak(klien, admin, varian, masuk, hasil
     assert giling(klien, admin, pid, masuk, hasil).status_code == 400
 
 
-# ---------- 4. SECRET_KEY ----------
 def _impor_security(**env):
     e = {k: v for k, v in os.environ.items() if k not in ("SECRET_KEY", "APP_ENV")}
     e.update(REJONIK_TANPA_DOTENV="1", DATABASE_URL=os.environ["DATABASE_URL"], **env)
@@ -163,7 +158,6 @@ def test_secret_key_kuat_diterima_di_production_dan_pendek_di_development():
     assert _impor_security(APP_ENV="development", SECRET_KEY="pendek").returncode == 0
 
 
-# ---------- 5. pembulatan keluaran ----------
 def test_respons_tanpa_ekor_float(klien, admin, varian):
     pid = siapkan_bahan(klien, admin, varian["produk_id"], 10)
     assert giling(klien, admin, pid, 0.1, 0.08).status_code == 200
@@ -189,13 +183,12 @@ def test_fmt_kg():
     assert fmt_kg(0) == "0"
 
 
-# ---------- 6. urutan pasti ----------
 def test_laporan_penjualan_berurutan(klien, admin, varian):
     v_besar = buat_varian(varian["produk_id"], 5.0)
     for vid in (v_besar, varian["id"]):
         o = klien.post("/order", json=badan_order(vid, 1, metode="ambil")).json()
         klien.patch(f"/order/{o['id']}/konfirmasi", json={"status_konfirmasi": "dikonfirmasi", "ongkir": 0}, headers=admin)
-        klien.patch(f"/order/{o['id']}/pembayaran", json={"status_pembayaran": "dikonfirmasi"}, headers=admin)  # baru dihitung setelah dibayar
+        klien.patch(f"/order/{o['id']}/pembayaran", json={"status_pembayaran": "dikonfirmasi"}, headers=admin)
     berat = [x["berat"] for x in klien.get("/laporan/penjualan", headers=admin).json()]
     assert berat == sorted(berat) and len(berat) == 2
 

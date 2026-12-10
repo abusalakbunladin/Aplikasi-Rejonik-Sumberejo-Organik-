@@ -44,7 +44,6 @@ def total_item_bawaan():
     return sum(len(b["item"]) for b in konten_skema.daftar_bagian())
 
 
-# ---------------------------------------------------------------- admin menghapus pesanan (status apa pun)
 def test_admin_hapus_pesanan_semua_status_dengan_stok_yang_benar(klien, varian, admin):
     awal = stok(varian["id"])
 
@@ -98,9 +97,9 @@ def test_admin_hapus_pesanan_semua_status_dengan_stok_yang_benar(klien, varian, 
 
     with SessionLocal() as db:
         assert db.query(Order).count() == 0
-        assert db.query(OrderItem).count() == 0  # item pesanan ikut terhapus
-    assert klien.delete(f"/order/{menunggu['id']}").status_code == 401  # harus login
-    assert klien.delete(f"/order/{menunggu['id']}", headers=admin).status_code == 404  # sudah tidak ada
+        assert db.query(OrderItem).count() == 0
+    assert klien.delete(f"/order/{menunggu['id']}").status_code == 401
+    assert klien.delete(f"/order/{menunggu['id']}", headers=admin).status_code == 404
 
 
 def test_hapus_pesanan_menunggu_mengembalikan_stok_semua_varian(klien, varian, admin):
@@ -160,7 +159,6 @@ def test_hapus_massal_validasi_dan_login(klien, admin):
         assert klien.post("/order/hapus-massal", json=salah, headers=admin).status_code == 422, salah
 
 
-# ---------------------------------------------------------------- pelacakan pesanan butuh token rahasia
 def test_lacak_butuh_token_rahasia(klien, varian, admin):
     o = klien.post("/order", json=badan(varian["id"])).json()
     token = o["token_lacak"]
@@ -174,11 +172,10 @@ def test_lacak_butuh_token_rahasia(klien, varian, admin):
     assert klien.get(url, headers={"X-Token-Lacak": "0" * 32}).status_code == 404
     o2 = klien.post("/order", json=badan(varian["id"])).json()
     assert o2["token_lacak"] != token
-    assert klien.get(f"/order/lacak/{o2['id']}", headers={"X-Token-Lacak": token}).status_code == 404  # token pesanan lain
-    assert all("token_lacak" not in x for x in klien.get("/order", headers=admin).json())  # tidak bocor ke daftar admin
+    assert klien.get(f"/order/lacak/{o2['id']}", headers={"X-Token-Lacak": token}).status_code == 404
+    assert all("token_lacak" not in x for x in klien.get("/order", headers=admin).json())
 
 
-# ---------------------------------------------------------------- alamat API versi lama
 def test_alamat_api_lama_masih_bekerja_untuk_klien_api(situs, varian):
     r = situs.get("/produk")  # tanpa /api, seperti Frontend/Postman versi lama
     assert r.status_code == 200 and r.json()[0]["nama"] == "Original"
@@ -211,11 +208,10 @@ def test_gambar_unggahan_lama_dan_dokumentasi_diarahkan(situs):
 
 def test_alamat_api_lama_bisa_dimatikan(situs, monkeypatch):
     monkeypatch.setenv("API_LAMA_AKTIF", "false")
-    assert "application/json" not in situs.get("/produk").headers.get("content-type", "")  # jatuh ke halaman situs
+    assert "application/json" not in situs.get("/produk").headers.get("content-type", "")
     assert situs.post("/login", data={"username": "x", "password": "y"}).status_code in (404, 405)
 
 
-# ---------------------------------------------------------------- situs tetap tampil saat database mati
 def test_konten_memakai_isi_bawaan_saat_database_mati(klien, monkeypatch):
     def rusak(db):
         raise OperationalError("SELECT ...", {}, Exception("MySQL server has gone away"))
@@ -236,7 +232,6 @@ def test_konten_normal_tidak_membawa_penanda_bawaan(klien):
     assert r.status_code == 200 and "x-konten-sumber" not in r.headers and all(x["id"] > 0 for x in r.json())
 
 
-# ---------------------------------------------------------------- isi awal: produk contoh hanya bila diminta
 def test_produk_contoh_hanya_dibuat_bila_diminta(monkeypatch):
     monkeypatch.delenv("ISI_PRODUK_CONTOH", raising=False)
     hasil = seed.isi_awal()
@@ -262,7 +257,6 @@ def test_setel_ulang_bagian_mengembalikan_isi_bawaan():
         assert db.query(KontenSitus).filter(KontenSitus.halaman == "home", KontenSitus.bagian == "hero").one().judul == "Sumberejo Organik"
 
 
-# ---------------------------------------------------------------- sesi admin lewat cookie HttpOnly
 @pytest.fixture()
 def akun_admin():
     with SessionLocal() as db:
@@ -330,7 +324,6 @@ def test_header_authorization_tetap_dipakai_tanpa_cookie(klien, admin):
     assert klien.get("/sesi", headers=admin).json() == {"username": "admin", "peran": "pemilik"}  # peran ditambahkan P16
 
 
-# ---------------------------------------------------------------- penjagaan rahasia
 def _impor_security(**env):
     e = {**os.environ, "REJONIK_TANPA_DOTENV": "1", **env}
     return subprocess.run([sys.executable, "-c", "import app.security"], cwd=BACKEND, env=e, capture_output=True, text=True, timeout=120)
@@ -356,7 +349,6 @@ def test_berkas_env_salah_nama_terdeteksi(tmp_path):
     assert [p.name for p in bootstrap.berkas_env_nyasar([tmp_path, tmp_path / "tidak-ada"])] == [".env.bak", "a.env", "backend.env", "env"]
 
 
-# ---------------------------------------------------------------- migrasi berat dan cadangan otomatis (database sementara)
 def _env_proses(db, tmp_path, **env):
     e = {k: v for k, v in os.environ.items() if k not in ("DATABASE_URL", "TEST_DATABASE_URL")}
     e.update(
@@ -410,7 +402,7 @@ def test_manage_siapkan_membatalkan_migrasi_bila_cadangan_gagal(db_sementara, tm
     _isi_versi_lama(db_sementara, tmp_path)
     kosong = tmp_path / "kosong"
     kosong.mkdir()
-    r = _manage(db_sementara, tmp_path, "siapkan", PATH=str(kosong), MYSQLDUMP_PATH=str(kosong / "mysqldump"))  # mysqldump tidak ada
+    r = _manage(db_sementara, tmp_path, "siapkan", PATH=str(kosong), MYSQLDUMP_PATH=str(kosong / "mysqldump"))
     keluaran = r.stdout + r.stderr
     assert r.returncode == 1 and "DIBATALKAN" in keluaran, keluaran
     assert _versi(db_sementara) == HEAD_LAMA  # database tidak diubah sama sekali

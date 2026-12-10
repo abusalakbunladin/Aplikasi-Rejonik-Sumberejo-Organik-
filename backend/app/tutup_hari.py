@@ -47,7 +47,7 @@ TOLERANSI_TEPAT_WAKTU = timedelta(hours=1)
 # transaksi dengan foto-fotonya.
 KUNCI_TERAKHIR_DITUTUP = "tutup_hari_terakhir"
 
-UKURAN_POTONGAN = 500  # baris per INSERT
+UKURAN_POTONGAN = 500
 KODE_KEBUNTUAN, KODE_TUNGGU_HABIS = 1213, 1205  # galat MySQL: deadlock, lock wait timeout
 PERCOBAAN_MAKS = 3
 
@@ -57,7 +57,6 @@ TABEL_WAJIB = (
 )
 
 
-# ---------------------------------------------------------------- kerangka langkah
 @dataclass
 class Konteks:
     """Keadaan satu kali jalan. `sekarang` dibaca sekali di awal dan dipakai semua langkah."""
@@ -121,7 +120,6 @@ def tabel_yang_kurang() -> list[str]:
     return [t for t in TABEL_WAJIB if not ada.has_table(t)]
 
 
-# ---------------------------------------------------------------- langkah 1: snapshot stok harian
 @dataclass
 class HasilSnapshot:
     hari: list[date]  # hari yang ditutup pada run ini (urut naik, bisa kosong)
@@ -259,7 +257,6 @@ def snapshot_stok_harian(konteks: Konteks) -> str:
     return _ringkas(hasil)
 
 
-# ---------------------------------------------------------------- langkah 2: tujuh pemeriksaan konsistensi P14
 @langkah("pemeriksaan-konsistensi")
 def pemeriksaan_konsistensi_harian(konteks: Konteks) -> str:
     """Periksa buku, pembayaran, stok, snapshot, dan trigger setelah snapshot hari-hari tertutup diperbarui.

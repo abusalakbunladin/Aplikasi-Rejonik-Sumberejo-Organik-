@@ -221,8 +221,6 @@ def laporan_stok_rendah(
     """
     return stok_laporan.laporan_stok(db, batas=batas, semua=semua)
 
-# ---------------------------------------------------------------- P7: laporan bulanan dan pembatalan (semuanya baca-saja)
-
 
 def _bool_query(teks: str, nama: str) -> bool:
     nilai = teks.strip().lower()

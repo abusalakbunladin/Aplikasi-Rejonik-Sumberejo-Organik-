@@ -36,7 +36,7 @@ def pastikan_url_mysql(url: str) -> str:
     """
     try:
         u = make_url(url)
-    except (ArgumentError, ValueError):  # ValueError: port bukan angka
+    except (ArgumentError, ValueError):
         raise RuntimeError(f"DATABASE_URL bukan alamat database yang valid. Bentuknya:  {BENTUK_URL_MYSQL}") from None
     if u.get_backend_name() not in ("mysql", "mariadb") or u.get_driver_name() != "pymysql":
         raise RuntimeError(

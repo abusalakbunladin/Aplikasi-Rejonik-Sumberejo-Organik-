@@ -54,7 +54,6 @@ def versi_tercatat(db) -> str:
         return k.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
 
 
-# ---------- instalasi bersih ----------
 def test_instalasi_bersih_sampai_head_dengan_kolom_double_dan_innodb(db_sementara):
     alembic(db_sementara, "upgrade", "head")
     assert versi_tercatat(db_sementara) == head_sekarang()
@@ -88,7 +87,6 @@ def test_upgrade_dari_head_rilis_128_membuat_tabel_nonce(db_sementara):
     assert ada_sesudah == 1
 
 
-# ---------- peningkatan dari data lama ----------
 def test_peningkatan_dari_versi_lama_memulihkan_nilai_berat(db_sementara):
     alembic(db_sementara, "upgrade", HEAD_LAMA)
     assert versi_tercatat(db_sementara) == HEAD_LAMA
@@ -145,7 +143,6 @@ def test_database_yang_sudah_di_head_double_mendapat_kolom_pembayaran(db_sementa
     assert versi_tercatat(db_sementara) == head_sekarang()
 
 
-# ---------- manage.py ----------
 def jalankan_manage(url: str, tmp_path, *perintah, **env_tambahan):
     env = _env(
         url,

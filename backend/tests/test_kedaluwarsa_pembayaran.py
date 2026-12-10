@@ -31,7 +31,6 @@ from tests.test_riwayat import jejak, semua_status, tolak_alamat
 AWAL_STOK = 50
 
 
-# ---------------------------------------------------------------- bantu
 def _jejak_kedaluwarsa_pembayaran():
     """Jejak riwayat pesanan yang dibuat, disetujui alamatnya oleh `admin`, lalu dikedaluwarsakan pada tahap pembayaran."""
     return [
@@ -86,7 +85,6 @@ def pecah_wa(link):
     return u.path.strip("/"), parse_qs(u.query)["text"][0]
 
 
-# ---------------------------------------------------------------- 1. kedaluwarsa dan stok kembali
 def test_pesanan_menunggu_pembayaran_kedaluwarsa_dan_stok_kembali(klien, varian, admin, monkeypatch):
     """Dibuat 10 Nov 03.00 UTC, alamat disetujui 10 Nov 08.00 UTC. Batas 48 jam dihitung sejak PERSETUJUAN (12 Nov 08.00)."""
     o = pesanan_disetujui(klien, admin, monkeypatch, varian["id"], 2, dibuat=(2026, 11, 10, 3), disetujui=(2026, 11, 10, 8))
@@ -115,7 +113,7 @@ def test_pesanan_menunggu_pembayaran_kedaluwarsa_dan_stok_kembali(klien, varian,
     with SessionLocal() as db:
         baris = db.query(RiwayatStatusOrder).filter_by(nomor_order=o["id"]).order_by(RiwayatStatusOrder.id).all()
         assert baris[-1].waktu.isoformat() == "2026-11-12T08:00:01"
-    assert buku() == []  # belum pernah menjadi penjualan
+    assert buku() == []
 
 
 def test_kedaluwarsa_pembayaran_juga_untuk_ambil_di_tempat(klien, varian, admin, monkeypatch):
@@ -162,7 +160,6 @@ def test_beberapa_item_dan_varian_semuanya_kembali(klien, varian, admin, monkeyp
     assert (stok(varian["id"]), stok(id2)) == (AWAL_STOK, 20)
 
 
-# ---------------------------------------------------------------- 2. stok tidak kembali dua kali
 def test_stok_tidak_kembali_dua_kali_panggilan_kedua_tidak_menemukan_apa_apa(klien, varian, admin, monkeypatch):
     o = pesanan_disetujui(klien, admin, monkeypatch, varian["id"], 5)
     bekukan(monkeypatch, 2026, 11, 13)
@@ -170,8 +167,8 @@ def test_stok_tidak_kembali_dua_kali_panggilan_kedua_tidak_menemukan_apa_apa(kli
     assert stok(varian["id"]) == AWAL_STOK
     assert batalkan_pembayaran_kedaluwarsa(jam=48) == 0
     assert batalkan_pembayaran_kedaluwarsa(jam=48) == 0
-    assert stok(varian["id"]) == AWAL_STOK  # tidak melebihi stok awal
-    assert jejak(o["id"]) == _jejak_kedaluwarsa_pembayaran()  # tepat satu baris kedaluwarsa
+    assert stok(varian["id"]) == AWAL_STOK
+    assert jejak(o["id"]) == _jejak_kedaluwarsa_pembayaran()
 
 
 def test_dua_pemeriksaan_serentak_mengembalikan_stok_tepat_sekali_per_pesanan(klien, varian, admin, monkeypatch):
@@ -232,14 +229,13 @@ def test_kedaluwarsa_berebut_dengan_verifikasi_pembayaran_tiap_pesanan_berakhir_
     assert stok(varian["id"]) == AWAL_STOK - len(terbayar)  # tiap pesanan 1 pcs: hanya yang terbayar masih menahan stok
 
 
-# ---------------------------------------------------------------- 3. yang tidak boleh tersentuh
 def test_pesanan_terbayar_tidak_terpengaruh(klien, varian, admin, monkeypatch):
     bekukan(monkeypatch, 2026, 11, 10, 3)
     o = pesanan_terverifikasi(klien, admin, varian["id"], jumlah=3, ongkir=15000)
     stok_sebelum, buku_sebelum, jejak_sebelum = stok(varian["id"]), buku(), jejak(o["id"])
     assert stok_sebelum == AWAL_STOK - 3
 
-    bekukan(monkeypatch, 2026, 12, 25)  # jauh melewati batas
+    bekukan(monkeypatch, 2026, 12, 25)
     assert batalkan_pembayaran_kedaluwarsa(jam=48) == 0
     assert batalkan_pembayaran_kedaluwarsa(jam=-0.01) == 0  # bahkan dengan batas yang mustahil
     assert batalkan_order_kedaluwarsa(jam=-0.01) == 0
@@ -296,7 +292,6 @@ def test_batas_pembayaran_terpisah_dari_batas_alamat(klien, varian, admin, monke
     assert tahap(klien, admin, o["id"]) == "kedaluwarsa"
 
 
-# ---------------------------------------------------------------- 4. pesanan lama tanpa catatan persetujuan
 def test_pesanan_lama_tanpa_catatan_persetujuan_tidak_dikedaluwarsakan_dan_ditandai_ditinjau(klien, varian, admin, monkeypatch):
     """Pesanan yang sudah berjalan sebelum riwayat ada: alamat disetujui, belum dibayar, tidak punya baris riwayat apa pun.
     Keputusan: tidak dikedaluwarsakan otomatis (waktu persetujuannya tidak diketahui), ditandai `perlu_ditinjau`."""
@@ -304,12 +299,12 @@ def test_pesanan_lama_tanpa_catatan_persetujuan_tidak_dikedaluwarsakan_dan_ditan
     hapus_riwayat_mentah(o["id"])
     assert jejak(o["id"]) == []
 
-    bekukan(monkeypatch, 2027, 3, 1)  # berbulan-bulan kemudian
+    bekukan(monkeypatch, 2027, 3, 1)
     assert batalkan_pembayaran_kedaluwarsa(jam=48) == 0
     assert batalkan_pembayaran_kedaluwarsa(jam=-0.01) == 0
     assert tahap(klien, admin, o["id"]) == "menunggu_pembayaran"
     assert stok(varian["id"]) == AWAL_STOK - 2
-    assert jejak(o["id"]) == []  # tidak ada riwayat karangan
+    assert jejak(o["id"]) == []
 
     j = daftar_pengingat(klien, admin)
     assert [x["id"] for x in j["daftar"]] == [o["id"]]
@@ -364,7 +359,6 @@ def test_baris_riwayat_yang_lebih_tua_dari_pesanan_dianggap_tidak_tercatat(klien
     assert [x["perlu_ditinjau"] for x in daftar_pengingat(klien, admin)["daftar"]] == [True]
 
 
-# ---------------------------------------------------------------- 5. atomik dan tahan galat
 def test_kegagalan_menulis_riwayat_membatalkan_pengembalian_stok_dan_tidak_menghentikan_pesanan_lain(klien, varian, admin, monkeypatch, caplog):
     a = pesanan_disetujui(klien, admin, monkeypatch, varian["id"], 2)
     b = pesanan_disetujui(klien, admin, monkeypatch, varian["id"], 3)
@@ -380,13 +374,13 @@ def test_kegagalan_menulis_riwayat_membatalkan_pengembalian_stok_dan_tidak_mengh
 
     monkeypatch.setattr(riwayat, "catat_status", catat_gagal_untuk_a)
     with caplog.at_level(logging.ERROR, logger="app.kedaluwarsa"):
-        assert batalkan_pembayaran_kedaluwarsa(jam=48) == 1  # hanya b
+        assert batalkan_pembayaran_kedaluwarsa(jam=48) == 1
     assert f"#{a['id']}" in caplog.text
     # a: satu transaksi dibatalkan utuh. Status tetap, stok tetap ditahan, dan tidak ada baris riwayat setengah jadi.
     assert tahap(klien, admin, a["id"]) == "menunggu_pembayaran"
     assert jejak(a["id"]) == _jejak_kedaluwarsa_pembayaran()[:2]
     assert tahap(klien, admin, b["id"]) == "kedaluwarsa"
-    assert stok(varian["id"]) == AWAL_STOK - 2  # hanya milik b yang kembali
+    assert stok(varian["id"]) == AWAL_STOK - 2
 
     monkeypatch.setattr(riwayat, "catat_status", asli)
     assert batalkan_pembayaran_kedaluwarsa(jam=48) == 1  # dicoba lagi pada putaran berikutnya
@@ -429,7 +423,6 @@ def test_verifikasi_pembayaran_pesanan_kedaluwarsa_dijawab_409_yang_jelas(klien,
     assert jejak(o["id"]) == _jejak_kedaluwarsa_pembayaran()
 
 
-# ---------------------------------------------------------------- 6. pengaturan .env
 def test_pengaturan_jam_bawaan_48_dan_24_serta_terpisah_dari_batas_alamat(monkeypatch):
     for nama in ("ORDER_KEDALUWARSA_PEMBAYARAN_JAM", "ORDER_PENGINGAT_PEMBAYARAN_JAM", "ORDER_KEDALUWARSA_JAM"):
         monkeypatch.delenv(nama, raising=False)
@@ -464,13 +457,12 @@ def test_pengaturan_kosong_memakai_bawaan_tanpa_peringatan(kosong, monkeypatch, 
 
 def test_batas_nol_di_env_tidak_mengedaluwarsakan_pesanan(klien, varian, admin, monkeypatch):
     o = pesanan_disetujui(klien, admin, monkeypatch, varian["id"], 2)
-    bekukan(monkeypatch, 2026, 11, 10, 4)  # satu jam sejak disetujui
+    bekukan(monkeypatch, 2026, 11, 10, 4)
     monkeypatch.setenv("ORDER_KEDALUWARSA_PEMBAYARAN_JAM", "0")
     assert batalkan_pembayaran_kedaluwarsa() == 0  # jatuh ke bawaan 48 jam, bukan "kedaluwarsa seketika"
     assert tahap(klien, admin, o["id"]) == "menunggu_pembayaran"
 
 
-# ---------------------------------------------------------------- 7. pemrosesan sekali jalan
 def _jalankan_satu_putaran(_monkeypatch=None):
     """Jalankan satu siklus seperti yang dipanggil perintah CLI/systemd."""
     return kedaluwarsa.proses_kedaluwarsa()
@@ -530,7 +522,6 @@ def test_galat_di_tahap_pembayaran_tidak_menghentikan_tahap_alamat(klien, varian
     assert stok(varian["id"]) == AWAL_STOK - 3
 
 
-# ---------------------------------------------------------------- 8. daftar perlu diingatkan
 def test_daftar_perlu_diingatkan_membutuhkan_login(klien):
     assert klien.get("/order/perlu-diingatkan").status_code == 401
 
@@ -561,7 +552,7 @@ def test_daftar_perlu_diingatkan_batas_24_jam_tegas_dan_isi_pesannya(klien, vari
     nomor_tujuan, teks = pecah_wa(item["wa_link"])
     assert nomor_tujuan == "6281234567890"  # nomor PEMBELI (08… dinormalkan ke 62…), bukan nomor admin
     assert "Budi Santoso" in teks and f"Pesanan #{o['id']}" in teks and "Rp75.000" in teks
-    assert "Kamis, 12 November 2026 pukul 10.00 WIB" in teks  # batas bayar ditulis dalam WIB
+    assert "Kamis, 12 November 2026 pukul 10.00 WIB" in teks
     assert "pembayaran" in teks and "bukti transfer" in teks
 
 
@@ -637,4 +628,4 @@ def test_teks_pengingat_tidak_menyebut_batas_yang_sudah_lewat(klien, varian, adm
     assert item["jam_menunggu"] == 69 and item["batas_bayar"].startswith("2026-11-12T03:00:00")
     _, teks = pecah_wa(item["wa_link"])
     assert "dibatalkan otomatis" not in teks
-    assert "Pesanan #" in teks and "bukti transfer" in teks  # sisa teks pengingat tetap ada
+    assert "Pesanan #" in teks and "bukti transfer" in teks

@@ -39,7 +39,6 @@ FOLDER_BACKEND = Path(__file__).resolve().parent
 sys.path.insert(0, str(FOLDER_BACKEND))
 os.chdir(FOLDER_BACKEND)
 
-# Konsol Windows lama tidak selalu UTF-8; jangan sampai pesan berbahasa Indonesia membuat skrip ini berhenti.
 for _s in (sys.stdout, sys.stderr):
     try:
         _s.reconfigure(encoding="utf-8", errors="replace")
@@ -101,7 +100,7 @@ def _cadangkan_sebelum_migrasi(tanpa_cadangan: bool) -> int:
     try:
         tertunda, berisi = _migrasi_tertunda()
     except Exception:
-        return 0  # database tidak terjangkau dsb.: biarkan langkah migrasi sendiri melaporkan galatnya dengan jelas
+        return 0  
     if not (tertunda and berisi):
         return 0
     if tanpa_cadangan:
@@ -250,7 +249,7 @@ def perintah_cek(_args=None) -> int:
         ada_env,
         "File backend/.env ada" if ada_env else "File backend/.env tidak ada (wajar bila SECRET_KEY dan DATABASE_URL datang "
         "dari environment, mis. Docker atau systemd; selain itu salin dari .env.example)",
-        peringatan=True,  # bukan kegagalan: pemeriksaan SECRET_KEY dan DATABASE_URL di bawah yang menentukan
+        peringatan=True,  
     )
     lapor(bool((os.getenv("SECRET_KEY") or "").strip()), "SECRET_KEY terisi")
     if not (os.getenv("SECRET_KEY") or "").strip():
@@ -288,7 +287,6 @@ def perintah_cek(_args=None) -> int:
     _periksa_keamanan(lapor, engine)
     _periksa_cadangan(lapor)
 
-    # ---- CAPTCHA hitung lokal ----
     aktif = (os.getenv("CAPTCHA_AKTIF") or "false").strip().lower() == "true"
     if not aktif:
         print(f"{PERINGATAN} CAPTCHA_AKTIF=false: formulir publik tidak memakai CAPTCHA")
@@ -306,7 +304,6 @@ def perintah_cek(_args=None) -> int:
         except Exception as e:
             lapor(False, f"Tidak bisa memeriksa tabel CAPTCHA: {str(e).splitlines()[0][:120]}")
 
-    # Kunci integrasi lama boleh dihapus; dibuat dinamis agar pemeriksaan pembersihan kode tidak menemukan sisa integrasi.
     awalan_lama = "TURN" + "STILE_"
     if any(nama.startswith(awalan_lama) for nama in os.environ):
         print(f"{PERINGATAN} Pengaturan {awalan_lama} lama masih ada di environment; baris tersebut boleh dihapus dari backend/.env.")
@@ -387,7 +384,7 @@ def _periksa_cadangan(lapor) -> None:
             lapor(False, "Uji pemulihan belum pernah berhasil -> python manage.py uji-pulih (jalankan tiap kuartal)", peringatan=True)
         else:
             lapor(hari <= 100, f"Uji pemulihan terakhir berhasil {hari} hari lalu" if hari <= 100 else f"Uji pemulihan terakhir berhasil {hari} hari lalu (lebih dari satu kuartal) -> python manage.py uji-pulih", peringatan=True)
-    except Exception as e:  # pemeriksaan tambahan tidak boleh menjatuhkan `cek`
+    except Exception as e:
         lapor(False, f"Pemeriksaan cadangan dilewati ({str(e).splitlines()[0][:120]})", peringatan=True)
 
 
@@ -557,7 +554,6 @@ def _bagian_url_mysql(url: str) -> dict | None:
         return None
     host = bagian.hostname or "127.0.0.1"
     return {
-        # "localhost" membuat klien mysql memakai socket Unix dan mengabaikan port, padahal aplikasi (PyMySQL) memakai TCP.
         "host": "127.0.0.1" if host == "localhost" else host,
         "port": port or 3306,
         "user": unquote(bagian.username or "root"),
@@ -582,7 +578,7 @@ def _cari_dump() -> str | None:
         "/opt/lampp/bin", "/Applications/XAMPP/xamppfiles/bin", "/usr/local/mysql/bin", "/opt/homebrew/opt/mysql/bin", "/opt/homebrew/opt/mysql-client/bin",
     ]
     for isi in pola:
-        for folder in sorted(glob.glob(isi), reverse=True):  # versi terbaru lebih dulu
+        for folder in sorted(glob.glob(isi), reverse=True):
             for nama in ("mysqldump.exe", "mysqldump", "mariadb-dump.exe", "mariadb-dump"):
                 kandidat = Path(folder) / nama
                 if kandidat.is_file():
@@ -597,7 +593,7 @@ def _folder_cadangan(ke) -> Path:
 def _muat_dotenv_cadangan() -> None:
     from dotenv import load_dotenv
 
-    if not os.getenv("REJONIK_TANPA_DOTENV"):  # tes menyetelnya agar backend/.env sungguhan tidak ikut terbaca
+    if not os.getenv("REJONIK_TANPA_DOTENV"):
         load_dotenv(FOLDER_BACKEND / ".env")
 
 
@@ -655,13 +651,11 @@ def perintah_cadangkan(args) -> int:
         return 1
 
     folder = _folder_cadangan(args.ke)
-    with cadangan.umask_ketat():  # berkas lahir 600, folder baru 700
+    with cadangan.umask_ketat():
         cadangan.siapkan_folder(folder)
         sekarang = waktu.sekarang_utc()
         dasar = cadangan.nama_dasar_unik(folder, info["nama_db"], sekarang)
         tujuan = folder / f"{dasar}.sql"
-        # mysqldump menulis ke nama sementara; nama akhir baru muncul setelah dump utuh dan checksum-nya ada, jadi proses yang
-        # mati di tengah jalan tidak pernah meninggalkan .sql setengah jadi yang tampak seperti cadangan.
         parsial = folder / f"{dasar}.sql{cadangan.SUFIKS_PARSIAL}"
         perintah = [
             dump, "--protocol=TCP", "-h", info["host"], "-P", str(info["port"]), "-u", info["user"],
@@ -671,7 +665,7 @@ def perintah_cadangkan(args) -> int:
         env = dict(os.environ)
         env.pop("MYSQL_PWD", None)
         if info["sandi"]:
-            env["MYSQL_PWD"] = info["sandi"]  # lewat variabel lingkungan, bukan argumen (argumen terlihat di daftar proses)
+            env["MYSQL_PWD"] = info["sandi"]
 
         print(f"Mencadangkan database '{info['nama_db']}' dari {info['host']}:{info['port']} ...")
         sebelum = _hitung_baris_aman(url, "sebelum")
@@ -687,7 +681,7 @@ def perintah_cadangkan(args) -> int:
         if hasil.returncode == 0 and ukuran:
             with open(parsial, "rb") as f:
                 f.seek(max(0, ukuran - 400))
-                lengkap = b"Dump completed" in f.read()  # baris penutup yang selalu ditulis mysqldump bila cadangan utuh
+                lengkap = b"Dump completed" in f.read()
         if not lengkap:
             print(f"{GAGAL} Cadangan gagal" + (f" (kode {hasil.returncode})." if hasil.returncode else " (berkas tidak lengkap)."))
             for baris in (hasil.stderr or "").strip().splitlines()[:5]:
@@ -699,15 +693,13 @@ def perintah_cadangkan(args) -> int:
         catatan_jumlah = None
         sesudah = _hitung_baris_aman(url, "sesudah") if sebelum is not None else None
         if sebelum is not None and sesudah is not None:
-            cadangan.tambah_manifest(parsial, info["nama_db"], sebelum, sesudah)  # sebelum checksum: ikut terlindungi
+            cadangan.tambah_manifest(parsial, info["nama_db"], sebelum, sesudah)  
             catatan_jumlah = (sebelum.get("penjualan"), sebelum.get("penjualan_item"))
-        cadangan.amankan(parsial)  # 600 secara eksplisit (jangan bergantung pada umask atau cara mysqldump membuat berkas)
-        cadangan.tulis_sha256(parsial, nama_akhir=tujuan.name)  # checksum lebih dulu, nama akhir paling akhir
+        cadangan.amankan(parsial) 
+        cadangan.tulis_sha256(parsial, nama_akhir=tujuan.name)
         os.replace(parsial, tujuan)
         ukuran = tujuan.stat().st_size
 
-        # Foto yang diunggah admin ada di folder UPLOAD_DIR (di database hanya metadatanya), jadi ikut diarsipkan
-        # supaya cadangan bisa dipulihkan utuh. Gagal mengarsipkan foto hanya peringatan: berkas .sql sudah utuh.
         foto = Path(os.getenv("UPLOAD_DIR") or "uploads").resolve()
         ada_foto = foto.is_dir() and any(foto.iterdir())
         arsip_foto = None
@@ -734,14 +726,13 @@ def perintah_cadangkan(args) -> int:
             print(f"{OK} Jumlah baris tercatat di cadangan untuk uji pemulihan (penjualan: {catatan_jumlah[0]}, penjualan_item: {catatan_jumlah[1]})")
         if arsip_foto:
             print(f"{OK} Foto unggahan tersimpan  : {arsip_foto} ({arsip_foto.stat().st_size / 1024:.0f} KB)")
-        elif not ada_foto:  # (bila fotonya ada tetapi arsipnya gagal, peringatannya sudah dicetak di atas)
+        elif not ada_foto:
             print(f"{PERINGATAN} Tidak ada foto unggahan di {foto}. Bila seharusnya ada, salin folder itu sendiri (foto tidak ikut berkas .sql).")
         print(f'       Pulihkan database :  mysql -u {info["user"]} -p {info["nama_db"]} < "{tujuan}"')
         if arsip_foto:
             print(f'       Pulihkan foto     :  tar xzf "{arsip_foto}" -C "{foto.parent}"')
         print("       Simpan satu salinan di tempat lain; folder backups/ tidak ikut Git dan berisi data pelanggan." + ("" if salin else " (--salin-luar mengurusnya, lihat docs/KEAMANAN.md)"))
 
-        # ---- langkah tambahan. Sebelum menghapus apa pun, cadangan baru harus lolos checksum (dibaca ulang dari disk).
         baru = next((x for x in cadangan.daftar_set(folder, info["nama_db"]) if x.dasar == dasar), None)
         rusak = [h for h in (cadangan.verifikasi_set(baru) if baru else []) if not h.ok]
         if baru is None or rusak:
@@ -927,7 +918,7 @@ def perintah_uji_pulih(args) -> int:
         return 1
     print(f"{OK} Checksum cocok" if h.ok else f"{PERINGATAN} Checksum: {h.rinci}")
 
-    folder_sementara = Path(tempfile.mkdtemp(prefix="rejonik-uji-pulih-"))  # 700; berisi hasil dekripsi, dibuang di akhir
+    folder_sementara = Path(tempfile.mkdtemp(prefix="rejonik-uji-pulih-"))  
     try:
         sumber = berkas
         if berkas.name.endswith(".gpg"):

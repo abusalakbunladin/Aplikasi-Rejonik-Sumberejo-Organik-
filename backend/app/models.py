@@ -154,7 +154,6 @@ class CaptchaTerpakai(Base):
 
 
 class PesanKontak(Base):
-    """Pesan dari formulir Kontak di situs publik."""
     __tablename__ = "pesan_kontak"
     id = Column(Integer, primary_key=True, index=True)
     nama = Column(String(100), nullable=False)

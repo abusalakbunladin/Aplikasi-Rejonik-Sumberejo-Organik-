@@ -169,7 +169,6 @@ def _buat_pesan_pengingat(order: Order, batas_bayar) -> str:
     )
 
 
-# Nilai `tahap` yang boleh diminta di daftar pesanan: keenam tahap dari `tahap_order`.
 TahapDaftar = Literal["menunggu_alamat", "menunggu_pembayaran", "dikonfirmasi", "ditolak", "dibatalkan", "kedaluwarsa"]
 _MAKS_ANGKA_NOMOR_PESANAN = 10  # nomor pesanan lebih panjang dari ini pasti bukan nomor pesanan (mencegah angka raksasa ke SQL)
 
@@ -194,7 +193,7 @@ def _kondisi_tahap(tahap: str):
         return and_(kk == DIKONFIRMASI, kp == DIKONFIRMASI)
     if tahap == MENUNGGU_PEMBAYARAN:
         return and_(kk == DIKONFIRMASI, kp.notin_((DIKONFIRMASI, DITOLAK)))
-    return kk.notin_((DITOLAK, DIBATALKAN, KEDALUWARSA, DIKONFIRMASI))  # MENUNGGU_ALAMAT
+    return kk.notin_((DITOLAK, DIBATALKAN, KEDALUWARSA, DIKONFIRMASI))
 
 
 def _kondisi_cari(cari: str):

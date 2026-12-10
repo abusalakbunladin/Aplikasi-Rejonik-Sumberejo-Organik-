@@ -18,7 +18,6 @@ class AkunTidakAda(LookupError):
 
 
 def daftar_pemilik(db: Session) -> list[str]:
-    """Username semua pemilik, urut id."""
     return [u for (u,) in db.query(User.username).filter(User.peran == PERAN_PEMILIK).order_by(User.id).all()]
 
 

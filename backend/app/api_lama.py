@@ -14,7 +14,6 @@ import os
 
 logger = logging.getLogger(__name__)
 
-# Awalan alamat API lama (segmen pertama alamat). "uploads" = gambar unggahan, kini /api/uploads.
 PREFIX_API_LAMA = frozenset({
     "login", "kategori", "konfigurasi", "konten", "laporan", "media", "order", "pemasok", "penyesuaian-stok",
     "pesan-kontak", "produk", "produk-varian", "penerimaan", "penggilingan", "hasil-giling", "pengemasan", "uploads",
@@ -50,7 +49,7 @@ class AlamatApiLama:
         if awal not in PREFIX_API_LAMA:
             return await self.app(scope, receive, send)
         if awal != "uploads" and scope["method"] in ("GET", "HEAD") and _buka_halaman(dict(scope["headers"])):
-            return await self.app(scope, receive, send)  # halaman situs (mis. /produk), bukan panggilan API
+            return await self.app(scope, receive, send)
 
         baru = "/api" + path
         mentah = scope.get("raw_path") or path.encode()

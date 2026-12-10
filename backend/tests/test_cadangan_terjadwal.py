@@ -37,7 +37,6 @@ butuh_gpg = pytest.mark.skipif(cadangan.cari_gpg() is None, reason="gpg belum te
 butuh_klien_mysql = pytest.mark.skipif(not (shutil.which("mysqldump") and shutil.which("mysql")), reason="klien MySQL (mysqldump & mysql) belum terpasang")
 
 
-# ---------------------------------------------------------------- bantu
 def _bekukan(monkeypatch, tahun, bulan, hari, jam=0, menit=0, detik=0):
     """Sama dengan `bekukan` di test_buku_penjualan: bekukan `waktu.sekarang_utc()` pada waktu UTC naif tertentu."""
     monkeypatch.setattr(waktu, "sekarang_utc", lambda: datetime(tahun, bulan, hari, jam, menit, detik))
@@ -202,7 +201,7 @@ def test_batas_hari_rotasi_menurut_wib_bukan_utc(tmp_path):
     _buat_set(tmp_path, datetime(2026, 11, 10, 17, 0, 0), sidecar=False)
     sets = cadangan.daftar_set(tmp_path, "rejonik")
     simpan, _ = cadangan.pilih_rotasi(sets, harian=2, mingguan=1, bulanan=1)
-    assert len(simpan) == 2  # dua hari WIB berbeda
+    assert len(simpan) == 2
     sama = tmp_path / "sama"
     sama.mkdir()
     _buat_set(sama, datetime(2026, 11, 10, 16, 0, 0), sidecar=False)
@@ -288,21 +287,20 @@ def test_rotasi_dibatalkan_total_bila_cadangan_terbaru_tidak_lolos_checksum(tmp_
     sebelum = _nama_di(tmp_path)
     with pytest.raises(cadangan.RotasiDibatalkan, match="tidak ada yang dihapus"):
         cadangan.rotasi(tmp_path, "rejonik")
-    assert _nama_di(tmp_path) == sebelum  # tidak satu berkas pun hilang
+    assert _nama_di(tmp_path) == sebelum
 
 
 def test_rotasi_mengabaikan_cadangan_berstempel_masa_depan(tmp_path, monkeypatch):
     _bekukan(monkeypatch, 2026, 11, 21, 20)
     for i in range(12):
         _buat_set(tmp_path, datetime(2026, 11, 9, 20) + timedelta(days=i))  # sampai 20 Nov
-    masa_depan = _buat_set(tmp_path, datetime(2026, 12, 25, 20))  # jam server pernah salah
+    masa_depan = _buat_set(tmp_path, datetime(2026, 12, 25, 20))
     hasil = cadangan.rotasi(tmp_path, "rejonik")
     assert [s.waktu for s in hasil.diabaikan_masa_depan] == [datetime(2026, 12, 25, 20)]
-    assert masa_depan.exists()  # tidak dihapus
-    assert datetime(2026, 12, 25, 20) not in {s.waktu for s in hasil.simpan} | {s.waktu for s in hasil.hapus}  # dan tidak memakan jatah
+    assert masa_depan.exists()
+    assert datetime(2026, 12, 25, 20) not in {s.waktu for s in hasil.simpan} | {s.waktu for s in hasil.hapus}
 
 
-# ================================================================ B. checksum
 def test_sha256_berformat_sha256sum_dan_bisa_diperiksa_sha256sum(tmp_path):
     berkas = tmp_path / "rejonik-20261121-200000.sql"
     berkas.write_bytes(b"isi cadangan\n" * 1000)
@@ -323,13 +321,13 @@ def test_checksum_mendeteksi_satu_bit_berubah_terpotong_dan_hilang(tmp_path):
     cadangan.tulis_sha256(berkas)
     assert cadangan.verifikasi_sha256(berkas).status == "cocok"
     rusak = bytearray(asli)
-    rusak[len(rusak) // 2] ^= 0x01  # satu bit
+    rusak[len(rusak) // 2] ^= 0x01
     berkas.write_bytes(bytes(rusak))
     h = cadangan.verifikasi_sha256(berkas)
     assert h.status == "rusak" and "TIDAK cocok" in h.rinci
-    berkas.write_bytes(asli[:-1])  # terpotong satu byte
+    berkas.write_bytes(asli[:-1])
     assert cadangan.verifikasi_sha256(berkas).status == "rusak"
-    berkas.write_bytes(asli)  # dipulihkan: cocok lagi
+    berkas.write_bytes(asli)
     assert cadangan.verifikasi_sha256(berkas).ok
     berkas.unlink()
     assert cadangan.verifikasi_sha256(berkas).status == "rusak"
@@ -362,13 +360,12 @@ def test_perintah_verifikasi_cadangan_kode_keluar_dan_pesan(tmp_path, capsys, mo
     baik.write_bytes(b"rusak")
     assert manage.perintah_verifikasi_cadangan(argparse.Namespace(ke=str(tmp_path), berkas=[])) == 1
     assert "GAGAL" in capsys.readouterr().out
-    assert manage.perintah_verifikasi_cadangan(argparse.Namespace(ke=str(tmp_path), berkas=[str(lama)])) == 0  # berkas tertentu saja
+    assert manage.perintah_verifikasi_cadangan(argparse.Namespace(ke=str(tmp_path), berkas=[str(lama)])) == 0
     (tmp_path / "rejonik-20261103-200000.sql.parsial").write_text("x")
     manage.perintah_verifikasi_cadangan(argparse.Namespace(ke=str(tmp_path), berkas=[]))
     assert "terputus di tengah jalan" in capsys.readouterr().out
 
 
-# ================================================================ C. perintah cadangkan (mysqldump tiruan)
 @hanya_posix
 def test_cadangkan_tanpa_opsi_membuat_sql_dan_checksum_dan_tidak_menghapus_atau_mengenkripsi(tmp_path, monkeypatch, mysqldump_tiruan):
     folder = tmp_path / "hasil"
@@ -448,7 +445,7 @@ def test_cadangan_rusak_membatalkan_langkah_lanjutan_dan_rotasi(tmp_path, monkey
 
     monkeypatch.setattr(cadangan, "verifikasi_set", rusak_sesudah_ditulis)
     assert _cadangkan(folder, rotasi=True) == 1
-    assert sebelum <= _nama_di(folder)  # semua cadangan lama masih ada
+    assert sebelum <= _nama_di(folder)
     assert "TIDAK lolos pemeriksaan checksum" in capsys.readouterr().out
 
 
@@ -484,7 +481,6 @@ def test_cadangan_yang_gagal_di_hari_ke_41_tidak_menghapus_apa_pun(tmp_path, mon
     assert _nama_di(folder) == sebelum
 
 
-# ---- jumlah baris untuk uji pemulihan
 @hanya_posix
 def test_jumlah_baris_dicatat_di_ekor_cadangan_dan_ikut_checksum(tmp_path, monkeypatch, mysqldump_tiruan):
     urutan = iter([{"penjualan": 3, "penjualan_item": 5, "orders": 4}, {"penjualan": 4, "penjualan_item": 6, "orders": 4}])
@@ -539,7 +535,6 @@ def test_baca_manifest_tanpa_penanda_atau_rusak(tmp_path):
     assert cadangan.baca_manifest(tmp_path / "tidak-ada.sql") is None
 
 
-# ---- izin berkas
 @hanya_posix
 def test_izin_berkas_600_dan_folder_700_walau_umask_longgar(tmp_path, monkeypatch, mysqldump_tiruan):
     foto = tmp_path / "uploads"
@@ -570,7 +565,7 @@ def test_izin_600_dipaksakan_walau_mysqldump_membuat_berkas_644(tmp_path, monkey
     foto.mkdir()
     (foto / "a.png").write_bytes(b"x")
     monkeypatch.setenv("UPLOAD_DIR", str(foto))
-    monkeypatch.setattr(cadangan, "umask_ketat", lambda: __import__("contextlib").nullcontext())  # umask tidak membantu
+    monkeypatch.setattr(cadangan, "umask_ketat", lambda: __import__("contextlib").nullcontext())
     assert _cadangkan(tmp_path / "a") == 0
     for p in (tmp_path / "a").iterdir():
         assert stat.S_IMODE(p.stat().st_mode) == 0o600, p.name
@@ -586,7 +581,6 @@ def test_folder_baru_dibuat_dengan_izin_700(tmp_path, monkeypatch, mysqldump_tir
     assert stat.S_IMODE((tmp_path / "baru").stat().st_mode) == 0o700
 
 
-# ================================================================ D. enkripsi (gpg, kunci publik)
 @butuh_gpg
 def test_enkripsi_bisa_dibuka_pemilik_dan_isinya_tidak_terbaca_tanpa_kunci(tmp_path, kunci_pemilik):
     kunci = cadangan.periksa_kunci_publik(kunci_pemilik.publik)
@@ -612,7 +606,7 @@ def test_enkripsi_tidak_membuat_keyring_atau_agen_di_rumah_pengguna(tmp_path, ku
     asli = tmp_path / "rejonik-20261121-200000.sql"
     asli.write_text("data")
     cadangan.enkripsi(asli, kunci)
-    assert list(rumah.iterdir()) == []  # ~/.gnupg tidak tersentuh
+    assert list(rumah.iterdir()) == []
 
 
 @butuh_gpg
@@ -720,7 +714,6 @@ def test_catch_up_enkripsi_hanya_untuk_polos_bercheksum_cocok(tmp_path, monkeypa
     assert sudah.exists()
 
 
-# ================================================================ E. salinan di luar server
 @pytest.mark.parametrize("nilai,jenis,alamat", [
     ("/mnt/disk-luar/rejonik", "folder", "/mnt/disk-luar/rejonik"),
     ("folder:/mnt/disk-luar/rejonik", "folder", "/mnt/disk-luar/rejonik"),
@@ -777,7 +770,7 @@ def test_salin_folder_mengejar_yang_tertinggal_dan_memperbaiki_salinan_rusak(tmp
     s1 = _buat_set(sumber, datetime(2026, 11, 1, 20), gpg=True)
     cadangan.salin_keluar(cadangan.berkas_untuk_disalin(cadangan.daftar_set(sumber))[0], tujuan)
     s2 = _buat_set(sumber, datetime(2026, 11, 2, 20), gpg=True)  # kemarin disk luar belum terpasang; hari ini terpasang lagi
-    (luar / (s1.name + ".gpg")).write_bytes(b"rusak di tujuan")  # salinan lama rusak
+    (luar / (s1.name + ".gpg")).write_bytes(b"rusak di tujuan")
     ringkas = cadangan.salin_keluar(cadangan.berkas_untuk_disalin(cadangan.daftar_set(sumber))[0], tujuan)
     assert "3 berkas disalin, 1 sudah ada" in ringkas[0]  # s1.gpg diperbaiki, s2 (2 berkas) baru; s1.sha256 sudah identik
     assert cadangan.verifikasi_sha256(luar / (s1.name + ".gpg")).ok and cadangan.verifikasi_sha256(luar / (s2.name + ".gpg")).ok
@@ -786,7 +779,7 @@ def test_salin_folder_mengejar_yang_tertinggal_dan_memperbaiki_salinan_rusak(tmp
 def test_salin_folder_tidak_membuat_folder_tujuan_yang_tidak_ada(tmp_path):
     s = _buat_set(tmp_path, datetime(2026, 11, 1, 20), gpg=True)
     berkas, _ = cadangan.berkas_untuk_disalin(cadangan.daftar_set(tmp_path))
-    luar = tmp_path / "mnt" / "disk-luar"  # disk belum terpasang
+    luar = tmp_path / "mnt" / "disk-luar"
     with pytest.raises(cadangan.KesalahanCadangan, match="Folder tujuan tidak ada"):
         cadangan.salin_keluar(berkas, cadangan.TujuanLuar("folder", str(luar)))
     assert not (tmp_path / "mnt").exists() and s.exists()
@@ -839,9 +832,9 @@ def test_salin_rclone_memakai_daftar_berkas_dan_checksum(tmp_path, monkeypatch):
     teks = catatan.read_text()
     argumen = teks.split("ISI-DAFTAR:")[0].splitlines()
     assert argumen[:3] == ["copy", "--checksum", "--files-from"] and argumen[-1] == "gdrive:rejonik"
-    assert Path(argumen[-2]) == tmp_path  # folder sumber
+    assert Path(argumen[-2]) == tmp_path
     isi_daftar = teks.split("ISI-DAFTAR:")[1].split()
-    assert sorted(isi_daftar) == sorted([s.name + ".gpg", s.name + ".gpg.sha256"])  # hanya berkas terenkripsi
+    assert sorted(isi_daftar) == sorted([s.name + ".gpg", s.name + ".gpg.sha256"])
 
 
 @hanya_posix
@@ -896,7 +889,7 @@ def test_salin_luar_gagal_kode_1_tetapi_cadangan_lokal_dan_rotasi_tetap_berjalan
     assert _cadangkan(folder, rotasi=True, enkripsi=True, salin_luar=True) == 1
     keluar = capsys.readouterr().out
     assert "Folder tujuan tidak ada" in keluar and "Rotasi:" in keluar
-    assert (folder / "rejonik-20261121-200000.sql.gpg").is_file()  # enkripsi lokal selesai
+    assert (folder / "rejonik-20261121-200000.sql.gpg").is_file()
     assert len(list(folder.glob("*.sql"))) < 41  # rotasi lokal tidak ikut tertahan oleh salinan luar
 
 
@@ -909,7 +902,6 @@ def test_salin_luar_tanpa_tujuan_gagal_jelas_dan_tidak_mengirim_apa_pun(tmp_path
     assert "CADANGAN_TUJUAN_LUAR" in capsys.readouterr().out
 
 
-# ================================================================ F. rotasi dan verifikasi lewat manage.py
 @hanya_posix
 def test_rotasi_cadangan_simulasi_dan_nyata_lewat_manage(tmp_path, monkeypatch, env_cadangan, capsys):
     _bekukan(monkeypatch, 2026, 11, 21, 20)
@@ -925,7 +917,6 @@ def test_rotasi_cadangan_simulasi_dan_nyata_lewat_manage(tmp_path, monkeypatch, 
     assert "7 harian, 4 mingguan, 12 bulanan" in capsys.readouterr().out
 
 
-# ================================================================ G. perbandingan jumlah baris (uji pemulihan)
 def test_bandingkan_tabel_buku_harus_berada_di_antara_hitungan_sebelum_dan_sesudah_dump():
     acuan = {"penjualan": [10, 10], "penjualan_item": [25, 27], "orders": [8, 8], "users": [1, 1]}
     b = {x.tabel: x for x in cadangan.bandingkan(acuan, {"penjualan": 10, "penjualan_item": 26, "orders": 8, "users": 1})}
@@ -938,8 +929,8 @@ def test_bandingkan_tabel_buku_harus_berada_di_antara_hitungan_sebelum_dan_sesud
 
 def test_bandingkan_tabel_hilang_selalu_gagal_dan_tabel_biasa_hanya_peringatan():
     acuan = {"penjualan": [3, 3], "orders": [8, 8]}
-    assert not cadangan.lulus(cadangan.bandingkan(acuan, {"penjualan": 3}))  # tabel orders hilang
-    assert not cadangan.lulus(cadangan.bandingkan(acuan, {"orders": 8}))  # tabel buku hilang
+    assert not cadangan.lulus(cadangan.bandingkan(acuan, {"penjualan": 3}))
+    assert not cadangan.lulus(cadangan.bandingkan(acuan, {"orders": 8}))
     sedikit_beda = cadangan.bandingkan(acuan, {"penjualan": 3, "orders": 6})  # pesanan boleh berubah saat dump
     assert [x.status for x in sedikit_beda] == ["sama", "beda"] and cadangan.lulus(sedikit_beda)
     assert not cadangan.lulus([])
@@ -957,8 +948,8 @@ def test_bandingkan_tanpa_manifest_memakai_database_hidup_dengan_syarat_lebih_le
     assert cadangan.lulus(ok)  # cadangan lama: lebih sedikit dari yang hidup itu wajar
     assert not cadangan.lulus(cadangan.bandingkan(None, {"penjualan": 11, "penjualan_item": 25}, hidup))  # buku append-only tak mungkin lebih besar
     assert not cadangan.lulus(cadangan.bandingkan(None, {"penjualan": 0, "penjualan_item": 0}, hidup))  # kosong padahal yang hidup berisi
-    assert cadangan.lulus(cadangan.bandingkan(None, {"penjualan": 0}, {"penjualan": 0}))  # sama-sama kosong
-    assert cadangan.lulus(cadangan.bandingkan(None, {"orders": 99}, hidup)) is True  # tabel biasa tidak menggagalkan
+    assert cadangan.lulus(cadangan.bandingkan(None, {"penjualan": 0}, {"penjualan": 0}))
+    assert cadangan.lulus(cadangan.bandingkan(None, {"orders": 99}, hidup)) is True
 
 
 def test_uji_pulih_menolak_dump_yang_bisa_mengenai_database_lain(tmp_path):
@@ -1092,7 +1083,7 @@ def test_perintah_uji_pulih_gagal_bila_baris_buku_kurang_dan_database_sementara_
     penjualan = next(b for b in keluar.splitlines() if " penjualan " in b and "BERBEDA" in b)
     assert penjualan.startswith("[GAGAL]") and "wajib cocok" in penjualan
     pesanan = next(b for b in keluar.splitlines() if " orders " in b)
-    assert pesanan.startswith("[ !! ]") and "boleh berubah" in pesanan  # tabel biasa: hanya peringatan
+    assert pesanan.startswith("[ !! ]") and "boleh berubah" in pesanan
     assert db.dibuang == ["rejonik_0a1b2c3d_uji"] and cadangan.baca_uji_pulih(folder)["hasil"] == "gagal"
 
 
@@ -1104,7 +1095,7 @@ def test_perintah_uji_pulih_tabel_hilang_dan_pemuatan_gagal(tmp_path, monkeypatc
     _pasang_database_sementara_tiruan(monkeypatch, {"penjualan": 10})  # penjualan_item tidak ada setelah pemulihan
     assert manage.perintah_uji_pulih(argparse.Namespace(berkas=None, ke=str(folder))) == 1
     assert "TABEL HILANG" in capsys.readouterr().out
-    _pasang_mysql_tiruan(monkeypatch, tmp_path, kode=1)  # klien mysql gagal memuat
+    _pasang_mysql_tiruan(monkeypatch, tmp_path, kode=1)
     db = _pasang_database_sementara_tiruan(monkeypatch, {"penjualan": 10, "penjualan_item": 25})
     assert manage.perintah_uji_pulih(argparse.Namespace(berkas=None, ke=str(folder))) == 1
     assert "mysql gagal memuat cadangan" in capsys.readouterr().out and db.dibuang == ["rejonik_0a1b2c3d_uji"]
@@ -1128,10 +1119,10 @@ def test_perintah_uji_pulih_tanpa_hitungan_di_berkas_memakai_database_hidup_dan_
 def test_perintah_uji_pulih_memilih_sql_polos_terbaru_dan_menolak_yang_rusak_atau_tidak_ada(tmp_path, monkeypatch, env_cadangan, capsys):
     _pasang_mysql_tiruan(monkeypatch, tmp_path)
     folder = tmp_path / "hasil"
-    assert manage.perintah_uji_pulih(argparse.Namespace(berkas=None, ke=str(folder))) == 1  # folder belum ada
+    assert manage.perintah_uji_pulih(argparse.Namespace(berkas=None, ke=str(folder))) == 1
     assert "Tidak ada cadangan .sql" in capsys.readouterr().out
     folder.mkdir()
-    _buat_set(folder, datetime(2026, 11, 20, 20), gpg=True)  # hanya yang terenkripsi
+    _buat_set(folder, datetime(2026, 11, 20, 20), gpg=True)
     for p in folder.glob("*.sql"):
         p.unlink()
     assert manage.perintah_uji_pulih(argparse.Namespace(berkas=None, ke=str(folder))) == 1
@@ -1171,7 +1162,7 @@ def test_perintah_uji_pulih_gpg_tanpa_kunci_privat_gagal_jelas(tmp_path, monkeyp
     polos = _cadangan_dengan_manifest(folder, {"penjualan": [4, 4]})
     terenkripsi = cadangan.enkripsi(polos, cadangan.periksa_kunci_publik(kunci_pemilik.publik))
     kosong = tempfile.mkdtemp(prefix="rj-gpg-")
-    monkeypatch.setenv("GNUPGHOME", kosong)  # keyring tanpa kunci privat
+    monkeypatch.setenv("GNUPGHOME", kosong)
     try:
         assert manage.perintah_uji_pulih(argparse.Namespace(berkas=str(terenkripsi), ke=str(folder))) == 1
     finally:
@@ -1180,7 +1171,6 @@ def test_perintah_uji_pulih_gpg_tanpa_kunci_privat_gagal_jelas(tmp_path, monkeyp
     assert "tidak bisa dibuka" in capsys.readouterr().out
 
 
-# ================================================================ H. manage.py cek: bagian cadangan (hanya peringatan)
 def _kumpulkan_cek(monkeypatch, tmp_path, **env):
     for k, v in env.items():
         monkeypatch.setenv(k, str(v))
@@ -1224,7 +1214,6 @@ def test_cek_memperingatkan_cadangan_basi_dan_uji_pulih_lewat_satu_kuartal(tmp_p
     assert "lebih dari satu kuartal" in teks
 
 
-# ================================================================ I. MySQL asli: jumlah baris buku sesudah pemulihan
 def _database_uji_sisa() -> set[str]:
     from sqlalchemy import text
 
@@ -1350,7 +1339,7 @@ def test_uji_pulih_dari_cadangan_terenkripsi_dengan_kunci_privat_pemilik(monkeyp
     capsys.readouterr()
     assert manage.perintah_uji_pulih(argparse.Namespace(berkas=str(terenkripsi), ke=str(folder))) == 0
     assert "UJI PEMULIHAN BERHASIL" in capsys.readouterr().out
-    assert not [p for p in Path(tempfile.gettempdir()).glob("rejonik-uji-pulih-*") if (p / terenkripsi.name[:-4]).exists()]  # hasil dekripsi sudah dibuang
+    assert not [p for p in Path(tempfile.gettempdir()).glob("rejonik-uji-pulih-*") if (p / terenkripsi.name[:-4]).exists()]
 
 
 @butuh_klien_mysql
@@ -1381,7 +1370,6 @@ def test_manage_cek_menampilkan_bagian_cadangan_dan_tetap_berhasil(db_sementara,
             assert not baris.startswith("[GAGAL]"), baris
 
 
-# ================================================================ J. berkas deploy, dokumen, dan kebersihan repo
 def _isi(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
@@ -1428,8 +1416,8 @@ def test_deploy_sh_memasang_timer_cadangan_dan_sintaksnya_benar():
     assert 'for unit in "$TIMER_CADANGAN.service" "$TIMER_CADANGAN.timer"' in isi
     assert 'systemctl enable "$TIMER_CADANGAN.timer"' in isi and 'systemctl restart "$TIMER_CADANGAN.timer"' in isi
     assert isi.index('systemctl enable "$TIMER_CADANGAN.timer"') > isi.index('systemctl enable "$TIMER_HARIAN.timer"')  # timer tutup-hari (P3) tetap terpasang
-    assert isi.rindex("daemon-reload", 0, isi.index('systemctl enable "$TIMER_CADANGAN.timer"')) > isi.index('for unit in "$TIMER_CADANGAN.service"')  # unit baru dibaca dulu
-    assert "CADANGAN_KUNCI_PUBLIK" in isi and "CADANGAN_TUJUAN_LUAR" in isi  # peringatan bila belum diisi
+    assert isi.rindex("daemon-reload", 0, isi.index('systemctl enable "$TIMER_CADANGAN.timer"')) > isi.index('for unit in "$TIMER_CADANGAN.service"')
+    assert "CADANGAN_KUNCI_PUBLIK" in isi and "CADANGAN_TUJUAN_LUAR" in isi
     assert '[ -f "/etc/systemd/system/$TIMER_CADANGAN.timer" ] || CADANGAN_BARU=1' in isi  # cadangan pertama hanya pada pemasangan pertama
     assert 'ls "$FOLDER_CADANGAN"/*.sql' in isi and "rotasi-cadangan --simulasi" in isi  # cadangan lama ada: tidak langsung merotasi, pratinjau dulu
     assert isi.index("rotasi-cadangan --simulasi") < isi.index('sudo systemctl start "$TIMER_CADANGAN.service"')
@@ -1457,7 +1445,7 @@ def test_keamanan_md_memuat_prosedur_cadangan_enkripsi_salinan_luar_uji_pulih_da
 def test_contoh_env_memuat_variabel_cadangan_tanpa_nilai_rahasia(berkas):
     isi = _isi(RAIZ / berkas)
     for nama in ("CADANGAN_KUNCI_PUBLIK", "CADANGAN_TUJUAN_LUAR", "UJI_PULIH_DATABASE_URL", "GPG_PATH"):
-        assert re.search(rf"^{nama}=$", isi, re.M), nama  # ada, dan kosong
+        assert re.search(rf"^{nama}=$", isi, re.M), nama
     assert "rejonik\\_%\\_uji" in isi
 
 
@@ -1478,7 +1466,7 @@ def test_tidak_ada_kunci_privat_atau_sandi_cadangan_di_repo():
             except UnicodeDecodeError:
                 continue
             assert "BEGIN PGP PRIVATE KEY" not in teks, p
-            assert not re.search(r"^\s*CADANGAN_(KUNCI_PUBLIK|TUJUAN_LUAR)=\S", teks, re.M), p  # contoh selalu kosong
+            assert not re.search(r"^\s*CADANGAN_(KUNCI_PUBLIK|TUJUAN_LUAR)=\S", teks, re.M), p
 
 
 def test_tidak_ada_modul_aplikasi_web_yang_mengimpor_cadangan():
