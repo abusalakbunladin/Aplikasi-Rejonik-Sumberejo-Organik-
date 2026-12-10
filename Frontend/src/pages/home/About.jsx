@@ -3,6 +3,7 @@ import { useMedia } from "../../lib/useMedia.js";
 import { useInView } from "motion/react";
 import { animate, stagger } from "animejs";
 import { useKonten } from "../../lib/konten.js";
+import GambarKonten from "../components/GambarKonten.jsx";
 
 // About //
 export default function About() {
@@ -250,14 +251,14 @@ export default function About() {
               </div>
             </div>
 
-            <div className="flex flex-col items-center justify-center gap-10 lg:flex-row">
-              <div className="mx-auto">
+            <div className="flex flex-col items-center justify-center gap-10 lg:flex-row lg:gap-12">
+              <div className="mx-auto w-full min-w-0 max-w-2xl lg:flex-1">
                 <div className="relative mx-auto h-fit w-fit lg:hidden">
-                  <div className="mb-5 max-w-md translate-x-3 -translate-y-3 overflow-hidden rounded-sm outline-2 outline-accentThrd w-fit">
-                    <img
+                  <div className="mb-5 w-full max-w-md translate-x-3 -translate-y-3 overflow-hidden rounded-sm outline-2 outline-accentThrd">
+                    <GambarKonten
                       src={satu("tentang").gambar_url}
                       alt={satu("tentang").gambar_alt}
-                      className="object-cover object-center"
+                      className="w-full object-cover object-center"
                     />
                   </div>
 
@@ -280,14 +281,14 @@ export default function About() {
                   <div className="h-deco absolute top-0 hidden h-13 w-full rounded-sm bg-side lg:block" />
                 </div>
 
-                <div className="h-content relative h-fit max-w-lg lg:max-w-2xl lg:opacity-0">
+                <div className="h-content relative h-fit w-full max-w-lg lg:max-w-2xl lg:opacity-0">
                   <div className="h-c-deco1 absolute -top-1/8 -left-1/13 -z-1 hidden h-50 w-40 scale-60 rounded-sm bg-side/50 lg:block lg:opacity-0 xl:scale-100" />
                   <div className="h-c-deco1 absolute -right-1/12 -bottom-1/8 -z-2 hidden h-50 w-40 scale-60 rounded-sm bg-accentThrd/50 lg:block lg:opacity-0 xl:scale-100" />
                   <div className="h-c-deco2 absolute -top-1/9 left-1/2 -z-1 hidden h-2 w-40 scale-60 rounded-sm bg-side/50 lg:block lg:opacity-0 xl:scale-100" />
                   <div className="h-c-deco2 absolute right-1/2 -bottom-1/9 -z-1 hidden h-2 w-40 scale-60 rounded-sm bg-primary/50 lg:block lg:opacity-0 xl:scale-100" />
 
-                  <div className="h-p-box translate-x-1 -translate-y-1 overflow-hidden rounded-sm border-2 border-accentThrd bg-tertiary p-3 shadow-lg lg:translate-x-0 lg:translate-y-0">
-                    <p className="h-parag text-justify text-xs font-medium text-quaternary select-none lg:text-sm">
+                  <div className="h-p-box min-h-24 translate-x-1 -translate-y-1 overflow-hidden rounded-sm border-2 border-accentThrd bg-tertiary p-3 shadow-lg lg:min-h-36 lg:translate-x-0 lg:translate-y-0">
+                    <p className="h-parag break-words text-justify text-xs font-medium text-quaternary select-none lg:text-sm">
                       {satu("tentang").deskripsi}
                     </p>
                   </div>
@@ -296,10 +297,10 @@ export default function About() {
                 </div>
               </div>
 
-              <div className="mx-auto hidden lg:block">
+              <div className="mx-auto hidden w-full min-w-0 max-w-2xl lg:block lg:flex-1">
                 <div className="relative">
                   <div className="swh-img relative col-span-2 row-span-4 w-full max-w-2xl overflow-hidden rounded-sm bg-white select-none lg:opacity-0">
-                    <img
+                    <GambarKonten
                       src={satu("tentang").gambar_url}
                       alt={satu("tentang").gambar_alt}
                       className="h-full w-full object-cover object-center"

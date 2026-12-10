@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "motion/react";
+import GambarKonten from "../components/GambarKonten.jsx";
 import { animate, stagger } from "animejs";
 import { useKonten } from "../../lib/konten.js";
+import { potongTeks } from "../../lib/teks.js";
 
 // Certificate //
 export default function Certificate() {
-  const { satu } = useKonten("home");
+  const { satu, daftar } = useKonten("home");
+  const sertifikatBeranda = daftar("sertifikasi").slice(0, 4);
   const [isLg, setIsLg] = useState(false);
 
   useEffect(() => {
@@ -131,12 +134,12 @@ export default function Certificate() {
             </div>
           </div>
 
-          <div className="grid justify-items-center gap-15 lg:grid-cols-2 xl:grid-cols-4">
+          <div className="flex flex-wrap items-center justify-center gap-15">
             <motion.div
               initial="rest"
               whileHover={isLg ? "hover" : "rest"}
               animate="rest"
-              className="s-content relative w-full max-w-[24rem] lg:max-w-90 lg:opacity-0"
+              className="s-content relative w-full max-w-[24rem] lg:w-[calc((100%-3.75rem)/2)] lg:max-w-90 xl:w-[calc((100%-11.25rem)/4)] lg:opacity-0" style={{ display: sertifikatBeranda[0] ? undefined : "none" }}
             >
               <motion.div
                 variants={{
@@ -164,7 +167,7 @@ export default function Certificate() {
                 }}
                 className="absolute right-0 z-1 hidden h-25 w-25 items-center justify-center rounded-sm select-none lg:flex"
               >
-                <motion.img
+                <GambarKonten animated
                   variants={{
                     rest: { opacity: 0, scaleX: 0, scaleY: 1.5 },
                     hover: { opacity: 1, scaleX: 1, scaleY: 1 },
@@ -214,7 +217,7 @@ export default function Certificate() {
                   }}
                   className="absolute left-1/2 hidden h-54 w-54 -translate-x-1/2 items-center justify-center rounded-full bg-side lg:flex"
                 >
-                  <img
+                  <GambarKonten
                     src={satu("sertifikasi").gambar_url}
                     alt={satu("sertifikasi").gambar_alt}
                     width="30"
@@ -224,7 +227,7 @@ export default function Certificate() {
                 <div className="mx-auto flex flex-col gap-5 p-5">
                   <div className="flex items-center gap-5 select-none">
                     <div className="flex h-15 w-15 items-center justify-center rounded-full bg-side">
-                      <img
+                      <GambarKonten
                         src={satu("sertifikasi").gambar_url}
                         alt={satu("sertifikasi").gambar_alt}
                         width="30"
@@ -232,13 +235,13 @@ export default function Certificate() {
                     </div>
 
                     <h3 className="text-xl font-bold text-accentThrd">
-                      {satu("sertifikasi").judul}
+                      {potongTeks(satu("sertifikasi").judul, 40)}
                     </h3>
                   </div>
 
                   <div className="">
-                    <p className="text-sm font-medium text-quaternary lg:text-xs xl:text-sm">
-                      {satu("sertifikasi").deskripsi}
+                    <p className="teks-kartu-sertifikat text-sm font-medium text-quaternary lg:text-xs xl:text-sm">
+                      {potongTeks(satu("sertifikasi").deskripsi, 80)}
                     </p>
                   </div>
                 </div>
@@ -288,7 +291,7 @@ export default function Certificate() {
               initial="rest"
               whileHover={isLg ? "hover" : "rest"}
               animate="rest"
-              className="s-content relative w-full max-w-[24rem] lg:max-w-90 lg:opacity-0"
+              className="s-content relative w-full max-w-[24rem] lg:w-[calc((100%-3.75rem)/2)] lg:max-w-90 xl:w-[calc((100%-11.25rem)/4)] lg:opacity-0" style={{ display: sertifikatBeranda[1] ? undefined : "none" }}
             >
               <motion.div
                 variants={{
@@ -316,7 +319,7 @@ export default function Certificate() {
                 }}
                 className="absolute right-0 z-1 hidden h-25 w-25 items-center justify-center rounded-sm select-none lg:flex"
               >
-                <motion.img
+                <GambarKonten animated
                   variants={{
                     rest: { opacity: 0, scaleX: 0, scaleY: 1.5 },
                     hover: { opacity: 1, scaleX: 1, scaleY: 1 },
@@ -366,7 +369,7 @@ export default function Certificate() {
                   }}
                   className="absolute left-1/2 hidden h-54 w-54 -translate-x-1/2 items-center justify-center rounded-full bg-side lg:flex"
                 >
-                  <img
+                  <GambarKonten
                     src={satu("sertifikasi", 1).gambar_url}
                     alt={satu("sertifikasi", 1).gambar_alt}
                     width="30"
@@ -376,7 +379,7 @@ export default function Certificate() {
                 <div className="mx-auto flex flex-col gap-5 p-5">
                   <div className="flex items-center gap-5 select-none">
                     <div className="flex h-15 w-15 items-center justify-center rounded-full bg-side">
-                      <img
+                      <GambarKonten
                         src={satu("sertifikasi", 1).gambar_url}
                         alt={satu("sertifikasi", 1).gambar_alt}
                         width="20"
@@ -384,13 +387,13 @@ export default function Certificate() {
                     </div>
 
                     <h3 className="text-xl font-bold text-accentThrd">
-                      {satu("sertifikasi", 1).judul}
+                      {potongTeks(satu("sertifikasi", 1).judul, 40)}
                     </h3>
                   </div>
 
                   <div className="">
-                    <p className="text-sm font-medium text-quaternary lg:text-xs xl:text-sm">
-                      {satu("sertifikasi", 1).deskripsi}
+                    <p className="teks-kartu-sertifikat text-sm font-medium text-quaternary lg:text-xs xl:text-sm">
+                      {potongTeks(satu("sertifikasi", 1).deskripsi, 80)}
                     </p>
                   </div>
                 </div>
@@ -440,7 +443,7 @@ export default function Certificate() {
               initial="rest"
               whileHover={isLg ? "hover" : "rest"}
               animate="rest"
-              className="s-content relative w-full max-w-[24rem] lg:max-w-90 lg:opacity-0"
+              className="s-content relative w-full max-w-[24rem] lg:w-[calc((100%-3.75rem)/2)] lg:max-w-90 xl:w-[calc((100%-11.25rem)/4)] lg:opacity-0" style={{ display: sertifikatBeranda[2] ? undefined : "none" }}
             >
               <motion.div
                 variants={{
@@ -468,7 +471,7 @@ export default function Certificate() {
                 }}
                 className="absolute right-0 z-1 hidden h-25 w-25 items-center justify-center rounded-sm select-none lg:flex"
               >
-                <motion.img
+                <GambarKonten animated
                   variants={{
                     rest: { opacity: 0, scaleX: 0, scaleY: 1.5 },
                     hover: { opacity: 1, scaleX: 1, scaleY: 1 },
@@ -518,7 +521,7 @@ export default function Certificate() {
                   }}
                   className="absolute left-1/2 hidden h-54 w-54 -translate-x-1/2 items-center justify-center rounded-full bg-side lg:flex"
                 >
-                  <img
+                  <GambarKonten
                     src={satu("sertifikasi", 2).gambar2_url}
                     alt={satu("sertifikasi", 2).gambar2_alt}
                     width="40"
@@ -528,7 +531,7 @@ export default function Certificate() {
                 <div className="mx-auto flex flex-col gap-5 p-5">
                   <div className="flex items-center gap-5 select-none">
                     <div className="flex h-15 w-15 items-center justify-center rounded-full bg-side">
-                      <img
+                      <GambarKonten
                         src={satu("sertifikasi", 2).gambar2_url}
                         alt={satu("sertifikasi", 2).gambar2_alt}
                         width="30"
@@ -536,13 +539,13 @@ export default function Certificate() {
                     </div>
 
                     <h3 className="text-xl font-bold text-accentThrd">
-                      {satu("sertifikasi", 2).judul}
+                      {potongTeks(satu("sertifikasi", 2).judul, 40)}
                     </h3>
                   </div>
 
                   <div className="">
-                    <p className="text-sm font-medium text-quaternary lg:text-xs xl:text-sm">
-                      {satu("sertifikasi", 2).deskripsi}
+                    <p className="teks-kartu-sertifikat text-sm font-medium text-quaternary lg:text-xs xl:text-sm">
+                      {potongTeks(satu("sertifikasi", 2).deskripsi, 80)}
                     </p>
                   </div>
                 </div>
@@ -592,7 +595,7 @@ export default function Certificate() {
               initial="rest"
               whileHover={isLg ? "hover" : "rest"}
               animate="rest"
-              className="s-content relative w-full max-w-[24rem] lg:max-w-90 lg:opacity-0"
+              className="s-content relative w-full max-w-[24rem] lg:w-[calc((100%-3.75rem)/2)] lg:max-w-90 xl:w-[calc((100%-11.25rem)/4)] lg:opacity-0" style={{ display: sertifikatBeranda[3] ? undefined : "none" }}
             >
               <motion.div
                 variants={{
@@ -620,7 +623,7 @@ export default function Certificate() {
                 }}
                 className="absolute right-0 z-1 hidden h-25 w-25 items-center justify-center rounded-sm select-none lg:flex"
               >
-                <motion.img
+                <GambarKonten animated
                   variants={{
                     rest: { opacity: 0, scaleX: 0, scaleY: 1.5 },
                     hover: { opacity: 1, scaleX: 1, scaleY: 1 },
@@ -670,7 +673,7 @@ export default function Certificate() {
                   }}
                   className="absolute left-1/2 hidden h-54 w-54 -translate-x-1/2 items-center justify-center rounded-full bg-side lg:flex"
                 >
-                  <img
+                  <GambarKonten
                     src={satu("sertifikasi", 3).gambar_url}
                     alt={satu("sertifikasi", 3).gambar_alt}
                     width="50"
@@ -680,7 +683,7 @@ export default function Certificate() {
                 <div className="mx-auto flex flex-col gap-5 p-5">
                   <div className="flex items-center gap-5 select-none">
                     <div className="flex h-15 w-15 items-center justify-center rounded-full bg-side">
-                      <img
+                      <GambarKonten
                         src={satu("sertifikasi", 3).gambar_url}
                         alt={satu("sertifikasi", 3).gambar_alt}
                         width="40"
@@ -688,13 +691,13 @@ export default function Certificate() {
                     </div>
 
                     <h3 className="text-xl font-bold text-accentThrd">
-                      {satu("sertifikasi", 3).judul}
+                      {potongTeks(satu("sertifikasi", 3).judul, 40)}
                     </h3>
                   </div>
 
                   <div className="">
-                    <p className="text-sm font-medium text-quaternary lg:text-xs xl:text-sm">
-                      {satu("sertifikasi", 3).deskripsi}
+                    <p className="teks-kartu-sertifikat text-sm font-medium text-quaternary lg:text-xs xl:text-sm">
+                      {potongTeks(satu("sertifikasi", 3).deskripsi, 80)}
                     </p>
                   </div>
                 </div>

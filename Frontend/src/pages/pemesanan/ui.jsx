@@ -14,10 +14,10 @@ export function JudulHalaman({ langkah, metode }) {
   return (
     <header className="space-y-5 select-none">
       <div className="space-y-2">
-        <h1 className="text-3xl font-black text-primary sm:text-4xl lg:text-[44px]">
+        <h1 className="text-2xl leading-tight font-black text-primary sm:text-4xl lg:text-[44px]">
           Pemesanan Beras Organik
         </h1>
-        <p className="text-[15px] font-medium text-quaternary lg:text-[17.5px]">
+        <p className="text-sm leading-relaxed font-medium text-quaternary sm:text-[15px] lg:text-[17.5px]">
           Ikuti 4 langkah berikut sampai pesanan berhasil dikonfirmasi.
         </p>
       </div>
@@ -31,11 +31,11 @@ export function JudulHalaman({ langkah, metode }) {
               {i > 0 && (
                 <li
                   aria-hidden="true"
-                  className={`mx-2 h-1 min-w-3 flex-1 rounded-full sm:mx-4 ${capai ? "bg-primary" : "bg-slate-400"}`}
+                  className={`mx-1 h-1 min-w-2 flex-1 rounded-full sm:mx-4 sm:min-w-3 ${capai ? "bg-primary" : "bg-slate-400"}`}
                 />
               )}
               <li
-                className="flex items-center gap-2 sm:gap-3.5"
+                className="flex shrink-0 items-center gap-1 sm:gap-3.5"
                 aria-current={aktif ? "step" : undefined}
               >
                 <span
@@ -50,7 +50,7 @@ export function JudulHalaman({ langkah, metode }) {
                   {n}
                 </span>
                 <span
-                  className={`${aktif ? "inline" : "hidden"} text-base font-medium sm:inline lg:text-xl ${
+                  className={`${aktif ? "inline" : "hidden"} whitespace-nowrap text-xs font-medium sm:inline sm:text-base lg:text-xl ${
                     aktif
                       ? "text-side"
                       : capai

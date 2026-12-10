@@ -162,7 +162,7 @@ export default function Media() {
             )}
           </div>
           <Field label="Teks alternatif (opsional, diterapkan ke semua file)">
-            <Input value={alt} maxLength={255} disabled={mengunggah} onChange={(event) => setAlt(event.target.value)} placeholder="Contoh: Karung beras organik 5 kg" />
+            <Input value={alt} maxLength={250} disabled={mengunggah} onChange={(event) => setAlt(event.target.value)} placeholder="Contoh: Karung beras organik 5 kg" />
           </Field>
           <Button type="submit" disabled={mengunggah || berkas.length === 0}>
             {mengunggah ? "Mengunggah…" : `Unggah ${berkas.length || ""} gambar`}

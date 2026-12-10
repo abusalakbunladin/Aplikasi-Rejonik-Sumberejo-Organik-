@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "motion/react";
+import GambarKonten from "../components/GambarKonten.jsx";
 import { animate, stagger } from "animejs";
 import { useKonten } from "../../lib/konten.js";
 
@@ -271,7 +272,7 @@ export default function Advantages() {
                   }}
                   className="absolute right-0 z-2 hidden h-30 w-30 items-center justify-center rounded-sm lg:flex lg:scale-70 xl:scale-100"
                 >
-                  <motion.img
+                  <GambarKonten animated
                     variants={{
                       rest: { opacity: 0, scaleX: 0, scaleY: 1.5 },
                       hover: { opacity: 1, scaleX: 1, scaleY: 1 },
@@ -321,7 +322,7 @@ export default function Advantages() {
                     }}
                     className="absolute top-1/2 left-1/2 z-2 hidden h-49 w-49 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-side lg:flex"
                   >
-                    <img
+                    <GambarKonten
                       src={satu("keunggulan").gambar_url}
                       alt={satu("keunggulan").gambar_alt}
                       width="50"
@@ -331,7 +332,7 @@ export default function Advantages() {
                   <div className="h-full w-full p-5">
                     <div className="mb-5 flex items-center gap-5">
                       <div className="flex h-15 w-15 items-center justify-center rounded-full bg-side">
-                        <img
+                        <GambarKonten
                           src={satu("keunggulan").gambar_url}
                           alt={satu("keunggulan").gambar_alt}
                           width="40"
@@ -413,7 +414,7 @@ export default function Advantages() {
                   }}
                   className="absolute right-0 z-2 hidden h-30 w-30 items-center justify-center rounded-sm lg:flex lg:scale-70 xl:scale-100"
                 >
-                  <motion.img
+                  <GambarKonten animated
                     variants={{
                       rest: { opacity: 0, scaleX: 0, scaleY: 1.5 },
                       hover: { opacity: 1, scaleX: 1, scaleY: 1 },
@@ -463,7 +464,7 @@ export default function Advantages() {
                     }}
                     className="absolute top-1/2 left-1/2 z-2 hidden h-49 w-49 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-side lg:flex"
                   >
-                    <img
+                    <GambarKonten
                       src={satu("keunggulan", 1).gambar_url}
                       alt={satu("keunggulan", 1).gambar_alt}
                       width="50"
@@ -473,7 +474,7 @@ export default function Advantages() {
                   <div className="h-full w-full p-5">
                     <div className="mb-5 flex items-center gap-5">
                       <div className="flex h-15 w-15 items-center justify-center rounded-full bg-side">
-                        <img
+                        <GambarKonten
                           src={satu("keunggulan", 1).gambar_url}
                           alt={satu("keunggulan", 1).gambar_alt}
                           width="40"
@@ -555,7 +556,7 @@ export default function Advantages() {
                   }}
                   className="absolute right-0 z-2 hidden h-30 w-30 items-center justify-center rounded-sm lg:flex lg:scale-70 xl:scale-100"
                 >
-                  <motion.img
+                  <GambarKonten animated
                     variants={{
                       rest: { opacity: 0, scaleX: 0, scaleY: 1.5 },
                       hover: { opacity: 1, scaleX: 1, scaleY: 1 },
@@ -605,7 +606,7 @@ export default function Advantages() {
                     }}
                     className="absolute top-1/2 left-1/2 z-2 hidden h-49 w-49 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-side lg:flex"
                   >
-                    <img
+                    <GambarKonten
                       src={satu("keunggulan", 2).gambar_url}
                       alt={satu("keunggulan", 2).gambar_alt}
                       width="50"
@@ -615,7 +616,7 @@ export default function Advantages() {
                   <div className="h-full w-full p-5">
                     <div className="mb-5 flex items-center gap-5">
                       <div className="flex h-15 w-15 items-center justify-center rounded-full bg-side">
-                        <img
+                        <GambarKonten
                           src={satu("keunggulan", 2).gambar_url}
                           alt={satu("keunggulan", 2).gambar_alt}
                           width="40"
@@ -697,7 +698,7 @@ export default function Advantages() {
                   }}
                   className="absolute right-0 z-2 hidden h-30 w-30 items-center justify-center rounded-sm lg:flex lg:scale-70 xl:scale-100"
                 >
-                  <motion.img
+                  <GambarKonten animated
                     variants={{
                       rest: { opacity: 0, scaleX: 0, scaleY: 1.5 },
                       hover: { opacity: 1, scaleX: 1, scaleY: 1 },
@@ -747,7 +748,7 @@ export default function Advantages() {
                     }}
                     className="absolute top-1/2 left-1/2 z-2 hidden h-49 w-49 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-side lg:flex"
                   >
-                    <img
+                    <GambarKonten
                       src={satu("keunggulan", 3).gambar_url}
                       alt={satu("keunggulan", 3).gambar_alt}
                       width="50"
@@ -757,7 +758,7 @@ export default function Advantages() {
                   <div className="h-full w-full p-5">
                     <div className="mb-5 flex items-center gap-5">
                       <div className="flex h-15 w-15 items-center justify-center rounded-full bg-side">
-                        <img
+                        <GambarKonten
                           src={satu("keunggulan", 3).gambar_url}
                           alt={satu("keunggulan", 3).gambar_alt}
                           width="40"
@@ -839,7 +840,7 @@ export default function Advantages() {
                   }}
                   className="absolute right-0 z-2 hidden h-30 w-30 items-center justify-center rounded-sm lg:flex lg:scale-70 xl:scale-100"
                 >
-                  <motion.img
+                  <GambarKonten animated
                     variants={{
                       rest: { opacity: 0, scaleX: 0, scaleY: 1.5 },
                       hover: { opacity: 1, scaleX: 1, scaleY: 1 },
@@ -889,7 +890,7 @@ export default function Advantages() {
                     }}
                     className="absolute top-1/2 left-1/2 z-2 hidden h-49 w-49 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-side lg:flex"
                   >
-                    <img
+                    <GambarKonten
                       src={satu("keunggulan", 4).gambar_url}
                       alt={satu("keunggulan", 4).gambar_alt}
                       width="50"
@@ -899,7 +900,7 @@ export default function Advantages() {
                   <div className="h-full w-full p-5">
                     <div className="mb-5 flex items-center gap-5">
                       <div className="flex h-15 w-15 items-center justify-center rounded-full bg-side">
-                        <img
+                        <GambarKonten
                           src={satu("keunggulan", 4).gambar_url}
                           alt={satu("keunggulan", 4).gambar_alt}
                           width="40"
@@ -981,7 +982,7 @@ export default function Advantages() {
                   }}
                   className="absolute right-0 z-2 hidden h-30 w-30 items-center justify-center rounded-sm lg:flex lg:scale-70 xl:scale-100"
                 >
-                  <motion.img
+                  <GambarKonten animated
                     variants={{
                       rest: { opacity: 0, scaleX: 0, scaleY: 1.5 },
                       hover: { opacity: 1, scaleX: 1, scaleY: 1 },
@@ -1031,7 +1032,7 @@ export default function Advantages() {
                     }}
                     className="absolute top-1/2 left-1/2 z-2 hidden h-49 w-49 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-side lg:flex"
                   >
-                    <img
+                    <GambarKonten
                       src={satu("keunggulan", 5).gambar_url}
                       alt={satu("keunggulan", 5).gambar_alt}
                       width="50"
@@ -1041,7 +1042,7 @@ export default function Advantages() {
                   <div className="h-full w-full p-5">
                     <div className="mb-5 flex items-center gap-5">
                       <div className="flex h-15 w-15 items-center justify-center rounded-full bg-side">
-                        <img
+                        <GambarKonten
                           src={satu("keunggulan", 5).gambar_url}
                           alt={satu("keunggulan", 5).gambar_alt}
                           width="40"

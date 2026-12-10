@@ -51,7 +51,7 @@ bersihkanTokenLama();
 
 // signal (opsional): AbortSignal untuk membatalkan permintaan yang sudah tidak dibutuhkan (mis. filter laporan berganti).
 // Permintaan yang dibatalkan melempar galat bernama "AbortError"; pemanggil wajib mengabaikannya, bukan menampilkannya.
-async function request(path, { method = "GET", body, auth = true, isForm = false, signal, headers: tambahan } = {}) {
+async function request(path, { method = "GET", body, auth = true, isForm = false, signal, headers: tambahan, withHeaders = false } = {}) {
   const headers = { ...HEADER_CSRF, ...tambahan };
   let payload = body;
 
@@ -83,7 +83,7 @@ async function request(path, { method = "GET", body, auth = true, isForm = false
     window.dispatchEvent(new Event(LOGOUT_EVENT));
   }
 
-  if (res.status === 204) return null;
+  if (res.status === 204) return withHeaders ? { data: null, headers: res.headers } : null;
 
   // Balasan bisa bukan JSON (mis. halaman error 502 dari nginx), jadi jangan langsung JSON.parse.
   const teks = await res.text();
@@ -101,7 +101,7 @@ async function request(path, { method = "GET", body, auth = true, isForm = false
     throw new Error(pesanError(res.status, data, `Permintaan gagal (status ${res.status})`));
   }
   if (!bisaDibaca) throw new Error(PESAN_BALASAN_ANEH);
-  return data;
+  return withHeaders ? { data, headers: res.headers } : data;
 }
 
 // ---- Auth ----
@@ -203,6 +203,21 @@ export const deletePengemasanMassal = (ids, paksaSelisihStok = false) =>
 
 // ---- Order ----
 export const getOrders = () => request("/order");
+// Daftar pesanan bertahap dari server. Backend Tahap 2 mengirim total hasil melalui header X-Total-Count.
+export const getOrdersPage = ({ tahap, cari, limit = 20, offset = 0 } = {}) => {
+  const params = new URLSearchParams();
+  if (tahap && tahap !== "semua") params.set("tahap", tahap);
+  if (cari?.trim()) params.set("cari", cari.trim());
+  params.set("limit", String(limit));
+  params.set("offset", String(offset));
+  return request(`/order?${params.toString()}`, { withHeaders: true }).then(({ data, headers }) => {
+    const items = Array.isArray(data) ? data : [];
+    const totalHeader = headers.get("X-Total-Count");
+    return { items, total: totalHeader === null ? items.length : Number(totalHeader) };
+  });
+};
+// Ringkasan jumlah pesanan per tahap (tanpa memuat seluruh detail pesanan).
+export const getOrderRingkasan = () => request("/order/ringkasan");
 // Pesanan yang alamatnya sudah disetujui tetapi belum dibayar lebih dari batas pengingat (bawaan 24 jam), terlama dulu, dengan
 // tautan WhatsApp berisi teks pengingat. Bentuk: { jam_pengingat, jam_kedaluwarsa, daftar: [...] }.
 export const getPesananPerluDiingatkan = () => request("/order/perlu-diingatkan");
@@ -217,7 +232,7 @@ export const deleteOrder = (id) => request(`/order/${id}`, { method: "DELETE" })
 export const deleteOrders = (ids) => request("/order/hapus-massal", { method: "POST", body: { ids } });
 // Batalkan penjualan terverifikasi tanpa menghapus apa pun: menulis pembatalan bertanda negatif ke buku penjualan.
 // alasanKode: salah satu kode baku (barang_rusak, salah_kirim, pembeli_membatalkan, pembayaran_bermasalah, lainnya).
-// alasan = keterangan bebas (3-255 karakter): wajib bila tanpa kode atau "lainnya", selain itu boleh kosong (server memakai
+// alasan = keterangan bebas (3-250 karakter): wajib bila tanpa kode atau "lainnya", selain itu boleh kosong (server memakai
 // teks baku kodenya). kembalikanStok dikirim sebagai boolean eksplisit (true menambah stok varian sebesar jumlah pesanan)
 // dan disimpan server di buku penjualan sebagai stok_dikembalikan.
 export const batalkanPenjualan = (id, { alasanKode, alasan, kembalikanStok = false }) =>
@@ -374,7 +389,19 @@ export const hapusPesanKontak = (id) => request(`/pesan-kontak/${id}`, { method:
 export const getKonfigurasi = () => request("/konfigurasi", { auth: false });
 
 
-// ---- Privasi / anonimisasi data pembeli (P17; hanya pemilik, ditegakkan backend) ----
+// ---- Penanganan akun pembeli dan privasi (semua tindakan sensitif ditegakkan backend) ----
+export const getAkunPelanggan = ({ q = "", halaman = 1, batas = 50, status = "semua" } = {}) => {
+  const params = new URLSearchParams({ q, halaman: String(halaman), batas: String(batas), status });
+  return request(`/privasi/pelanggan?${params}`);
+};
+export const updateAkunPelanggan = (id, data) =>
+  request(`/privasi/pelanggan/${id}`, { method: "PUT", body: data });
+export const setStatusAkunPelanggan = (id, aktif) =>
+  request(`/privasi/pelanggan/${id}/status`, { method: "PATCH", body: { aktif } });
+export const pratinjauHapusAkunPelanggan = (id) =>
+  request(`/privasi/pelanggan/${id}/pratinjau-hapus`, { method: "POST" });
+export const hapusAkunPelanggan = (id, data) =>
+  request(`/privasi/pelanggan/${id}`, { method: "DELETE", body: data });
 export const pratinjauHapusDataPembeli = (data) =>
   request("/privasi/hapus-data-pembeli/pratinjau", { method: "POST", body: data });
 export const hapusDataPembeli = (data) =>

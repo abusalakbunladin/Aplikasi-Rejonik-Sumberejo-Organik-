@@ -12,7 +12,7 @@ import PilihDokumen from "../components/PilihDokumen.jsx";
 // di backend otomatis muncul di sini tanpa mengubah halaman ini.
 
 const URL_HALAMAN = { umum: "/", home: "/", produk: "/produk", keunggulan: "/keunggulan", sertifikasi: "/sertifikat", tentang: "/tentang", kontak: "/kontak", faq: "/FAQ" };
-const BATAS = { judul: 150, subjudul: 150, deskripsi: 5000 };
+const batasKolom = (kolom) => kolom.maks_panjang ?? (kolom.jenis === "teks_panjang" || kolom.jenis === "url" ? 250 : 80);
 const statistikBerandaTerkunci = (item) => item?.halaman === "home" && (item?.bagian ?? item?.nama) === "pencapaian";
 
 // ---------- konversi antara draft di formulir dan isi API ----------
@@ -85,16 +85,23 @@ function kelompokKolom(bagian) {
 // ---------- kolom formulir, termasuk pemilih gambar bersama ----------
 function KolomInput({ kolom, draft, setDraft, media, onUnggah, onUnggahDokumen }) {
   const nilai = bacaKolom(draft, kolom.nama);
+  const label = kolom.wajib ? kolom.label + " *" : kolom.label;
   const ubah = (v) => setDraft((d) => tulisKolom(d, kolom.nama, v));
-  const maks = BATAS[kolom.nama] ?? 2000;
+  const maks = batasKolom(kolom);
+  const jumlahKarakter = String(nilai ?? "").length;
+  const hitungKarakter = (
+    <span className={cx("self-end text-xs", jumlahKarakter > maks ? "text-red-600" : "text-quaternary/70")}>
+      {jumlahKarakter}/{maks} karakter
+    </span>
+  );
 
   if (kolom.jenis === "gambar") {
-    return <PilihGambar label={kolom.label} media={media} value={nilai} onChange={ubah} onUnggah={onUnggah} />;
+    return <PilihGambar label={label} media={media} value={nilai} onChange={ubah} onUnggah={onUnggah} />;
   }
   if (kolom.jenis === "dokumen") {
     return (
       <PilihDokumen
-        label={kolom.label}
+        label={label}
         value={nilai}
         dokumen={{ dokumen_url: draft.dokumen_url, dokumen_nama: draft.dokumen_nama, dokumen_mime: draft.dokumen_mime, dokumen_ukuran: draft.dokumen_ukuran }}
         onChange={(id, metadata) => setDraft((d) => ({
@@ -112,14 +119,16 @@ function KolomInput({ kolom, draft, setDraft, media, onUnggah, onUnggahDokumen }
     return (
       <div className="md:col-span-2">
         <Field label={kolom.label}>
-          <Textarea rows={4} maxLength={maks} value={nilai} onChange={(e) => ubah(e.target.value)} />
+          <Textarea rows={4} maxLength={maks} required={Boolean(kolom.wajib)} value={nilai} onChange={(e) => ubah(e.target.value)} />
+          {hitungKarakter}
         </Field>
       </div>
     );
   }
   return (
-    <Field label={kolom.label}>
-      <Input value={nilai} maxLength={maks} onChange={(e) => ubah(e.target.value)} placeholder={kolom.jenis === "url" ? "https://…" : undefined} />
+      <Field label={kolom.label}>
+        <Input value={nilai} maxLength={maks} required={Boolean(kolom.wajib)} onChange={(e) => ubah(e.target.value)} placeholder={kolom.jenis === "url" ? "https://…" : undefined} />
+        {hitungKarakter}
     </Field>
   );
 }
@@ -135,6 +144,25 @@ function ItemEditor({ bagian, item, media, nomor, total, buka, onToggle, onSimpa
 
 
   async function simpan() {
+    const terlaluPanjang = bagian.kolom.find((kolom) => {
+      if (!["teks", "teks_panjang", "url"].includes(kolom.jenis)) return false;
+      const nilai = String(bacaKolom(draft, kolom.nama) ?? "");
+      return nilai.length > batasKolom(kolom);
+    });
+    if (terlaluPanjang) {
+      const jumlah = String(bacaKolom(draft, terlaluPanjang.nama) ?? "").length;
+      setGalat(`${terlaluPanjang.label} maksimal ${batasKolom(terlaluPanjang)} karakter (saat ini ${jumlah}).`);
+      return;
+    }
+    const wajibKosong = bagian.kolom.filter((kolom) => {
+      if (!kolom.wajib) return false;
+      const nilai = bacaKolom(draft, kolom.nama);
+      return nilai == null || String(nilai).trim() === "";
+    });
+    if (wajibKosong.length) {
+      setGalat("Lengkapi kolom wajib: " + wajibKosong.map((kolom) => kolom.label).join(", ") + ".");
+      return;
+    }
     setSibuk(true);
     setGalat("");
     try {
@@ -214,6 +242,8 @@ function ItemEditor({ bagian, item, media, nomor, total, buka, onToggle, onSimpa
 // ---------- satu bagian halaman (kumpulan item) ----------
 function BagianKartu({ bagian, daftar, baru, media, terbuka, setTerbuka, aksi }) {
   const otomatis = statistikBerandaTerkunci(bagian);
+  const jumlahItem = daftar.length + baru.length;
+  const batasPenuh = Number.isInteger(bagian.maks) && jumlahItem >= bagian.maks;
 
   return (
     <section className="rounded-xl border border-quaternary/15 bg-neutral-50 p-4">
@@ -222,7 +252,14 @@ function BagianKartu({ bagian, daftar, baru, media, terbuka, setTerbuka, aksi })
           <h2 className="font-semibold text-primary">{bagian.label}</h2>
           {bagian.petunjuk && <p className="mt-0.5 text-xs text-quaternary">{bagian.petunjuk}</p>}
         </div>
-        {bagian.daftar && !otomatis && <Button type="button" variant="ghost" onClick={() => aksi.tambah(bagian)}>+ Tambah item</Button>}
+        {bagian.daftar && !otomatis && (
+          <div className="flex items-center gap-2">
+            {Number.isInteger(bagian.maks) && <span className="text-xs text-quaternary">{jumlahItem}/{bagian.maks}</span>}
+            <Button type="button" variant="ghost" disabled={batasPenuh} onClick={() => aksi.tambah(bagian)}>
+              {batasPenuh ? "Batas maksimal tercapai" : "+ Tambah item"}
+            </Button>
+          </div>
+        )}
       </div>
       <div className="space-y-3">
         {otomatis ? (

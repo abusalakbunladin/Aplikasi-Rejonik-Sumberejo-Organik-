@@ -19,15 +19,17 @@ export default function Dashboard() {
         // allSettled: satu API yang gagal tidak boleh menjatuhkan seluruh dashboard (dulu layar jadi putih).
         const hasil = await Promise.allSettled([
           api.getProduk(),
-          api.getOrders(),
+          api.getOrdersPage({ limit: 5 }),
+          api.getOrderRingkasan(),
           api.getLaporanPenjualan(),
         ]);
         if (batal) return;
-        const [produk, orders, penjualan] = hasil.map((h) => (h.status === "fulfilled" ? h.value : null));
+        const [produk, orders, ringkasanOrder, penjualan] = hasil.map((h) => (h.status === "fulfilled" ? h.value : null));
         const gagal = [
           ["produk", hasil[0]],
-          ["pesanan", hasil[1]],
-          ["penjualan", hasil[2]],
+          ["pesanan terbaru", hasil[1]],
+          ["ringkasan pesanan", hasil[2]],
+          ["penjualan", hasil[3]],
         ].filter(([, h]) => h.status === "rejected");
         if (gagal.length) {
           setError(`Sebagian data gagal dimuat (${gagal.map(([n]) => n).join(", ")}): ${gagal[0][1].reason?.message || "terjadi kesalahan"}`);
@@ -36,11 +38,11 @@ export default function Dashboard() {
         setRingkasan({
           totalProduk: produk ? produk.length : null,
           jumlahVarian: produk ? produk.reduce((total, p) => total + (p.varian?.length || 0), 0) : null,
-          menunggu: orders ? orders.filter((o) => tahapOrder(o) === "menunggu_alamat").length : null,
+          menunggu: ringkasanOrder ? ringkasanOrder.per_tahap?.menunggu_alamat ?? 0 : null,
           stokTerjual: penjualan ? penjualan.reduce((t, x) => t + x.total_terjual, 0) : null,
           totalPendapatan: penjualan ? penjualan.reduce((t, x) => t + x.total_pendapatan, 0) : null,
         });
-        setPesananTerbaru(orders ? orders.slice(0, 5) : []);
+        setPesananTerbaru(orders?.items || []);
       } catch (err) {
         if (!batal) setError(err.message || "Gagal memuat ringkasan.");
       } finally {

@@ -9,14 +9,15 @@ export default function Navbar() {
   const { satu } = useKonten("umum");
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isLg, setIsLg] = useState(false);
   const { status: statusPelanggan, pelanggan } = usePelanggan();
 
   const location = useLocation();
 
-  const lightBgPages = ["/kontak", "/tentang", "/FAQ"];
+  const lightBgPages = ["/kontak", "/tentang", "/FAQ", "/sertifikat"];
   const isLightBg = lightBgPages.includes(location.pathname);
 
-  const lightBtnPages = ["/FAQ"];
+  const lightBtnPages = ["/FAQ", "/masuk", "/akun"];
   const isLightBackGrnd = lightBtnPages.includes(location.pathname);
 
   const isWhiteBg = location.pathname.startsWith("/pesan");
@@ -49,6 +50,16 @@ export default function Navbar() {
 
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsLg(window.innerWidth <= 1280);
+    };
+
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   return (
@@ -147,7 +158,11 @@ export default function Navbar() {
                 );
               })}
 
-              <Link className="mx-auto w-fit" to={pelanggan ? "/akun" : "/masuk"} onClick={handleNavClick}>
+              <Link
+                className="mx-auto w-fit"
+                to={pelanggan ? "/akun" : "/masuk"}
+                onClick={handleNavClick}
+              >
                 <motion.button
                   className="relative w-full cursor-pointer overflow-hidden rounded-full border p-2 px-5 text-sm font-medium"
                   initial="closed"
@@ -179,7 +194,13 @@ export default function Navbar() {
                     },
                   }}
                 >
-                  {statusPelanggan === "memeriksa" ? "Memeriksa akun…" : pelanggan ? "Akun & Pesanan" : "Masuk / Daftar"}
+                  {statusPelanggan === "memeriksa"
+                    ? "Memeriksa akun…"
+                    : pelanggan
+                      ? "Akun & Pesanan"
+                      : isLg
+                        ? "Login"
+                        : "Masuk / Daftar"}
                   <motion.div
                     className="absolute top-0 left-1/2 -z-1 h-9 w-9 -translate-x-1/2 rounded-full"
                     variants={{
@@ -192,7 +213,7 @@ export default function Navbar() {
                         scale: 0,
                       },
                       scrolled: { backgroundColor: "#4AAB00", scale: 0 },
-                      hover: { scale: 3.4 },
+                      hover: { scale: 4 },
                     }}
                     transition={{
                       duration: 0.07,
@@ -360,7 +381,11 @@ export default function Navbar() {
               </motion.span>
             </Link>
 
-            <Link className="mx-auto mt-5 w-full" to={pelanggan ? "/akun" : "/masuk"} onClick={handleNavClick}>
+            <Link
+              className="mx-auto mt-5 w-full"
+              to={pelanggan ? "/akun" : "/masuk"}
+              onClick={handleNavClick}
+            >
               <motion.button
                 className="w-full cursor-pointer rounded-full border-2 p-2"
                 initial={{
@@ -374,7 +399,11 @@ export default function Navbar() {
                   borderColor: "#4D2E00",
                 }}
               >
-                {statusPelanggan === "memeriksa" ? "Memeriksa akun…" : pelanggan ? "Akun & Pesanan" : "Masuk / Daftar"}
+                {statusPelanggan === "memeriksa"
+                  ? "Memeriksa akun…"
+                  : pelanggan
+                    ? "Akun & Pesanan"
+                    : "Masuk / Daftar"}
               </motion.button>
             </Link>
           </motion.div>

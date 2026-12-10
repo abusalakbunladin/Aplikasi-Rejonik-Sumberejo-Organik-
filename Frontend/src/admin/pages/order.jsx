@@ -10,6 +10,7 @@ import { flattenVarian, formatRupiah, formatTanggal, tahapOrder, tabOrder } from
 
 // Urutan tab mengikuti alur pesanan: Menunggu Alamat -> Menunggu Pembayaran -> Dikonfirmasi (pembayaran terverifikasi).
 // Pesanan yang ditolak admin (alamat atau pembayaran) ikut di tab Dibatalkan; kartunya tetap berlabel Ditolak.
+const UKURAN_HALAMAN = 20;
 const TAB = [
   ["menunggu_alamat", "Menunggu Alamat"],
   ["menunggu_pembayaran", "Menunggu Pembayaran"],
@@ -32,8 +33,8 @@ const ALASAN_PEMBATALAN = [
 
 // Dialog "Batalkan penjualan": pilihan alasan (wajib), keterangan bebas, pilihan mengembalikan stok, dan penjelasan akibatnya.
 // Penjualan yang sudah diverifikasi tidak dihapus; pembatalannya dicatat sebagai baris negatif di buku penjualan pada tanggal
-// hari ini. Keterangan wajib (3-255 karakter) hanya untuk "Lainnya"; untuk pilihan lain boleh kosong, tetapi bila diisi
-// harus 3-255 karakter.
+// hari ini. Keterangan wajib (3-250 karakter) hanya untuk "Lainnya"; untuk pilihan lain boleh kosong, tetapi bila diisi
+// harus 3-250 karakter.
 function DialogBatalkanPenjualan({ order, onTutup, onKonfirmasi }) {
   const [alasanKode, setAlasanKode] = useState("");
   const [alasan, setAlasan] = useState("");
@@ -43,7 +44,7 @@ function DialogBatalkanPenjualan({ order, onTutup, onKonfirmasi }) {
   const kolomKode = useRef(null);
   const alasanBersih = alasan.trim();
   const keteranganWajib = alasanKode === "lainnya";
-  const keteranganValid = alasanBersih.length === 0 ? !keteranganWajib : alasanBersih.length >= 3 && alasanBersih.length <= 255;
+  const keteranganValid = alasanBersih.length === 0 ? !keteranganWajib : alasanBersih.length >= 3 && alasanBersih.length <= 250;
   const alasanValid = alasanKode !== "" && keteranganValid;
 
   async function kirim(e) {
@@ -100,7 +101,7 @@ function DialogBatalkanPenjualan({ order, onTutup, onKonfirmasi }) {
         </ul>
 
         <label className="mt-4 flex flex-col gap-1 text-sm">
-          <span className="font-medium text-accentThrd">Alasan pembatalan (wajib)</span>
+          <span className="font-medium text-accentThrd">Alasan pembatalan <span aria-hidden="true" className="text-red-600">*</span></span>
           <Select ref={kolomKode} value={alasanKode} onChange={(e) => setAlasanKode(e.target.value)} required>
             <option value="">— Pilih alasan —</option>
             {ALASAN_PEMBATALAN.map(([kode, label]) => (
@@ -111,16 +112,16 @@ function DialogBatalkanPenjualan({ order, onTutup, onKonfirmasi }) {
 
         <label className="mt-3 flex flex-col gap-1 text-sm">
           <span className="font-medium text-accentThrd">
-            Keterangan {keteranganWajib ? "(wajib untuk \"Lainnya\", 3–255 karakter)" : "(opsional, 3–255 karakter bila diisi)"}
+            Keterangan {keteranganWajib ? "(wajib untuk \"Lainnya\", 3–250 karakter)" : "(opsional, 3–250 karakter bila diisi)"}
           </span>
           <Textarea
             rows={3}
-            maxLength={255}
+            maxLength={250}
             value={alasan}
             onChange={(e) => setAlasan(e.target.value)}
             placeholder="Mis. pembeli minta pembatalan, barang rusak di perjalanan"
           />
-          <span className="text-xs text-quaternary/70">{alasan.length}/255</span>
+          <span className="text-xs text-quaternary/70">{alasan.length}/250</span>
         </label>
 
         <label className="mt-3 flex items-start gap-2 text-sm text-accentThrd">
@@ -346,11 +347,15 @@ function KartuOrder({ order, labelVarian, onUbah, onPembayaran, onBatalkanPenjua
 
 export default function Order() {
   const [rows, setRows] = useState([]);
+  const [ringkasanOrder, setRingkasanOrder] = useState(null);
   const [produkList, setProdukList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("menunggu_alamat");
   const [cari, setCari] = useState("");
+  const [cariServer, setCariServer] = useState("");
+  const [offset, setOffset] = useState(0);
+  const [totalHasil, setTotalHasil] = useState(0);
   const [menghapus, setMenghapus] = useState(false);
   const [info, setInfo] = useState("");
   const [galatHapus, setGalatHapus] = useState("");
@@ -363,22 +368,33 @@ export default function Order() {
   const daftarVarian = useMemo(() => flattenVarian(produkList), [produkList]);
   const labelVarian = (id) => daftarVarian.find((v) => v.id === id)?.label || `Varian #${id}`;
 
-  // Pemuatan pertama menampilkan "Memuat…"; refresh otomatis berikutnya berjalan diam-diam.
+  // Debounce pencarian agar tidak mengirim permintaan pada setiap ketukan tombol.
+  useEffect(() => {
+    const timer = window.setTimeout(() => { setOffset(0); setCariServer(cari.trim()); }, 300);
+    return () => window.clearTimeout(timer);
+  }, [cari]);
+
+  // Pemuatan pertama menampilkan "Memuat…"; refresh berikutnya hanya memuat halaman aktif.
   const muat = useCallback(async () => {
     const revisiSaatMulai = revisiDataRef.current;
     try {
-      const [orders, produk, ping] = await Promise.all([
-        api.getOrders(),
+      const [orders, produk, ringkasan, ping] = await Promise.all([
+        api.getOrdersPage({ tahap: filter, cari: cariServer, limit: UKURAN_HALAMAN, offset }),
         api.getProduk(),
+        api.getOrderRingkasan().then((data) => ({ data }), (err) => ({ err })),
         api.getPesananPerluDiingatkan().then(
           (data) => ({ data }),
           (err) => ({ err }),
         ),
       ]);
       if (!terpasangRef.current || revisiSaatMulai !== revisiDataRef.current) return;
-      setRows([...orders].sort((a, b) => b.id - a.id));
+      setRows(orders.items || []);
+      setTotalHasil(orders.total);
       setProdukList(produk);
       setError("");
+      // Bila endpoint ringkasan gagal (mis. backend belum diperbarui), daftar tetap berfungsi
+      // dan hitungan tab sementara dihitung dari data pesanan yang sudah dimuat.
+      setRingkasanOrder(ringkasan.err ? null : ringkasan.data);
       if (ping.err) setGalatPengingat(ping.err.message || "terjadi kesalahan");
       else {
         setPengingat(ping.data);
@@ -391,7 +407,7 @@ export default function Order() {
     } finally {
       if (terpasangRef.current && revisiSaatMulai === revisiDataRef.current) setLoading(false);
     }
-  }, []);
+  }, [filter, cariServer, offset]);
 
   useEffect(() => {
     terpasangRef.current = true;
@@ -408,28 +424,33 @@ export default function Order() {
     const terbaru = await api.confirmPayment(id, status);
     revisiDataRef.current += 1;
     setRows((sebelumnya) => sebelumnya.map((o) => (o.id === id ? { ...o, ...terbaru } : o)));
+    await muat();
     // Dibayar atau ditolak: pesanan tidak lagi menunggu pembayaran, jadi keluar dari daftar pengingat tanpa menunggu polling.
     setPengingat((p) => (p ? { ...p, daftar: p.daftar.filter((x) => x.id !== id) } : p));
     return terbaru;
-  }, []);
+  }, [muat]);
 
   // Batalkan penjualan terverifikasi (alasan wajib). Respons server langsung dipakai memperbarui kartu.
   const batalkanPenjualan = useCallback(async (id, data) => {
     const terbaru = await api.batalkanPenjualan(id, data);
     revisiDataRef.current += 1;
     setRows((sebelumnya) => sebelumnya.map((o) => (o.id === id ? { ...o, ...terbaru } : o)));
+    await muat();
     return terbaru;
-  }, []);
+  }, [muat]);
 
-  const jumlah = (k) => (k === "semua" ? rows.length : rows.filter((r) => tabOrder(r) === k).length);
-  const kata = cari.trim().toLowerCase();
-  const tampil = (filter === "semua" ? rows : rows.filter((r) => tabOrder(r) === filter)).filter(
-    (r) =>
-      !kata ||
-      String(r.id) === kata.replace(/^#/, "") ||
-      (r.nama_pembeli || "").toLowerCase().includes(kata) ||
-      (r.no_telepon || "").replace(/\D/g, "").includes(kata.replace(/\D/g, "") || "\u0000"),
-  );
+  const jumlah = (k) => {
+    if (!ringkasanOrder) return k === "semua" ? rows.length : rows.filter((r) => tabOrder(r) === k).length;
+    const perTahap = ringkasanOrder.per_tahap || {};
+    if (k === "semua") return ringkasanOrder.total ?? rows.length;
+    if (k === "dibatalkan") return (perTahap.dibatalkan || 0) + (perTahap.ditolak || 0);
+    return perTahap[k] ?? 0;
+  };
+  // Filter tahap dan pencarian dikerjakan backend; rows hanya berisi satu halaman hasil.
+  const kata = cariServer.toLowerCase();
+  const tampil = rows;
+  const halamanAktif = Math.floor(offset / UKURAN_HALAMAN) + 1;
+  const jumlahHalaman = Math.max(1, Math.ceil(totalHasil / UKURAN_HALAMAN));
 
   // Pesanan dengan pembayaran terverifikasi (penjualan) tidak pernah ikut dihapus: server melewatinya, dan di sini pun
   // dikecualikan dari daftar. Mengoreksinya lewat Batalkan penjualan di kartu masing-masing.
@@ -478,6 +499,7 @@ export default function Order() {
   // yang ada mencocokkan `#N` juga ke nomor telepon yang memuat angka N, jadi akan menampilkan pesanan lain.
   const bukaTabPembayaran = () => {
     setFilter("menunggu_pembayaran");
+    setOffset(0);
     setCari("");
   };
 
@@ -489,7 +511,7 @@ export default function Order() {
           <button
             key={k}
             type="button"
-            onClick={() => setFilter(k)}
+            onClick={() => { setFilter(k); setOffset(0); }}
             className={`min-h-11 rounded-full px-4 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary ${
               filter === k ? "bg-primary text-white" : "border border-quaternary/20 bg-white text-accentThrd"
             }`}
@@ -512,7 +534,7 @@ export default function Order() {
       {!loading && !error && tampil.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-quaternary">
           <span>
-            {tampil.length} pesanan {kata ? "cocok dengan pencarian" : "di tab ini"}
+            {totalHasil} pesanan {kata ? "cocok dengan pencarian" : "di tab ini"} · menampilkan {tampil.length}
             {terlindungi > 0 && ` · ${terlindungi} dengan pembayaran terverifikasi tidak bisa dihapus (gunakan Batalkan penjualan)`}
           </span>
           {dapatDihapus.length > 0 && (
@@ -553,6 +575,15 @@ export default function Order() {
           }}
         />
       ))}
+      {!loading && !error && totalHasil > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-quaternary/15 pt-4">
+          <span className="text-sm text-quaternary">Halaman {halamanAktif} dari {jumlahHalaman}</span>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setOffset(Math.max(0, offset - UKURAN_HALAMAN))} disabled={offset === 0 || loading} className="rounded-lg border border-quaternary/20 px-3 py-2 text-sm disabled:opacity-40">Sebelumnya</button>
+            <button type="button" onClick={() => setOffset(offset + UKURAN_HALAMAN)} disabled={offset + UKURAN_HALAMAN >= totalHasil || loading} className="rounded-lg border border-quaternary/20 px-3 py-2 text-sm disabled:opacity-40">Berikutnya</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

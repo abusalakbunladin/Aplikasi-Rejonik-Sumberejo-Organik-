@@ -15,19 +15,7 @@ const kartu = "rounded-sm border-2 border-accentThrd bg-tertiary";
 function GambarProdukPesan({ sumber, alt }) {
   const [tahap, setTahap] = useState(0);
   const src = sumberGambarPadaTahap(sumber, tahap);
-  if (!src) {
-    return (
-      <div
-        role="img"
-        aria-label={
-          alt ? `Gambar ${alt} tidak tersedia` : "Gambar produk tidak tersedia"
-        }
-        className="grid aspect-square w-full place-items-center rounded-md bg-[#f3f5ee] px-4 text-center text-sm font-medium text-accentThrd lg:max-w-60"
-      >
-        Gambar produk tidak tersedia
-      </div>
-    );
-  }
+  if (!src) return null;
   return (
     <img
       src={src}
@@ -37,7 +25,7 @@ function GambarProdukPesan({ sumber, alt }) {
       loading="lazy"
       decoding="async"
       onError={() => setTahap((sebelumnya) => sebelumnya + 1)}
-      className="aspect-square max-h-60 w-full rounded-md bg-white object-cover xl:max-w-60"
+      className="aspect-square max-h-60 w-full rounded-md object-cover xl:max-w-60"
     />
   );
 }

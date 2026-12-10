@@ -3,7 +3,7 @@ export function daftarSumberGambar(...sumber) {
   return [...new Set(sumber.filter((url) => typeof url === "string" && url.trim()).map((url) => url.trim()))];
 }
 
-// Mengembalikan null setelah seluruh sumber gagal; komponen dapat menampilkan placeholder yang konsisten.
+// Mengembalikan null setelah seluruh sumber gagal; komponen menghilangkan gambar tanpa placeholder.
 export function sumberGambarPadaTahap(sumber, tahap = 0) {
   if (!Array.isArray(sumber) || !Number.isInteger(tahap) || tahap < 0) return null;
   return sumber[tahap] ?? null;

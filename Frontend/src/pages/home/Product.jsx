@@ -9,46 +9,7 @@ import { useMedia } from "../../lib/useMedia.js";
 import { bukaPesan } from "./bukaPesan.js";
 import { mulaiPollingTerlihat } from "../../lib/polling.js";
 import KatalogGeser from "../components/katalog-geser.jsx";
-
-function GambarProduk({ src, cadangan, alt, className = "" }) {
-  const [tahap, setTahap] = useState(0);
-  const sumberUtama = src || cadangan || null;
-  const adaCadanganBerbeda = Boolean(src && cadangan && src !== cadangan);
-  const sumber =
-    tahap === 0
-      ? sumberUtama
-      : tahap === 1 && adaCadanganBerbeda
-        ? cadangan
-        : null;
-  const saatGagal = () => setTahap((sebelumnya) => Math.min(sebelumnya + 1, 2));
-
-  if (!sumber) {
-    return (
-      <div
-        className={`flex items-center justify-center rounded-sm bg-slate-100 px-4 text-center text-xs font-medium text-slate-500 ${className}`}
-        role="img"
-        aria-label={
-          alt ? `Gambar ${alt} tidak tersedia` : "Gambar produk tidak tersedia"
-        }
-      >
-        Gambar produk tidak tersedia
-      </div>
-    );
-  }
-
-  return (
-    <img
-      src={sumber}
-      alt={alt || "Foto produk"}
-      loading="lazy"
-      decoding="async"
-      width="640"
-      height="400"
-      onError={saatGagal}
-      className={className}
-    />
-  );
-}
+import GambarProduk from "../components/GambarProduk.jsx";
 
 // Product //
 export default function Product() {
@@ -58,8 +19,17 @@ export default function Product() {
     let batal = false;
     const muatUnggulan = async () => {
       try {
-        const data = await api("/produk/unggulan");
+        let data = await api("/produk/unggulan");
         if (batal || !Array.isArray(data)) return;
+        if (data.length === 0) {
+          const katalog = await api("/produk");
+          if (batal || !Array.isArray(katalog)) return;
+          data = katalog
+            .filter((produk) =>
+              produk?.varian?.some((varian) => Number(varian?.stok) > 0),
+            )
+            .slice(0, 3);
+        }
         const unik = unikkanProdukUnggulan(data);
         setProdukBeranda(
           unik
@@ -416,9 +386,12 @@ export default function Product() {
               )}
 
               {produkBeranda.length === 0 && (
-                <p className="w-full text-center text-sm text-quaternary">
-                  Produk unggulan akan tampil setelah terdapat pesanan yang
-                  pembayarannya dikonfirmasi.
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className="w-full text-center text-sm text-quaternary"
+                >
+                  Belum ada produk dengan stok yang tersedia saat ini.
                 </p>
               )}
 

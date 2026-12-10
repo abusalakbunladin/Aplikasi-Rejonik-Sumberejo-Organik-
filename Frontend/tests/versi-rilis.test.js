@@ -32,5 +32,5 @@ test("versi backend, frontend, README, dan CHANGELOG tetap seragam", () => {
     versiBackendChangelog,
     versiFrontendChangelog,
   ];
-  assert.deepEqual([...new Set(semuaVersi)], ["1.2.9"]);
+  assert.deepEqual([...new Set(semuaVersi)], ["1.2.10"]);
 });

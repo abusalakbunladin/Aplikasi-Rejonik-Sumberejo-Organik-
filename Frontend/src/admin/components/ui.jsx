@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { Children, isValidElement, useCallback, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { cx, formatPersenAngka } from "../utils.js";
 
@@ -19,10 +19,20 @@ export function FormPanel({ title, open, onToggle, children }) {
   );
 }
 
-export function Field({ label, children }) {
+function adaKolomWajib(children) {
+  return Children.toArray(children).some((anak) => {
+    if (!isValidElement(anak)) return false;
+    return Boolean(anak.props.required) || adaKolomWajib(anak.props.children);
+  });
+}
+
+export function Field({ label, children, required = adaKolomWajib(children) }) {
   return (
     <label className="flex flex-col gap-1 text-sm">
-      <span className="font-medium text-accentThrd">{label}</span>
+      <span className="font-medium text-accentThrd">
+        {label}
+        {required && <><span aria-hidden="true" className="ml-1 text-red-600">*</span><span className="sr-only">, wajib diisi</span></>}
+      </span>
       {children}
     </label>
   );

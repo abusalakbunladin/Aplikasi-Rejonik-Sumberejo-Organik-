@@ -117,7 +117,7 @@
   }
 
   .katalog-jalur:not(.katalog-jalur--beranda) {
-    padding: 1rem calc(var(--kg-sisi) + var(--kg-tonjol)) 0.25rem var(--kg-sisi);
+    padding: 0rem calc(var(--kg-sisi) + var(--kg-tonjol)) 1rem var(--kg-sisi);
   }
 
   .katalog-kartu:not(.katalog-kartu-beranda) {

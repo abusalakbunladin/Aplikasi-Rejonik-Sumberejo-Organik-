@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { Children, isValidElement, useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 import Ikon from "./ikon.jsx";
@@ -12,11 +12,19 @@ import { useKontak } from "../../lib/konten.js";
 const input =
   "w-full rounded-md border-2 border-primary bg-white px-2 text-sm text-accentThrd outline-none placeholder:text-slate-500 focus:ring-4 focus:ring-[#1e4800]/15 read-only:bg-[#fbfbf9] disabled:bg-[#fbfbf9] disabled:opacity-70 disabled:cursor-not-allowed disabled:grayscale p-2";
 
-function Medan({ label, petunjuk, className = "", children }) {
+function adaInputWajib(children) {
+  return Children.toArray(children).some((anak) => {
+    if (!isValidElement(anak)) return false;
+    return Boolean(anak.props.required) || adaInputWajib(anak.props.children);
+  });
+}
+
+function Medan({ label, petunjuk, className = "", children, required = adaInputWajib(children) }) {
   return (
     <label className={`flex min-w-0 flex-col gap-2 ${className}`}>
       <span className="flex items-center gap-2 text-base font-semibold text-accentThrd">
         {label}
+        {required && <><span aria-hidden="true" className="text-red-600">*</span><span className="sr-only">, wajib diisi</span></>}
         {petunjuk && (
           <span
             title={petunjuk}
@@ -224,23 +232,23 @@ export default function LangkahData({
         </motion.div>
       </motion.button>
 
-      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_460px] xl:gap-12 2xl:grid-cols-[minmax(0,1fr)_594px]">
-        <div className="relative h-fit w-fit">
+      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(20rem,0.85fr)] lg:gap-8 xl:grid-cols-[minmax(0,1.1fr)_minmax(24rem,0.9fr)] xl:gap-10">
+        <div className="relative h-fit w-full min-w-0">
           <form
             onSubmit={(e) => {
               e.preventDefault();
               onKirim();
             }}
-            className={`relative z-1 flex flex-col gap-4 rounded-sm border-2 bg-tertiary p-4 shadow-[0_10px_15px_rgba(0,0,0,0.04)] select-none ${terkunci ? "border-slate-700" : "border-accentThrd"}`}
+            className={`relative z-1 flex w-full min-w-0 flex-col gap-4 rounded-sm border-2 bg-tertiary p-3 shadow-[0_10px_15px_rgba(0,0,0,0.04)] select-none sm:p-4 ${terkunci ? "border-slate-700" : "border-accentThrd"}`}
           >
             <div className="space-y-2">
-              <h2 className="w-fit rounded-lg bg-primary p-2 px-4 text-2xl font-semibold text-white sm:text-3xl">
+              <h2 className="w-fit max-w-full rounded-lg bg-primary p-2 px-3 text-xl leading-snug font-semibold text-white sm:px-4 sm:text-2xl lg:text-3xl">
                 {" "}
                 {kirim
                   ? "Konfirmasi Alamat Pengiriman"
                   : "Konfirmasi Pengambilan"}
               </h2>
-              <p className="text-[15px] font-semibold text-accentThrd">
+              <p className="text-sm leading-relaxed font-semibold text-accentThrd sm:text-[15px]">
                 {kirim
                   ? "Data ini akan digunakan untuk proses pengiriman. Pastikan semuanya benar sebelum melanjutkan."
                   : "Silakan isi identitas pengambil. Pesanan akan diambil di alamat kami."}
@@ -248,21 +256,58 @@ export default function LangkahData({
             </div>
 
             {!terkunci && kirim && adaAlamatTersimpan && (
-              <fieldset className="space-y-3 rounded-md border border-primary/25 bg-white p-4">
-                <legend className="px-1 text-sm font-bold text-primary">Alamat pengiriman</legend>
-                <label className="flex cursor-pointer items-start gap-3 text-sm text-accentThrd">
-                  <input type="radio" name="alamat-pengiriman" checked={pakaiAlamatTersimpan} onChange={() => onPilihAlamatTersimpan(true)} className="mt-0.5 accent-[#1e4800]" />
-                  <span><span className="block font-semibold">Gunakan alamat utama akun</span><span className="mt-0.5 block text-xs text-[#68735f]">Alamat dari profil akan diisi otomatis.</span></span>
-                </label>
-                <label className="flex cursor-pointer items-start gap-3 text-sm text-accentThrd">
-                  <input type="radio" name="alamat-pengiriman" checked={!pakaiAlamatTersimpan} onChange={() => onPilihAlamatTersimpan(false)} className="mt-0.5 accent-[#1e4800]" />
-                  <span><span className="block font-semibold">Kirim ke alamat lain</span><span className="mt-0.5 block text-xs text-[#68735f]">Isi alamat khusus untuk pesanan ini; alamat profil tidak berubah.</span></span>
-                </label>
-              </fieldset>
+              <div
+                role="group"
+                aria-labelledby="pilih-alamat-pengiriman"
+                className="min-w-0 space-y-3 rounded-xl border border-primary/25 bg-white p-3 sm:p-4"
+              >
+                <h3
+                  id="pilih-alamat-pengiriman"
+                  className="text-sm leading-5 font-bold text-primary"
+                >
+                  Pilih alamat pengiriman
+                </h3>
+                <div className="grid min-w-0 gap-2 sm:grid-cols-2">
+                  <label className={`flex min-h-20 min-w-0 cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm text-accentThrd transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary ${pakaiAlamatTersimpan ? "border-primary bg-[#f3f9e8] ring-1 ring-primary/25" : "border-slate-200 bg-white hover:border-primary/50 hover:bg-[#fbfdf7]"}`}>
+                    <input
+                      type="radio"
+                      name="alamat-pengiriman"
+                      checked={pakaiAlamatTersimpan}
+                      onChange={() => onPilihAlamatTersimpan(true)}
+                      className="mt-1 size-4 shrink-0 accent-[#1e4800]"
+                    />
+                    <span className="min-w-0">
+                      <span className="block leading-snug font-semibold">
+                        Gunakan alamat utama akun
+                      </span>
+                      <span className="mt-1 block text-xs leading-relaxed text-[#68735f]">
+                        Pakai alamat yang tersimpan di profil pembeli.
+                      </span>
+                    </span>
+                  </label>
+                  <label className={`flex min-h-20 min-w-0 cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm text-accentThrd transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary ${!pakaiAlamatTersimpan ? "border-primary bg-[#f3f9e8] ring-1 ring-primary/25" : "border-slate-200 bg-white hover:border-primary/50 hover:bg-[#fbfdf7]"}`}>
+                    <input
+                      type="radio"
+                      name="alamat-pengiriman"
+                      checked={!pakaiAlamatTersimpan}
+                      onChange={() => onPilihAlamatTersimpan(false)}
+                      className="mt-1 size-4 shrink-0 accent-[#1e4800]"
+                    />
+                    <span className="min-w-0">
+                      <span className="block leading-snug font-semibold">
+                        Kirim ke alamat lain
+                      </span>
+                      <span className="mt-1 block text-xs leading-relaxed text-[#68735f]">
+                        Alamat ini hanya dipakai untuk pesanan sekarang.
+                      </span>
+                    </span>
+                  </label>
+                </div>
+              </div>
             )}
 
-            <div className="grid gap-6 md:grid-cols-2">
-              <Medan label="Nama Lengkap*">
+            <div className="grid min-w-0 gap-x-5 gap-y-4 md:grid-cols-2">
+              <Medan label="Nama Lengkap">
                 <input
                   required
                   disabled={terkunci}
@@ -276,7 +321,7 @@ export default function LangkahData({
                 />
               </Medan>
               {kirim && (
-                <Medan label="Nomor WhatsApp *">
+                <Medan label="Nomor WhatsApp">
                   <input
                     required
                     disabled={terkunci}
@@ -293,7 +338,7 @@ export default function LangkahData({
               )}
               {kirim && (
                 <>
-                  <Medan label="Provinsi*">
+                  <Medan label="Provinsi">
                     <span className="relative block">
                       <select
                         required
@@ -317,7 +362,7 @@ export default function LangkahData({
                       />
                     </span>
                   </Medan>
-                  <Medan label="Kota / Kabupaten *">
+                  <Medan label="Kota / Kabupaten">
                     <span className="relative block">
                       <select
                         required
@@ -343,7 +388,7 @@ export default function LangkahData({
                       />
                     </span>
                   </Medan>
-                  <Medan label="Kecamatan *">
+                  <Medan label="Kecamatan">
                     <span className="relative block">
                     <select
                       required
@@ -361,7 +406,7 @@ export default function LangkahData({
                     <Ikon nama="chevron-down" className="pointer-events-none absolute top-1/2 right-4.5 size-4.5 -translate-y-1/2 text-[#1e4800]" />
                     </span>
                   </Medan>
-                  <Medan label="Kode Pos *">
+                  <Medan label="Kode Pos">
                     <input
                       required
                       inputMode="numeric"
@@ -376,11 +421,11 @@ export default function LangkahData({
                       readOnly={terkunci}
                     />
                   </Medan>
-                  <Medan label="Nama Jalan*" className="md:col-span-2">
+                  <Medan label="Nama Jalan" className="md:col-span-2">
                     <input
                       required
                       disabled={terkunci || pakaiAlamatTersimpan}
-                      maxLength={255}
+                      maxLength={250}
                       placeholder="Nama Jalan"
                       className={input}
                       value={nilai.nama_jalan}
@@ -482,7 +527,7 @@ export default function LangkahData({
                   </div>
                 </div>
                 <div className="grid gap-6 md:grid-cols-2">
-                  <Medan label="Nomor WhatsApp *">
+                  <Medan label="Nomor WhatsApp">
                     <input
                       required
                       inputMode="tel"
@@ -511,7 +556,7 @@ export default function LangkahData({
               <textarea
                 rows={4}
                 disabled={terkunci || (kirim && pakaiAlamatTersimpan)}
-                maxLength={255}
+                maxLength={250}
                 placeholder={
                   kirim
                     ? "Contoh: Dari jalan utama Jl. Letjen Suprapto.........."
@@ -617,24 +662,24 @@ export default function LangkahData({
           <div className="absolute top-0 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary" />
         </div>
 
-        <aside className="relative h-fit w-full select-none lg:sticky lg:top-30 lg:max-w-150">
+        <aside className="relative h-fit w-full min-w-0 select-none lg:sticky lg:top-28">
           <div className="relative z-1 space-y-5 rounded-sm border-2 border-accentThrd bg-tertiary p-4">
             <div className="space-y-3">
               <span className="inline-flex rounded-full border border-side bg-white px-4 py-2 text-sm font-bold text-side">
                 {kirim ? "Pengiriman" : "Pengambilan"}
               </span>
-              <h2 className="w-fit rounded-lg bg-primary p-2 px-4 text-3xl font-semibold text-white sm:text-4xl">
+              <h2 className="w-fit max-w-full rounded-lg bg-primary p-2 px-3 text-2xl leading-tight font-semibold text-white sm:px-4 sm:text-3xl xl:text-4xl">
                 {kirim ? "Ringkasan Alamat" : "Ringkasan Pengambilan"}
               </h2>
             </div>
 
             <div className="space-y-3.5 rounded-md border-2 border-primary bg-white p-4">
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-lg font-bold text-accentThrd">
+              <div className="flex flex-wrap items-start justify-between gap-2 sm:items-center sm:gap-3">
+                <p className="min-w-0 text-base font-bold text-accentThrd sm:text-lg">
                   {kirim ? "Alamat pengiriman" : "Alamat pengambilan"}
                 </p>
                 <span
-                  className={`rounded-full border-2 px-3 py-1.5 text-xs font-bold ${kelasStatus}`}
+                  className={`max-w-full rounded-full border-2 px-3 py-1.5 text-center text-xs font-bold leading-snug ${kelasStatus}`}
                 >
                   {pil}
                 </span>
@@ -644,30 +689,30 @@ export default function LangkahData({
                 <table className="w-full table-fixed overflow-hidden rounded-md bg-[#ffe6c1] font-medium text-accentThrd">
                   <tbody className="text-xs">
                     <tr className="w-full outline-1 outline-accentThrd">
-                      <td className="w-40 border-r-2 p-1.5">
+                      <td className="w-24 border-r-2 p-1.5 sm:w-32">
                         <p>Nama: </p>
                       </td>
-                      <td className="p-1.5">
+                      <td className="break-words p-1.5">
                         {nilai.nama || (
                           <span className="text-slate-500">Nama penerima</span>
                         )}
                       </td>
                     </tr>
                     <tr className="w-full outline-1 outline-accentThrd">
-                      <td className="w-40 border-r-2 p-1.5">
+                      <td className="w-24 border-r-2 p-1.5 sm:w-32">
                         <p>Nomor: </p>
                       </td>
-                      <td className="p-1.5">
+                      <td className="break-words p-1.5">
                         {nilai.telp || (
                           <span className="text-slate-500">08xxxxxxxxxx</span>
                         )}
                       </td>
                     </tr>
                     <tr className="w-full outline-1 outline-accentThrd">
-                      <td className="w-40 border-r-2 p-1.5">
+                      <td className="w-24 border-r-2 p-1.5 sm:w-32">
                         <p>{kirim ? "Alamat" : "Alamat pengambilan"}: </p>
                       </td>
-                      <td className="p-1.5">
+                      <td className="break-words p-1.5">
                         {alamatRingkas.trim() ? (
                           alamatRingkas
                         ) : (
@@ -677,10 +722,10 @@ export default function LangkahData({
                     </tr>
                     {nilai.detail && (
                       <tr className="w-full outline-1 outline-accentThrd">
-                        <td className="w-40 border-r-2 p-1.5">
+                        <td className="w-24 border-r-2 p-1.5 sm:w-32">
                           <p>{kirim ? "Detail" : "Catatan"}:</p>
                         </td>
-                        <td className="p-1.5">{nilai.detail}</td>
+                        <td className="break-words p-1.5">{nilai.detail}</td>
                       </tr>
                     )}
                   </tbody>
@@ -689,21 +734,21 @@ export default function LangkahData({
             </div>
 
             <div className="space-y-3">
-              <div className="flex items-center justify-between gap-4 rounded-md border-2 border-primary bg-white p-4 text-xl">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-md border-2 border-primary bg-white p-3 text-base sm:p-4 sm:text-lg">
                 <p className="font-bold text-accentThrd">Subtotal</p>
-                <p className="font-bold text-primary">
+                <p className="ml-auto min-w-0 max-w-full break-words text-right font-bold text-primary">
                   {rp(order ? order.total : subtotal)}
                 </p>
               </div>
-              <div className="flex items-center justify-between gap-4 rounded-md border-2 border-primary bg-white p-4 text-xl">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-md border-2 border-primary bg-white p-3 text-base sm:p-4 sm:text-lg">
                 <p className="font-bold text-accentThrd">Pengiriman</p>
-                <p className="text-right font-bold text-primary">
+                <p className="ml-auto min-w-0 max-w-full break-words text-right font-bold text-primary">
                   {!kirim ? "Gratis" : ok ? rp(ongkir) : "Belum di Konfirmasi"}
                 </p>
               </div>
-              <div className="flex items-center justify-between gap-4 rounded-md border-2 border-primary bg-white p-4 text-xl">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-md border-2 border-primary bg-white p-3 text-base sm:p-4 sm:text-lg">
                 <p className="font-bold text-accentThrd">Total</p>
-                <p className="text-right font-bold text-primary">
+                <p className="ml-auto min-w-0 max-w-full break-words text-right font-bold text-primary">
                   {ok
                     ? rp((order?.total ?? 0) + ongkir)
                     : "Belum di konfirmasi"}

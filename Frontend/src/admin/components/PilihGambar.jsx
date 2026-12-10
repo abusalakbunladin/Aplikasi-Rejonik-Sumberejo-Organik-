@@ -247,7 +247,7 @@ export default function PilihGambar({ media = [], value = null, onChange, onUngg
               {unggahTerbuka && (
                 <div className="mt-2 grid gap-2 rounded-lg border border-slate-200 bg-white p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
                   <label className="block text-xs font-medium text-slate-700">Teks alternatif (alt)
-                    <input value={alt} onChange={(event) => setAlt(event.target.value)} maxLength={255} placeholder="Mis. Beras Original" className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                    <input value={alt} onChange={(event) => setAlt(event.target.value)} maxLength={250} placeholder="Mis. Beras Original" className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
                   </label>
                   <label className={`inline-flex cursor-pointer items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-secondary ${sibuk ? "pointer-events-none opacity-50" : ""}`}>
                     {sibuk ? "Mengunggah…" : "Pilih file…"}

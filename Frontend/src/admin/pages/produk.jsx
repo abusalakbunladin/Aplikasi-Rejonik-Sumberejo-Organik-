@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import * as api from "../api.js";
 import { Button, Field, FormPanel, Input, Select, Textarea } from "../components/ui.jsx";
 import { urlMedia } from "../../lib/apiBase.js";
-import { formatBerat, formatRupiah } from "../utils.js";
+import { cx, formatBerat, formatRupiah } from "../utils.js";
 import PilihGambar from "../components/PilihGambar.jsx";
 import ModalDasar from "../components/ModalDasar.jsx";
 import BarAksiFormulir from "../components/BarAksiFormulir.jsx";
+
+const MAKS_DESKRIPSI_PRODUK = 5000;
 
 export default function Produk() {
   const [produkList, setProdukList] = useState([]);
@@ -314,7 +316,8 @@ Stok yang tersisa ikut hilang bersama varian. Tindakan ini tidak dapat dibatalka
           </Field>
           <PilihGambar label="Gambar produk (opsional)" value={gambarIdProduk} onChange={(id) => setGambarIdProduk(id ?? "")} media={mediaList} onUnggah={unggahMedia} />
           <Field label="Deskripsi (opsional)">
-            <Textarea rows={2} maxLength={5000} value={deskripsiProduk} onChange={(e) => setDeskripsiProduk(e.target.value)} />
+            <Textarea rows={2} maxLength={MAKS_DESKRIPSI_PRODUK} value={deskripsiProduk} onChange={(e) => setDeskripsiProduk(e.target.value)} />
+            <span className="self-end text-xs text-quaternary/70">{deskripsiProduk.length}/{MAKS_DESKRIPSI_PRODUK} karakter</span>
           </Field>
           <div className="sm:col-span-2">
             <BarAksiFormulir galat={errorProduk}>
@@ -482,7 +485,10 @@ Stok yang tersisa ikut hilang bersama varian. Tindakan ini tidak dapat dibatalka
                   </Field>
                   <PilihGambar label="Gambar produk (opsional)" value={editGambar} onChange={(id) => setEditGambar(id ?? "")} media={mediaList} onUnggah={unggahMedia} />
                   <Field label="Deskripsi">
-                    <Textarea rows={2} maxLength={5000} value={editDeskripsi} onChange={(e) => setEditDeskripsi(e.target.value)} />
+                    <Textarea rows={2} maxLength={MAKS_DESKRIPSI_PRODUK} value={editDeskripsi} onChange={(e) => setEditDeskripsi(e.target.value)} />
+                    <span className={cx("self-end text-xs", editDeskripsi.length > MAKS_DESKRIPSI_PRODUK ? "text-red-600" : "text-quaternary/70")}>
+                      {editDeskripsi.length}/{MAKS_DESKRIPSI_PRODUK} karakter
+                    </span>
                   </Field>
                   <BarAksiFormulir galat={errorEditProduk} className="basis-full">
                     <Button type="submit" disabled={savingProduk}>
@@ -532,7 +538,7 @@ Stok yang tersisa ikut hilang bersama varian. Tindakan ini tidak dapat dibatalka
                   <tr className="bg-tertiary/20 text-accentThrd">
                     <th className="px-3 py-2 font-semibold">Pilih</th>
                     <th className="px-4 py-2 font-semibold">Berat</th>
-                    <th className="px-4 py-2 font-semibold">Harga</th>
+                    <th className="px-4 py-2 font-semibold">Harga <span aria-hidden="true" className="text-red-600">*</span></th>
                     <th className="px-4 py-2 font-semibold">Stok</th>
                     <th className="px-4 py-2" />
                   </tr>
@@ -604,3 +610,4 @@ Stok yang tersisa ikut hilang bersama varian. Tindakan ini tidak dapat dibatalka
     </div>
   );
 }
+

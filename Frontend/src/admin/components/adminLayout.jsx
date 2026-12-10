@@ -4,7 +4,7 @@ import * as api from "../api.js";
 import BatasGalat from "../../lib/BatasGalat.jsx";
 import { useAuth } from "../useAuth.js";
 import { mulaiPollingTerlihat } from "../../lib/polling.js";
-import { cx, tahapOrder } from "../utils.js";
+import { cx } from "../utils.js";
 
 const NAV_GROUPS = [
   {
@@ -48,9 +48,9 @@ const NAV_GROUPS = [
     items: [{ to: "/admin/laporan", label: "Laporan" }],
   },
   {
-    label: "Privasi",
+    label: "Penanganan Pembeli",
     ownerOnly: true,
-    items: [{ to: "/admin/privasi", label: "Hapus Data Pembeli" }],
+    items: [{ to: "/admin/penanganan-pembeli", label: "Pengatur Akun Pembeli" }],
   },
 ];
 
@@ -73,8 +73,8 @@ function useJumlahMenunggu() {
     let batal = false;
     const hentikanPolling = mulaiPollingTerlihat(async () => {
       try {
-        const orders = await api.getOrders();
-        if (!batal) setJumlah(orders.filter((o) => tahapOrder(o) === "menunggu_alamat").length);
+        const ringkasan = await api.getOrderRingkasan();
+        if (!batal) setJumlah(ringkasan.per_tahap?.menunggu_alamat ?? 0);
       } catch {
         /* kegagalan ditampilkan di halaman Pesanan, di sini cukup diabaikan */
       }

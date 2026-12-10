@@ -106,7 +106,7 @@ export default function FormulirKontak() {
     >
       <div>
         <label htmlFor="kontak-nama" className={label}>
-          {d.label_nama}
+          {d.label_nama} <span aria-hidden="true" className="text-red-600">*</span>
         </label>
         <input
           id="kontak-nama"
@@ -121,7 +121,7 @@ export default function FormulirKontak() {
       </div>
       <div>
         <label htmlFor="kontak-kontak" className={label}>
-          {d.label_kontak}
+          {d.label_kontak} <span aria-hidden="true" className="text-red-600">*</span>
         </label>
         <input
           id="kontak-kontak"
@@ -149,7 +149,7 @@ export default function FormulirKontak() {
       </div>
       <div>
         <label htmlFor="kontak-pesan" className={label}>
-          {d.label_pesan}
+          {d.label_pesan} <span aria-hidden="true" className="text-red-600">*</span>
         </label>
         <textarea
           id="kontak-pesan"
@@ -157,10 +157,11 @@ export default function FormulirKontak() {
           value={isi.pesan}
           onChange={ubah("pesan")}
           minLength={5}
-          maxLength={3000}
+          maxLength={250}
           required
           disabled={mengirim}
         />
+        <span className="mt-1 block text-right text-xs text-quaternary/70">{isi.pesan.length}/250 karakter</span>
       </div>
 
       {/* Kolom jebakan bot: tersembunyi dari manusia dan pembaca layar */}

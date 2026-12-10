@@ -221,7 +221,7 @@ export default function CekPesanan() {
 
           <form onSubmit={kirim} className="space-y-5 rounded-3xl border border-[#dce5d4] bg-white p-5 shadow-sm sm:p-8" aria-busy={memuat}>
             <div>
-              <label htmlFor="cek-no-telepon" className={label}>Nomor telepon / WhatsApp</label>
+              <label htmlFor="cek-no-telepon" className={label}>Nomor telepon / WhatsApp <span aria-hidden="true" className="text-red-600">*</span></label>
               <input
                 id="cek-no-telepon"
                 className={input}

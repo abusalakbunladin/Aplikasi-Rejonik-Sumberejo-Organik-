@@ -42,7 +42,7 @@ const Media = lazy(() => import("./admin/pages/media.jsx"));
 const Konten = lazy(() => import("./admin/pages/konten.jsx"));
 const PesanMasuk = lazy(() => import("./admin/pages/pesanMasuk.jsx"));
 const Laporan = lazy(() => import("./admin/pages/laporan.jsx"));
-const PrivasiAdmin = lazy(() => import("./admin/pages/privasi.jsx"));
+const PenangananPembeliAdmin = lazy(() => import("./admin/pages/privasi.jsx"));
 
 const Memuat = () => (
   <div
@@ -121,7 +121,9 @@ export default function App() {
                 <Route path="konten" element={<Konten />} />
                 <Route path="pesan-masuk" element={<PesanMasuk />} />
                 <Route path="laporan" element={<Laporan />} />
-                <Route path="privasi" element={<PrivasiAdmin />} />
+                <Route path="penanganan-pembeli" element={<PenangananPembeliAdmin />} />
+                <Route path="penanganan-user" element={<Navigate to="/admin/penanganan-pembeli" replace />} />
+                <Route path="privasi" element={<Navigate to="/admin/penanganan-pembeli" replace />} />
                 </Route>
               </Route>
 

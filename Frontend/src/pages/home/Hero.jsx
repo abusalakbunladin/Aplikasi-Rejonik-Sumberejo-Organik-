@@ -1,15 +1,15 @@
 import { Fragment, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import { animate, stagger } from "animejs";
 import { useKonten } from "../../lib/konten.js";
 import { api } from "../../lib/api.js";
 import { bukaPesan } from "./bukaPesan.js";
+import GambarProduk from "../components/GambarProduk.jsx";
 
 // Hero //
 export default function Hero() {
   const { satu } = useKonten("home");
-  const navigate = useNavigate();
   const heroRef = useRef(null);
   const [statistik, setStatistik] = useState(null);
 
@@ -159,11 +159,11 @@ export default function Hero() {
       >
         <div className="relative z-2 container mx-auto">
           <div className="w-full px-4">
-            <div className="flex flex-col md:mt-35 lg:mt-40 lg:flex-row lg:items-end lg:justify-between lg:gap-10 xl:gap-16">
-              <div className="mb-10 min-w-0 lg:flex-1 xl:mb-0">
+            <div className="flex flex-col md:mt-35 lg:mt-40 lg:flex-row lg:items-end lg:justify-center lg:gap-10 xl:gap-30">
+              <div className="mb-10 xl:mb-0">
                 <div className="flex flex-col">
                   <div className="relative">
-                    <div className="h-t-deco2 absolute top-0 -z-2 hidden h-60 w-40 -translate-x-30 -translate-y-20 scale-70 rounded-sm bg-white/20 lg:block xl:scale-100"></div>
+                    <div className="h-t-deco2 absolute top-0 -z-2 hidden h-60 w-40 -translate-x-30 -translate-y-20 scale-70 rounded-sm bg-white/20 xl:block xl:scale-100"></div>
 
                     <div className="mb-4 flex items-center gap-3">
                       <div className="h-t-deco h-13 w-1 rounded-lg bg-side lg:h-15 xl:h-20"></div>
@@ -179,9 +179,9 @@ export default function Hero() {
                       </div>
                     </div>
 
-                    <div className="h-main-deco absolute top-0 -z-1 hidden h-55 w-150 -translate-x-30 -translate-y-14 scale-70 rounded-sm bg-side/30 lg:block xl:-translate-x-10 xl:-translate-y-10 xl:scale-100"></div>
+                    <div className="h-main-deco absolute top-0 -z-1 hidden -translate-x-30 -translate-y-14 scale-70 rounded-sm bg-side/30 lg:block lg:h-75 lg:w-170 xl:h-55 xl:w-150 xl:-translate-x-10 xl:-translate-y-10 xl:scale-100"></div>
 
-                    <div className="h-t-deco2 absolute right-0 -z-2 hidden h-30 w-50 scale-70 rounded-sm bg-white/20 lg:block xl:scale-100"></div>
+                    <div className="h-t-deco2 absolute right-0 -z-2 hidden h-30 w-50 scale-70 rounded-sm bg-white/20 xl:block xl:scale-100"></div>
                   </div>
 
                   <p className="h-text mb-7 max-w-md text-xs font-medium text-white xl:text-base">
@@ -190,28 +190,27 @@ export default function Hero() {
                 </div>
 
                 <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-                  <motion.a
-                    href="/pesan"
-                    onClick={bukaPesan}
-                    className="order-btn relative min-h-11 cursor-pointer overflow-hidden rounded-full border bg-tertiary px-4 select-none"
-                    initial="rest"
-                    whileHover="hover"
-                    whileTap="tap"
-                    animate="rest"
-                    variants={{
-                      rest: {
-                        color: "#4D2E00",
-                        borderColor: "#4D2E00",
-                      },
-                      hover: {
-                        color: "#FFFFFF",
-                        borderColor: "#FFFFFF",
-                      },
-                      tap: {
-                        color: "#4D2E00",
-                        borderColor: "#4D2E00",
-                      },
-                    }}
+                  <a href="/pesan" onClick={bukaPesan}>
+                    <motion.button
+                      className="order-btn relative min-h-11 cursor-pointer overflow-hidden rounded-full border bg-tertiary px-4 select-none"
+                      initial="rest"
+                      whileHover="hover"
+                      whileTap="tap"
+                      animate="rest"
+                      variants={{
+                        rest: {
+                          color: "#4D2E00",
+                          borderColor: "#4D2E00",
+                        },
+                        hover: {
+                          color: "#FFFFFF",
+                          borderColor: "#FFFFFF",
+                        },
+                        tap: {
+                          color: "#4D2E00",
+                          borderColor: "#4D2E00",
+                        },
+                      }}
                     >
                       <span>{satu("hero").data.tombol}</span>
 
@@ -232,30 +231,30 @@ export default function Hero() {
                           duration: 0.1,
                         }}
                       />
-                  </motion.a>
+                    </motion.button>
+                  </a>
 
-                  <motion.button
-                    type="button"
-                    onClick={() => navigate("/cek-pesanan")}
-                    className="check-btn relative flex min-h-11 cursor-pointer items-center overflow-hidden rounded-full border bg-tertiary px-4 select-none"
-                    initial="rest"
-                    whileHover="hover"
-                    whileTap="tap"
-                    animate="rest"
-                    variants={{
-                      rest: {
-                        color: "#4D2E00",
-                        borderColor: "#4D2E00",
-                      },
-                      hover: {
-                        color: "#FFFFFF",
-                        borderColor: "#FFFFFF",
-                      },
-                      tap: {
-                        color: "#4D2E00",
-                        borderColor: "#4D2E00",
-                      },
-                    }}
+                  <Link to="/cek-pesanan" className="h-fit w-fit">
+                    <motion.button
+                      className="check-btn relative flex min-h-11 cursor-pointer items-center overflow-hidden rounded-full border bg-tertiary px-4 select-none"
+                      initial="rest"
+                      whileHover="hover"
+                      whileTap="tap"
+                      animate="rest"
+                      variants={{
+                        rest: {
+                          color: "#4D2E00",
+                          borderColor: "#4D2E00",
+                        },
+                        hover: {
+                          color: "#FFFFFF",
+                          borderColor: "#FFFFFF",
+                        },
+                        tap: {
+                          color: "#4D2E00",
+                          borderColor: "#4D2E00",
+                        },
+                      }}
                     >
                       <span className="relative z-1">
                         {satu("hero").data.tombol_cek || "Cek Pesanan"}
@@ -278,7 +277,8 @@ export default function Hero() {
                           duration: 0.1,
                         }}
                       />
-                  </motion.button>
+                    </motion.button>
+                  </Link>
                 </div>
               </div>
 
@@ -354,7 +354,7 @@ export default function Hero() {
             </div>
           </div>
         </div>
-        <img
+        <GambarProduk
           src={satu("hero").gambar_url}
           alt={satu("hero").gambar_alt}
           width="600"

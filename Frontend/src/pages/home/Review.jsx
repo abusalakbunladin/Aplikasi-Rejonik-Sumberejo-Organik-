@@ -2,10 +2,47 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "motion/react";
 import { animate, stagger } from "animejs";
 import { useKonten } from "../../lib/konten.js";
+import { potongTeks } from "../../lib/teks.js";
+
+function AvatarUlasan({ src, alt, nama }) {
+  const [sumberGagal, setSumberGagal] = useState("");
+  const sumber = typeof src === "string" ? src.trim() : "";
+  const inisial = String(nama || "Rejonik")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((bagian) => Array.from(bagian)[0])
+    .join("")
+    .toUpperCase();
+  const pakaiInisial = !sumber || sumberGagal === sumber;
+
+  return (
+    <div
+      className="grid h-15 w-15 shrink-0 place-items-center overflow-hidden rounded-full bg-primary text-lg font-bold text-white"
+      role={pakaiInisial ? "img" : undefined}
+      aria-label={pakaiInisial ? `Inisial ${nama || "Rejonik"}` : undefined}
+    >
+      {pakaiInisial ? (
+        <span aria-hidden="true">{inisial || "R"}</span>
+      ) : (
+        <img
+          src={sumber}
+          alt={alt || `Foto ${nama || "pelanggan"}`}
+          loading="lazy"
+          decoding="async"
+          onError={() => setSumberGagal(sumber)}
+          className="h-full w-full object-cover object-center"
+        />
+      )}
+    </div>
+  );
+}
 
 // Review //
 export default function Review() {
-  const { satu } = useKonten("home");
+  const { satu, daftar } = useKonten("home");
+  const ulasanBeranda = daftar("ulasan").slice(0, 3);
   const [isLg, setIsLg] = useState(false);
 
   useEffect(() => {
@@ -135,7 +172,7 @@ export default function Review() {
                 initial="rest"
                 whileHover={isLg ? "hover" : "rest"}
                 animate="rest"
-                className="r-content relative h-fit w-full max-w-[24rem] lg:opacity-0"
+                className="r-content relative h-fit w-full max-w-[24rem] lg:opacity-0" style={{ display: ulasanBeranda[0] ? undefined : "none" }}
               >
                 <motion.div
                   variants={{
@@ -408,16 +445,14 @@ export default function Review() {
                   <div className="mx-auto p-5">
                     <div className="mb-2">
                       <div className="mb-3 flex flex-row items-center gap-5 select-none">
-                        <div className="h-15 w-15 overflow-hidden rounded-full bg-side">
-                          <img
-                            src={satu("ulasan").gambar_url}
-                            alt={satu("ulasan").gambar_alt}
-                            className="object-cover object-center"
-                          />
-                        </div>
+                        <AvatarUlasan
+                          src={satu("ulasan").gambar_url}
+                          alt={satu("ulasan").gambar_alt}
+                          nama={satu("ulasan").judul}
+                        />
 
                         <h2 className="text-lg font-bold text-accentThrd">
-                          {satu("ulasan").judul}
+                          {potongTeks(satu("ulasan").judul, 35)}
                         </h2>
                       </div>
 
@@ -530,14 +565,14 @@ export default function Review() {
                         </div>
 
                         <p className="text-sm font-medium text-accentThrd">
-                          {satu("ulasan").subjudul}
+                          {potongTeks(satu("ulasan").subjudul, 20)}
                         </p>
                       </div>
                     </div>
 
                     <div className="max-w-sm select-none">
-                      <p className="text-sm font-medium text-accentThrd">
-                        {satu("ulasan").deskripsi}
+                      <p className="teks-kartu-ulasan text-sm font-medium text-accentThrd">
+                        {potongTeks(satu("ulasan").deskripsi, 100)}
                       </p>
                     </div>
                   </div>
@@ -586,7 +621,7 @@ export default function Review() {
                 initial="rest"
                 whileHover={isLg ? "hover" : "rest"}
                 animate="rest"
-                className="r-content relative h-fit w-full max-w-[24rem] lg:opacity-0"
+                className="r-content relative h-fit w-full max-w-[24rem] lg:opacity-0" style={{ display: ulasanBeranda[1] ? undefined : "none" }}
               >
                 <motion.div
                   variants={{
@@ -859,16 +894,14 @@ export default function Review() {
                   <div className="mx-auto p-5">
                     <div className="mb-2">
                       <div className="mb-3 flex flex-row items-center gap-5 select-none">
-                        <div className="h-15 w-15 overflow-hidden rounded-full bg-side">
-                          <img
-                            src={satu("ulasan", 1).gambar_url}
-                            alt={satu("ulasan", 1).gambar_alt}
-                            className="object-cover object-center"
-                          />
-                        </div>
+                        <AvatarUlasan
+                          src={satu("ulasan", 1).gambar_url}
+                          alt={satu("ulasan", 1).gambar_alt}
+                          nama={satu("ulasan", 1).judul}
+                        />
 
                         <h2 className="text-lg font-bold text-accentThrd">
-                          {satu("ulasan", 1).judul}
+                          {potongTeks(satu("ulasan", 1).judul, 35)}
                         </h2>
                       </div>
 
@@ -981,14 +1014,14 @@ export default function Review() {
                         </div>
 
                         <p className="text-sm font-medium text-accentThrd">
-                          {satu("ulasan", 1).subjudul}
+                          {potongTeks(satu("ulasan", 1).subjudul, 20)}
                         </p>
                       </div>
                     </div>
 
                     <div className="max-w-sm select-none">
-                      <p className="text-sm font-medium text-accentThrd">
-                        {satu("ulasan", 1).deskripsi}
+                      <p className="teks-kartu-ulasan text-sm font-medium text-accentThrd">
+                        {potongTeks(satu("ulasan", 1).deskripsi, 100)}
                       </p>
                     </div>
                   </div>
@@ -1037,7 +1070,7 @@ export default function Review() {
                 initial="rest"
                 whileHover={isLg ? "hover" : "rest"}
                 animate="rest"
-                className="r-content relative h-fit w-full max-w-[24rem] lg:opacity-0"
+                className="r-content relative h-fit w-full max-w-[24rem] lg:opacity-0" style={{ display: ulasanBeranda[2] ? undefined : "none" }}
               >
                 <motion.div
                   variants={{
@@ -1310,16 +1343,14 @@ export default function Review() {
                   <div className="mx-auto p-5">
                     <div className="mb-2">
                       <div className="mb-3 flex flex-row items-center gap-5 select-none">
-                        <div className="h-15 w-15 overflow-hidden rounded-full bg-side">
-                          <img
-                            src={satu("ulasan", 2).gambar_url}
-                            alt={satu("ulasan", 2).gambar_alt}
-                            className="object-cover object-center"
-                          />
-                        </div>
+                        <AvatarUlasan
+                          src={satu("ulasan", 2).gambar_url}
+                          alt={satu("ulasan", 2).gambar_alt}
+                          nama={satu("ulasan", 2).judul}
+                        />
 
                         <h2 className="text-lg font-bold text-accentThrd">
-                          {satu("ulasan", 2).judul}
+                          {potongTeks(satu("ulasan", 2).judul, 35)}
                         </h2>
                       </div>
 
@@ -1432,14 +1463,14 @@ export default function Review() {
                         </div>
 
                         <p className="text-sm font-medium text-accentThrd">
-                          {satu("ulasan", 2).subjudul}
+                          {potongTeks(satu("ulasan", 2).subjudul, 20)}
                         </p>
                       </div>
                     </div>
 
                     <div className="max-w-sm select-none">
-                      <p className="text-sm font-medium text-accentThrd">
-                        {satu("ulasan", 2).deskripsi}
+                      <p className="teks-kartu-ulasan text-sm font-medium text-accentThrd">
+                        {potongTeks(satu("ulasan", 2).deskripsi, 100)}
                       </p>
                     </div>
                   </div>

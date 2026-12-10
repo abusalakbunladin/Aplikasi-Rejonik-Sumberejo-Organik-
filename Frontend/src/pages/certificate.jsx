@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
+import GambarKonten from "./components/GambarKonten.jsx";
 import { animate } from "animejs";
 import Navbar from "./components/navbar.jsx";
 import Footer from "./components/footer.jsx";
@@ -9,6 +10,7 @@ import { useMedia } from "../lib/useMedia.js";
 import { pilihanUnduhanSertifikat, labelJenisDokumen } from "../lib/dokumen.js";
 import { formatUkuranMedia } from "../admin/components/mediaUtils.js";
 import { gulirKeElemenJikaPerlu } from "../lib/gulir.js";
+import { potongTeks } from "../lib/teks.js";
 
 export default function Certificate() {
   return (
@@ -362,9 +364,9 @@ function Why() {
               </div>
             </div>
 
-            <div className="flex flex-col items-center justify-center gap-7 lg:flex-row">
-              <div className="relative h-fit w-fit">
-                <div className="h-60 w-full max-w-xs rounded-sm border-2 border-accentThrd bg-tertiary p-5 select-none">
+            <div className="flex flex-col items-stretch justify-center gap-7 lg:flex-row">
+              <div className="relative h-fit w-full max-w-xs">
+                <div className="min-h-60 w-full rounded-sm border-2 border-accentThrd bg-tertiary p-5 select-none">
                   <div className="flex flex-col items-center justify-center gap-7">
                     <div className="flex flex-col items-center justify-center gap-5">
                       <div className="flex h-15 w-15 items-center justify-center rounded-full bg-side">
@@ -385,13 +387,13 @@ function Why() {
                         </svg>
                       </div>
 
-                      <h4 className="font-extrabold text-accentThrd">
+                      <h4 className="min-h-6 w-full text-center font-extrabold text-accentThrd">
                         {satu("alasan").judul}
                       </h4>
                     </div>
 
-                    <div className="max-w-xs text-center font-medium">
-                      <p className="text-sm text-quaternary">
+                    <div className="min-h-12 w-full max-w-xs text-center font-medium">
+                      <p className="break-words text-sm text-quaternary">
                         {satu("alasan").deskripsi}
                       </p>
                     </div>
@@ -401,8 +403,8 @@ function Why() {
                 <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary" />
               </div>
 
-              <div className="relative h-fit w-fit">
-                <div className="h-60 w-full max-w-xs rounded-sm border-2 border-accentThrd bg-tertiary p-5 select-none">
+              <div className="relative h-fit w-full max-w-xs">
+                <div className="min-h-60 w-full rounded-sm border-2 border-accentThrd bg-tertiary p-5 select-none">
                   <div className="flex flex-col items-center justify-center gap-7">
                     <div className="flex flex-col items-center justify-center gap-5">
                       <div className="flex h-15 w-15 items-center justify-center rounded-full bg-side">
@@ -423,13 +425,13 @@ function Why() {
                         </svg>
                       </div>
 
-                      <h4 className="font-extrabold text-accentThrd">
+                      <h4 className="min-h-6 w-full text-center font-extrabold text-accentThrd">
                         {satu("alasan", 1).judul}
                       </h4>
                     </div>
 
-                    <div className="max-w-xs text-center font-medium">
-                      <p className="text-sm text-quaternary">
+                    <div className="min-h-12 w-full max-w-xs text-center font-medium">
+                      <p className="break-words text-sm text-quaternary">
                         {satu("alasan", 1).deskripsi}
                       </p>
                     </div>
@@ -439,8 +441,8 @@ function Why() {
                 <div className="absolute top-0 -z-1 h-full w-full -translate-x-3 translate-y-3 rounded-sm bg-primary" />
               </div>
 
-              <div className="relative h-fit w-fit">
-                <div className="h-60 w-full max-w-xs rounded-sm border-2 border-accentThrd bg-tertiary p-5 select-none">
+              <div className="relative h-fit w-full max-w-xs">
+                <div className="min-h-60 w-full rounded-sm border-2 border-accentThrd bg-tertiary p-5 select-none">
                   <div className="flex flex-col items-center justify-center gap-7">
                     <div className="flex flex-col items-center justify-center gap-5">
                       <div className="flex h-15 w-15 items-center justify-center rounded-full bg-side">
@@ -461,13 +463,13 @@ function Why() {
                         </svg>
                       </div>
 
-                      <h4 className="font-extrabold text-accentThrd">
+                      <h4 className="min-h-6 w-full text-center font-extrabold text-accentThrd">
                         {satu("alasan", 2).judul}
                       </h4>
                     </div>
 
-                    <div className="max-w-xs text-center font-medium">
-                      <p className="text-sm text-quaternary">
+                    <div className="min-h-12 w-full max-w-xs text-center font-medium">
+                      <p className="break-words text-sm text-quaternary">
                         {satu("alasan", 2).deskripsi}
                       </p>
                     </div>
@@ -488,11 +490,11 @@ function Why() {
 // Certificate //
 function Content() {
   const { satu, daftar } = useKonten("sertifikasi");
-  const certificatesData = daftar("sertifikat").map((k) => ({
+  const certificatesData = daftar("sertifikat").slice(0, 4).map((k) => ({
     id: k.id,
-    title: k.judul,
+    title: potongTeks(k.judul, 40),
     icon: k.gambar_url,
-    description: k.deskripsi,
+    description: potongTeks(k.deskripsi, 80),
     noCert: k.data.no_sertifikat,
     expired: k.data.berlaku_hingga,
     lembaga: k.data.lembaga,
@@ -578,7 +580,7 @@ function Content() {
                 return (
                   <div key={cert.id} className="relative h-fit w-fit">
                     <motion.div
-                      className={`relative h-75 w-80 translate-x-3 -translate-y-3 overflow-hidden rounded-sm border-2 bg-tertiary p-5 transition ${isActive ? "border-primary" : "border-accentThrd"}`}
+                      className={`relative min-h-75 w-80 translate-x-3 -translate-y-3 overflow-hidden rounded-sm border-2 bg-tertiary p-5 transition ${isActive ? "border-primary" : "border-accentThrd"}`}
                       initial="not"
                       animate={isActive ? "active" : "not"}
                     >
@@ -587,7 +589,7 @@ function Content() {
                           <div
                             className={`flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2 border-accentThrd transition ${isActive ? "bg-white" : "bg-side"}`}
                           >
-                            <img src={cert.icon} alt={cert.title} />
+                            <GambarKonten src={cert.icon} alt={cert.title} />
                           </div>
 
                           <div className="flex flex-col gap-1">
@@ -598,7 +600,7 @@ function Content() {
                             </h3>
 
                             <p
-                              className={`text-xs font-medium transition ${isActive ? "text-white" : "text-quaternary"}`}
+                              className={`teks-kartu-sertifikat text-xs font-medium transition ${isActive ? "text-white" : "text-quaternary"}`}
                             >
                               {cert.description}
                             </p>
@@ -691,7 +693,7 @@ function Content() {
                   return (
                     <div key={cert.id} className="relative h-fit w-fit">
                       <motion.div
-                        className={`relative h-75 w-80 translate-x-3 -translate-y-3 overflow-hidden rounded-sm border-2 bg-tertiary p-5 transition ${isActive ? "border-primary" : "border-accentThrd"}`}
+                        className={`relative min-h-75 w-80 translate-x-3 -translate-y-3 overflow-hidden rounded-sm border-2 bg-tertiary p-5 transition ${isActive ? "border-primary" : "border-accentThrd"}`}
                         initial="not"
                         animate={isActive ? "active" : "not"}
                       >
@@ -700,7 +702,7 @@ function Content() {
                             <div
                               className={`flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2 border-accentThrd transition ${isActive ? "bg-white" : "bg-side"}`}
                             >
-                              <img src={cert.icon} alt={cert.title} />
+                              <GambarKonten src={cert.icon} alt={cert.title} />
                             </div>
 
                             <div className="flex flex-col gap-1">
@@ -711,7 +713,7 @@ function Content() {
                               </h3>
 
                               <p
-                                className={`text-xs font-medium transition ${isActive ? "text-white" : "text-quaternary"}`}
+                                className={`teks-kartu-sertifikat text-xs font-medium transition ${isActive ? "text-white" : "text-quaternary"}`}
                               >
                                 {cert.description}
                               </p>
@@ -880,7 +882,7 @@ function Content() {
 
                         <div className="flex w-full justify-center gap-10 rounded-md bg-white p-5 outline-2 outline-primary">
                           <div className="h-fit w-80 overflow-hidden rounded-md bg-tertiary p-2 outline-2 outline-accentThrd select-none">
-                            <img
+                            <GambarKonten
                               src={selectedCert.image}
                               alt={selectedCert.title}
                               className="rounded-md"

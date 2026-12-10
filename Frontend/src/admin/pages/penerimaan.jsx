@@ -143,7 +143,8 @@ export default function Penerimaan() {
 
           <div className="sm:col-span-2">
             <Field label="Catatan (opsional)">
-              <Textarea rows={1} value={catatan} onChange={(e) => setCatatan(e.target.value)} />
+              <Textarea rows={1} maxLength={250} value={catatan} onChange={(e) => setCatatan(e.target.value)} />
+              <span className="self-end text-xs text-quaternary/70">{catatan.length}/250 karakter</span>
             </Field>
           </div>
 
