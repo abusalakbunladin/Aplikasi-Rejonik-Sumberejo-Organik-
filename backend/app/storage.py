@@ -6,7 +6,9 @@ from pathlib import Path
 
 from fastapi import HTTPException, UploadFile
 
-UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR") or "uploads").resolve()
+_UPLOAD_DIR_ENV = os.getenv("UPLOAD_DIR")
+_UPLOAD_DIR_DEFAULT = Path(__file__).resolve().parent.parent / "uploads"
+UPLOAD_DIR = Path(_UPLOAD_DIR_ENV).resolve() if _UPLOAD_DIR_ENV else _UPLOAD_DIR_DEFAULT.resolve()
 URL_PREFIX = "/api/uploads"
 SVG_NS = "http://www.w3.org/2000/svg"
 SVG_TAGS = {
