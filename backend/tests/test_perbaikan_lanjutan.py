@@ -222,7 +222,7 @@ def test_konten_memakai_isi_bawaan_saat_database_mati(klien, monkeypatch):
     j = r.json()
     assert len(j) == total_item_bawaan() and all(x["id"] < 0 and x["aktif"] for x in j)
     hero = next(x for x in j if (x["halaman"], x["bagian"]) == ("home", "hero"))
-    assert hero["judul"] == "Sumberejo Organik" and hero["gambar_url"].endswith("/brand-beras.webp")
+    assert hero["judul"] == "Sumberejo Organik" and hero["gambar_url"].endswith("/beras-utama.png")
     assert {x["halaman"] for x in klien.get("/konten", params={"halaman": "home"}).json()} == {"home"}
 
 

@@ -66,7 +66,7 @@ def test_isi_awal_membuat_konten_dan_katalog(situs):
     produk = situs.get("/api/produk").json()
     assert {p["nama"] for p in produk} == {"Beras Original", "Beras Aromatik", "Beras Merah"}
     assert all(p["gambar_url"] and p["varian"][0]["harga"] == 35250 for p in produk)
-    assert situs.get(produk[0]["gambar_url"]).headers["content-type"] == "image/webp"
+    assert situs.get(produk[0]["gambar_url"]).headers["content-type"] == "image/png"
 
 
 def test_isi_awal_aman_diulang_dan_tidak_menimpa(klien, admin):

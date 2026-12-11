@@ -578,6 +578,16 @@ class OrderCreate(BaseModel):
             raise ValueError("Alamat lengkap wajib diisi untuk pengiriman")
         return self
 
+    @model_validator(mode="after")
+    def jumlah_per_varian_maksimal(self):
+        jumlah_per_varian: dict[int, int] = {}
+        for item in self.items:
+            jumlah_per_varian[item.produk_varian_id] = jumlah_per_varian.get(item.produk_varian_id, 0) + item.jumlah
+            if jumlah_per_varian[item.produk_varian_id] > MAKS_JUMLAH_ORDER:
+                batas_teks = f"{MAKS_JUMLAH_ORDER:,}".replace(",", ".")
+                raise ValueError(f"Maksimum {batas_teks} kemasan per varian dalam satu pesanan")
+        return self
+
 class OrderKonfirmasiUpdate(BaseModel):
     status_konfirmasi: Literal["dikonfirmasi", "ditolak"]
     ongkir: int = Field(0, ge=0, le=MAKS_ONGKIR, description="Ongkos kirim, isi 0 kalau pembeli ambil sendiri")
@@ -618,7 +628,7 @@ class OrderBatalkanPenjualan(BaseModel):
 
     @model_validator(mode="after")
     def lengkapi_alasan(self):
-        if not self.alasan:
+        if not self.alasan:  # kosong atau hanya spasi
             if self.alasan_kode is None:
                 raise ValueError("Alasan pembatalan wajib diisi (3-250 karakter)")
             if self.alasan_kode == "lainnya":
@@ -690,7 +700,7 @@ class PengingatPembayaranItem(BaseModel):
     id: int
     nama_pembeli: str
     metode: str
-    total_dibayar: int
+    total_dibayar: int  # subtotal produk + ongkir
     dibuat_pada: WaktuUTC
     # Waktu alamat disetujui. None = tidak tercatat (pesanan disetujui sebelum riwayat ada): `perlu_ditinjau` bernilai true,
     # pesanan ini TIDAK dikedaluwarsakan otomatis dan admin yang memutuskan. Dalam kasus itu `jam_menunggu` dihitung sejak
@@ -798,8 +808,8 @@ class LaporanStokRendah(BaseModel):
     """Satu varian pada laporan stok (`GET /api/laporan/stok-rendah`). Lima field pertama adalah bentuk LAMA (sebelum P10) dan tetap
     ada dengan arti yang sama; sisanya tambahan P10. Definisi: app/stok_laporan.py dan docs/PANDUAN.md bagian 7.12."""
 
-    id: int
-    nama: str
+    id: int  # id varian
+    nama: str  # nama produk
     berat: Kg
     stok: int  # stok siap jual (sudah dipotong pesanan yang belum dibayar)
     status: Literal["habis", "rendah", "aman"]  # habis: stok <= 0; rendah: stok <= batas; aman: selain itu (hanya dengan semua=true)

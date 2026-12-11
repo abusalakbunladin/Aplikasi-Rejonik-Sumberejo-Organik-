@@ -78,7 +78,7 @@
      "judul": "Sumberejo Organik",
      "subjudul": "Beras Organik Bersertifikat",
      "deskripsi": "Lorem ipsum dolor sit, amet consectetur adipisicing elit. Voluptates itaque veniam dolorem eius atque ipsum in aut consectetur amet eligendi.",
-     "gambar": "brand-beras.webp",
+     "gambar": "beras-utama.png",
      "data": {
       "tombol": "Pesan Sekarang",
       "judul_pencapaian": "Pencapaian"
@@ -204,32 +204,32 @@
     {
      "judul": "Organik",
      "deskripsi": "Beras organik bersertifikat yang ditanam dan diproses dengan perhatian pada mutu.",
-     "gambar": "advantages-organik.svg"
+     "gambar": "Organik.png"
     },
     {
      "judul": "Bebas Bahan Kimia",
      "deskripsi": "Budidaya menggunakan cara alami untuk menjaga kualitas beras dan lahan.",
-     "gambar": "advantages-bebas-kimia.svg"
+     "gambar": "Bebas-kimia.png"
     },
     {
      "judul": "Kemasan Higienis",
      "deskripsi": "Kemasan higienis membantu menjaga kebersihan beras hingga sampai ke rumah.",
-     "gambar": "advantages-higienis.webp"
+     "gambar": "Higienis.png"
     },
     {
      "judul": "Langsung Dari Petani",
      "deskripsi": "Beras berasal dari kemitraan petani lokal Sumberejo dengan proses terjaga.",
-     "gambar": "advantages-dari-petani.svg"
+     "gambar": "Dari-Petani.png"
     },
     {
      "judul": "Harga Terjangkau",
      "deskripsi": "Beras berkualitas dengan harga yang bersahabat untuk kebutuhan keluarga.",
-     "gambar": "advantages-terjangkau.svg"
+     "gambar": "Terjangkau.png"
     },
     {
      "judul": "Pengiriman Cepat",
      "deskripsi": "Pesanan dikemas rapi dan dikirim melalui layanan yang tersedia.",
-     "gambar": "advantages-pengiriman-cepat.svg"
+     "gambar": "Logo-Pengiriman-Cepat.png"
     }
    ]
   },
@@ -271,7 +271,7 @@
      "subjudul": "About Us",
      "judul": "Kelompok Tani Bahagia",
       "deskripsi": "Kelompok Tani Bahagia menghadirkan beras organik Rejonik dengan perhatian pada mutu dan kenyamanan keluarga.",
-     "gambar": "about-sawah.webp",
+     "gambar": "sawah.png",
      "data": {
       "label_sejarah": "Sejarah"
      }
@@ -344,23 +344,23 @@
     {
      "judul": "SNI",
      "deskripsi": "Sertifikasi mendukung mutu dan proses produk Rejonik.",
-     "gambar": "certificate-logo-sni.svg"
+     "gambar": "Logo_SNI.png"
     },
     {
      "judul": "Halal",
      "deskripsi": "Sertifikasi mendukung mutu dan proses produk Rejonik.",
-     "gambar": "certificate-halal-indonesia-logo.png"
+     "gambar": "Halal_Indonesia_Logo.png"
     },
     {
      "judul": "BPOM",
      "deskripsi": "Sertifikasi mendukung mutu dan proses produk Rejonik.",
-     "gambar": "certificate-bpom-logo.png",
-     "gambar2": "certificate-bpom-icon.png"
+     "gambar": "BPOM_Logo.png",
+     "gambar2": "BPOM_Icon.png"
     },
     {
      "judul": "LeSOS",
      "deskripsi": "Sertifikasi mendukung mutu dan proses produk Rejonik.",
-     "gambar": "certificate-lesos.png"
+     "gambar": "LeSOS.png"
     }
    ]
   },
@@ -423,19 +423,19 @@
      "judul": "Bocchi Guy",
      "subjudul": "31/02/2045",
      "deskripsi": "Berasnya pulen, bersih, dan cocok untuk hidangan keluarga. Pengiriman juga rapi.",
-     "gambar": "review-bocchiencok.png"
+     "gambar": "Asli_Pembeli.png"
     },
     {
      "judul": "Rio Guy",
      "subjudul": "31/02/2045",
      "deskripsi": "Berasnya pulen, bersih, dan cocok untuk hidangan keluarga. Pengiriman juga rapi.",
-     "gambar": "review-rio.png"
+     "gambar": "Foto-Review2.jpg"
     },
     {
      "judul": "Bocchi Guy",
      "subjudul": "31/02/2045",
      "deskripsi": "Berasnya pulen, bersih, dan cocok untuk hidangan keluarga. Pengiriman juga rapi.",
-     "gambar": "review-bocchiencok.png"
+     "gambar": "Foto-Review3.jpg"
     }
    ]
   },
@@ -487,7 +487,7 @@
      "subjudul": "100% Tersertifikasi Organik Indonesia",
      "judul": "Beras Sehat Penuh Berkah",
      "deskripsi": "Koleksi varian beras organik terbaik hasil keringat para petani mitra binaan di Desa Sumberejo. Tanpa Kimia, serat nutrisi alami, dikemas higienis untuk kesehatan keluarga Anda.",
-     "gambar": "brand-padi-geming.webp",
+     "gambar": "Padi-Matang.png",
      "data": {
       "baris2": "Langsung Dari Sawah",
       "baris3": "Sumberejo",
@@ -819,8 +819,8 @@
     {
      "subjudul": "Beras Organik Premium",
      "judul": "Nikmati di Setiap",
-     "gambar": "brand-sawah-senjah.webp",
-     "gambar2": "brand-wheat2.png",
+     "gambar": "sawah-senja.png",
+     "gambar2": "wheat2.png",
      "data": {
       "judul_baris2": "Suapannya"
      }
@@ -929,38 +929,38 @@
     {
      "judul": "100% Organik",
      "deskripsi": "Beras ditanam dengan pupuk alami dan diproses tanpa bahan kimia sintetis. Setiap tahap dijaga agar mutu dan rasa beras tetap baik.",
-     "gambar": "advantages-organik.svg",
-     "gambar2": "advantages-img-asli-organik.png"
+     "gambar": "Organik.png",
+     "gambar2": "Asli-Organik.png"
     },
     {
      "judul": "Tanpa Pestisida Kimia",
      "deskripsi": "Budidaya mengutamakan cara alami untuk mengendalikan hama. Langkah ini menjaga kualitas beras sekaligus mendukung kelestarian lahan.",
-     "gambar": "advantages-bebas-kimia.svg",
-     "gambar2": "advantages-img-tanpa-pestisida-kimia.webp"
+     "gambar": "Bebas-kimia.png",
+     "gambar2": "Tanpa-Pestisida-Kimia.png"
     },
     {
      "judul": "Kemasan Higienis",
      "deskripsi": "Kemasan tertutup membantu menjaga kebersihan, kesegaran, dan aroma beras selama penyimpanan serta pengiriman.",
-     "gambar": "advantages-higienis.webp",
-     "gambar2": "advantages-img-kemasan-higienis.webp"
+     "gambar": "Higienis.png",
+     "gambar2": "Kemasan-Higienis.png"
     },
     {
      "judul": "Langsung dari Petani",
      "deskripsi": "Beras berasal dari kemitraan petani lokal Sumberejo sehingga proses panen dan pasokan lebih mudah ditelusuri.",
-     "gambar": "advantages-dari-petani.svg",
-     "gambar2": "advantages-img-langsung-dari-petani.webp"
+     "gambar": "Dari-Petani.png",
+     "gambar2": "Langsung-dari-Petani.png"
     },
     {
      "judul": "Harga Terjangkau",
      "deskripsi": "Beras organik berkualitas tersedia dengan harga yang bersahabat untuk kebutuhan keluarga.",
-     "gambar": "advantages-terjangkau.svg",
-     "gambar2": "advantages-img-harga-terjangkau.webp"
+     "gambar": "Terjangkau.png",
+     "gambar2": "Harga-Terjangkau.png"
     },
     {
      "judul": "Pengiriman Cepat",
      "deskripsi": "Pesanan diproses, dikemas rapi, lalu dikirim dengan layanan yang tersedia ke alamat Anda.",
-     "gambar": "advantages-pengiriman-cepat.svg",
-     "gambar2": "advantages-img-pengiriman-cepat.webp"
+     "gambar": "Logo-Pengiriman-Cepat.png",
+     "gambar2": "Pengiriman-Cepat.png"
     }
    ]
   },
@@ -997,7 +997,7 @@
      "subjudul": "Sertifikasi Rejonik",
      "judul": "Sertifikasi & Jaminan Mutu",
      "deskripsi": "Setiap beras Rejonik telah melalui proses sertifikasi resmi dari Lembaga terpacaya untuk memastikan kualitas, keamanan, dan keaslian produk organik kami.",
-     "gambar": "brand-sertifikasi-polos.webp"
+     "gambar": "Sertifikasi.png"
     }
    ]
   },
@@ -1418,7 +1418,7 @@
      "subjudul": "Tentang Rejonik",
      "judul": "Beras Organik Sehat & Tersertifikasi",
      "deskripsi": "Kami berdedikasi untuk memproduksi beras murni berkualitas tinggi tanpa pestisida, menjamin rasa yang pulen, aman, dan menyehatkan bagi seluruh keluarga.",
-     "gambar": "about-malam-part-2.webp"
+     "gambar": "malam_hero.png"
     }
    ]
   },
@@ -1460,7 +1460,7 @@
      "subjudul": "Our Product's Value Proposition",
      "judul": "Mengapa Rejonik Pilihan Terbaik Anda",
      "deskripsi": "Ditanam secara alami tanpa pestisida berbahaya, menjaga kebaikan alam untuk keluarga Anda.",
-     "gambar": "about-mengapa-pilih-kami.webp",
+     "gambar": "Mengapa_Pilih_Kami.png",
      "data": {
       "sorotan": "100% Organik"
      }
@@ -1538,7 +1538,7 @@
      "subjudul": "Rejonik's Odyssey",
      "judul": "Perjalanan Beras Rejonik Sejak Awal Bediri",
      "deskripsi": "Berdiri sejak 2010 di Situbondo, Kelompok Tani Bahagia merintis usaha beras organik. Petani mitra bersama-sama mengelola lahan dan menanam padi dengan cara yang menjaga keseimbangan alam.",
-     "gambar": "about-kisah-kami-2.webp",
+     "gambar": "Kisah_Kami_2.png",
      "data": {
       "paragraf2": "Bagi kami, setiap bulir beras adalah hasil kerja bersama dan hubungan yang baik dengan alam. Kami menjaga kebersihan proses pengolahan agar Rejonik pulen, aman, dan nyaman disajikan untuk keluarga."
      }
@@ -1547,7 +1547,7 @@
      "subjudul": "Quality & Taste Commitment",
      "judul": "Sajian Sempurna untuk Hidangan Sehat Keluarga",
      "deskripsi": "Berdiri sejak 2010 di Situbondo, Kelompok Tani Bahagia merintis usaha beras organik. Petani mitra bersama-sama mengelola lahan dan menanam padi dengan cara yang menjaga keseimbangan alam.",
-     "gambar": "about-kisah-kami-1.webp",
+     "gambar": "Kisah_Kami_1.png",
      "data": {
       "paragraf2": "Bagi kami, setiap bulir beras adalah hasil kerja bersama dan hubungan yang baik dengan alam. Kami menjaga kebersihan proses pengolahan agar Rejonik pulen, aman, dan nyaman disajikan untuk keluarga."
      }
@@ -1645,7 +1645,7 @@
      "subjudul": "Hubungi Kami",
      "judul": "Punya Pertanyaan? Kami Ada di Sini untuk Anda",
      "deskripsi": "Kami akan memberi layanan terbaik bagi pelanggan dan menjamin produk berkualitas tanpa adanya masalah pada produk kami.",
-     "gambar": "contact-telepon-merah.webp"
+     "gambar": "Telepon_Merah.png"
     }
    ]
   },
@@ -2106,12 +2106,12 @@
    ],
    "item": [
     {
-     "gambar": "brand-brand-logo.png",
+     "gambar": "brand-logo.png",
      "data": {
       "tombol_admin": "Login Admin"
      },
      "judul": "Sumberejo Organik",
-     "gambar2": "img-hinabobok2.webp"
+     "gambar2": "LOGO.png"
     }
    ]
   },
@@ -2406,130 +2406,130 @@
    ],
    "item": [
     {
-     "gambar": "product-beras.webp"
+     "gambar": "beras.png"
     }
    ]
   }
  ],
  "media": {
-  "about-kisah-kami-1.webp": {
+  "Kisah_Kami_1.png": {
    "asli": "Kisah_Kami_1.png",
    "alt": "Why choose Us?"
   },
-  "about-kisah-kami-2.webp": {
+  "Kisah_Kami_2.png": {
    "asli": "Kisah_Kami_2.png",
    "alt": "Why choose Us?"
   },
-  "about-malam-part-2.webp": {
-   "asli": "malam_part_2.png",
+  "malam_hero.png": {
+   "asli": "malam_hero.png",
    "alt": null
   },
-  "about-mengapa-pilih-kami.webp": {
+  "Mengapa_Pilih_Kami.png": {
    "asli": "Mengapa_Pilih_Kami.png",
    "alt": "Why choose Us?"
   },
-  "about-sawah.webp": {
-   "asli": "sawah.jpg",
+  "sawah.png": {
+   "asli": "sawah.png",
    "alt": "Sawah"
   },
-  "advantages-bebas-kimia.svg": {
-   "asli": "Bebas-kimia.svg",
+  "Bebas-kimia.png": {
+   "asli": "Bebas-kimia.png",
    "alt": "Tanpa Kimia"
   },
-  "advantages-dari-petani.svg": {
-   "asli": "Dari-Petani.svg",
+  "Dari-Petani.png": {
+   "asli": "Dari-Petani.png",
    "alt": "Petani"
   },
-  "advantages-higienis.webp": {
+  "Higienis.png": {
    "asli": "Higienis.png",
    "alt": "Higienis"
   },
-  "advantages-img-asli-organik.png": {
+  "Asli-Organik.png": {
    "asli": "Asli-Organik.png",
    "alt": "Organik"
   },
-  "advantages-img-harga-terjangkau.webp": {
+  "Harga-Terjangkau.png": {
    "asli": "Harga-Terjangkau.png",
    "alt": "Terjangkau"
   },
-  "advantages-img-kemasan-higienis.webp": {
+  "Kemasan-Higienis.png": {
    "asli": "Kemasan-Higienis.png",
    "alt": "Higienis"
   },
-  "advantages-img-langsung-dari-petani.webp": {
+  "Langsung-dari-Petani.png": {
    "asli": "Langsung-dari-Petani.png",
    "alt": "Dari Petani"
   },
-  "advantages-img-pengiriman-cepat.webp": {
+  "Pengiriman-Cepat.png": {
    "asli": "Pengiriman-Cepat.png",
    "alt": "Pengiriman Cepat"
   },
-  "advantages-img-tanpa-pestisida-kimia.webp": {
+  "Tanpa-Pestisida-Kimia.png": {
    "asli": "Tanpa-Pestisida-Kimia.png",
    "alt": "Bebas Kimia"
   },
-  "advantages-organik.svg": {
-   "asli": "Organik.svg",
+  "Organik.png": {
+   "asli": "Organik.png",
    "alt": "Organik"
   },
-  "advantages-pengiriman-cepat.svg": {
-   "asli": "Pengiriman-Cepat.svg",
+  "Logo-Pengiriman-Cepat.png": {
+   "asli": "Logo-Pengiriman-Cepat.png",
    "alt": "Pengiriman"
   },
-  "advantages-terjangkau.svg": {
-   "asli": "Terjangkau.svg",
+  "Terjangkau.png": {
+   "asli": "Terjangkau.png",
    "alt": "Terjangkau"
   },
-  "brand-beras.webp": {
-   "asli": "beras.png",
+  "beras-utama.png": {
+   "asli": "beras-utama.png",
    "alt": "brand-product"
   },
-  "brand-brand-logo.png": {
+  "brand-logo.png": {
    "asli": "brand-logo.png",
    "alt": "Brand"
   },
-  "brand-padi-geming.webp": {
-   "asli": "padi-geming.png",
+  "Padi-Matang.png": {
+   "asli": "Padi-Matang.png",
    "alt": null
   },
-  "brand-sawah-senjah.webp": {
-   "asli": "sawah-senjah.png",
+  "sawah-senja.png": {
+   "asli": "sawah-senja.png",
    "alt": null
   },
-  "brand-sertifikasi-polos.webp": {
-   "asli": "Sertifikasi-polos.png",
+  "Sertifikasi.png": {
+   "asli": "Sertifikasi.png",
    "alt": null
   },
-  "brand-wheat2.png": {
+  "wheat2.png": {
    "asli": "wheat2.png",
    "alt": "Deco"
   },
-  "certificate-bpom-icon.png": {
-   "asli": "BPOM Icon.png",
+  "BPOM_Icon.png": {
+   "asli": "BPOM_Icon.png",
    "alt": "BPOM"
   },
-  "certificate-bpom-logo.png": {
-   "asli": "BPOM Logo.png",
+  "BPOM_Logo.png": {
+   "asli": "BPOM_Logo.png",
    "alt": "BPOM"
   },
-  "certificate-halal-indonesia-logo.png": {
-   "asli": "Halal Indonesia Logo.png",
+  "Halal_Indonesia_Logo.png": {
+   "asli": "Halal_Indonesia_Logo.png",
    "alt": "Halal"
   },
-  "certificate-lesos.png": {
+  "LeSOS.png": {
    "asli": "LeSOS.png",
    "alt": "LeSOS"
   },
-  "certificate-logo-sni.svg": {
-   "asli": "Logo SNI.svg",
+  "Logo_SNI.png": {
+   "asli": "Logo_SNI.png",
    "alt": "SNI"
   },
-  "contact-telepon-merah.webp": {
+  "Telepon_Merah.png": {
    "asli": "Telepon_Merah.png",
    "alt": null
   },
-  "img-hinabobok2.webp": {
-   "asli": "hinabobok2.png",
+  "LOGO.png": {
+   "asli": "Logo.png",
    "alt": "Ikon Sumberejo Organik"
   },
   "img-imagetest.jpg": {
@@ -2544,28 +2544,32 @@
    "asli": "LittleRio.png",
    "alt": null
   },
-  "product-aromatik.webp": {
+  "Aromatik.png": {
    "asli": "Aromatik.png",
    "alt": "Beras Aromatik"
   },
-  "product-beras.webp": {
-   "asli": "beras.jpg",
+  "beras.png": {
+   "asli": "beras.png",
    "alt": "Beras Rejonik"
   },
-  "product-merah.webp": {
+  "Merah.png": {
    "asli": "Merah.png",
    "alt": "Beras Merah"
   },
-  "product-original.webp": {
+  "Original.png": {
    "asli": "Original.png",
    "alt": "Beras Original"
   },
-  "review-bocchiencok.png": {
-   "asli": "bocchiencok.png",
+  "Asli_Pembeli.png": {
+   "asli": "Asli_Pembeli.png",
    "alt": "customer"
   },
-  "review-rio.png": {
-   "asli": "rio.png",
+  "Foto-Review3.jpg": {
+   "asli": "Foto-Review3.jpg",
+   "alt": "customer"
+  },
+  "Foto-Review2.jpg": {
+   "asli": "Foto-Review2.jpg",
    "alt": "customer"
   }
  },
@@ -2574,7 +2578,7 @@
   "produk": [
    {
     "nama": "Beras Original",
-    "gambar": "product-original.webp",
+    "gambar": "Original.png",
     "varian": [
      {
       "berat": 1,
@@ -2585,7 +2589,7 @@
    },
    {
     "nama": "Beras Aromatik",
-    "gambar": "product-aromatik.webp",
+    "gambar": "Aromatik.png",
     "varian": [
      {
       "berat": 1,
@@ -2596,7 +2600,7 @@
    },
    {
     "nama": "Beras Merah",
-    "gambar": "product-merah.webp",
+    "gambar": "Merah.png",
     "varian": [
      {
       "berat": 1,
