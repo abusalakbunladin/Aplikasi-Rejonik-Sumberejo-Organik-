@@ -36,7 +36,7 @@ export default function LangkahSelesai({ order, onBaru }) {
             : "Terima kasih. Pembayaran pesanan kamu sudah diverifikasi admin. Pesanan siap diambil sesuai kesepakatan dengan admin."}
         </p>
 
-        <div className="flex gap-3">
+        <div className="flex flex-col md:flex-row gap-3">
           <div className="w-full justify-center rounded-md border-2 border-primary bg-white p-4">
             <div className="flex flex-col justify-center overflow-hidden rounded-md border-2 border-accentThrd">
               <Baris label="Nama" nilai={order.nama_pembeli} />
@@ -56,7 +56,7 @@ export default function LangkahSelesai({ order, onBaru }) {
                 </p>
 
                 <div className="p-2">
-                  <p className="text-right text-xl font-bold tracking-wide whitespace-nowrap text-primary sm:text-2xl">
+                  <p className="text-right text-1xl font-bold tracking-wide whitespace-nowrap text-primary sm:text-2xl">
                     {rpSpasi(order.total).toUpperCase()}
                   </p>
                 </div>
@@ -68,7 +68,7 @@ export default function LangkahSelesai({ order, onBaru }) {
                 </p>
 
                 <div className="p-2">
-                  <p className="text-right text-xl font-bold tracking-wide whitespace-nowrap text-primary sm:text-2xl">
+                  <p className="text-right text-1xl font-bold tracking-wide whitespace-nowrap text-primary sm:text-2xl">
                     {kirim ? rpSpasi(order.ongkir).toUpperCase() : "Gratis"}
                   </p>
                 </div>
@@ -81,7 +81,7 @@ export default function LangkahSelesai({ order, onBaru }) {
               </p>
 
               <div className="rounded-tr-md rounded-b-md border-2 border-primary bg-white p-2">
-                <p className="text-1xl text-right font-bold tracking-wide whitespace-nowrap text-primary sm:text-2xl">
+                <p className="text-2xl text-right font-bold tracking-wide whitespace-nowrap text-primary">
                   {rpSpasi(order.total + (order.ongkir ?? 0)).toUpperCase()}
                 </p>
               </div>
