@@ -52,8 +52,8 @@ def atur_peran(db: Session, username: str, peran: str, oleh: str = OLEH_MANAGE) 
         db, oleh, log_aktivitas.AKSI_ATUR_PERAN, f"akun:{user.username}", f"Peran akun '{user.username}' diubah dari {lama} menjadi {peran}.",
     )
     try:
-        db.commit()  # penjaga pemilik terakhir berjalan saat flush ini
-    except Exception:  # termasuk PemilikTerakhirError: sesi harus di-rollback, lognya ikut batal
+        db.commit()
+    except Exception:
         db.rollback()
         raise
     return "diubah"

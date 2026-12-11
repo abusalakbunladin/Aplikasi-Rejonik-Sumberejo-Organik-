@@ -30,8 +30,8 @@ from tests.test_buku_penjualan import (
 )
 from tests.test_migrasi_mysql import jalankan_manage
 
-REVISI_P1 = "e8b2d4f6a1c3"  # head sebelum P16
-REVISI_P16 = "b6d1f3a8c7e2"  # revisi P16 sendiri; sejak rilis gabungan 1.2.0 bukan lagi head (head = revisi penyatu cabang)
+REVISI_P1 = "e8b2d4f6a1c3"
+REVISI_P16 = "b6d1f3a8c7e2"
 
 
 def _p16_sudah_terpasang(db_sementara) -> None:
@@ -90,7 +90,6 @@ def test_admin_biasa_tidak_boleh_batalkan_penjualan_bila_peran_aktif(klien, vari
     r = batalkan(klien, admin_biasa, o["id"], kembalikan_stok=True)
     assert r.status_code == 403, r.text
     assert "pemilik" in r.json()["detail"].lower()
-    # tidak ada yang berubah: buku, stok, status pesanan, dan log
     assert len(buku()) == 1 and stok(varian["id"]) == stok_sebelum
     (order,) = [x for x in klien.get("/order", headers=admin).json() if x["id"] == o["id"]]
     assert order["status_konfirmasi"] == "dikonfirmasi"
@@ -107,11 +106,9 @@ def test_admin_biasa_tidak_boleh_batalkan_penjualan_bila_peran_aktif(klien, vari
 def test_penolakan_peran_mendahului_validasi_dan_pencarian(klien, varian, admin, admin_biasa):
     o = pesanan_terverifikasi(klien, admin, varian["id"])
     url = f"/order/{o['id']}/batalkan-penjualan"
-    assert klien.post(url, json={"alasan": "Barang rusak"}).status_code == 401  # tanpa login: 401, bukan 403
-    # admin biasa tidak bisa mengintip: isi salah (422) dan pesanan yang tidak ada (404) tetap dijawab 403
+    assert klien.post(url, json={"alasan": "Barang rusak"}).status_code == 401
     assert klien.post(url, json={}, headers=admin_biasa).status_code == 403
     assert klien.post("/order/999999/batalkan-penjualan", json={"alasan": "Barang rusak"}, headers=admin_biasa).status_code == 403
-    # pemilik mendapat jawaban yang sebenarnya
     assert klien.post(url, json={}, headers=admin).status_code == 422
     assert klien.post("/order/999999/batalkan-penjualan", json={"alasan": "Barang rusak"}, headers=admin).status_code == 404
     assert log_db() == []
@@ -129,7 +126,6 @@ def test_peran_dibaca_dari_database_tiap_permintaan_bukan_dari_token(klien, vari
     assert batalkan(klien, kedua, o["id"]).status_code == 200
 
 
-# Rute yang dibatasi untuk pemilik. Endpoint pemilik berikutnya (ekspor P9, Tutup bulan P15, Hapus data pembeli P17, laba P19) menambah daftar ini.
 RUTE_PEMILIK = [
     ("POST", "/order/1/batalkan-penjualan", {"json": {"alasan": "Barang rusak"}}),
     ("GET", "/log-aktivitas", {}),
@@ -169,26 +165,22 @@ def test_log_tidak_memuat_data_pribadi(klien, varian, admin):
     o = pesan(klien, varian["id"], 2, **rahasia_pembeli)
     setujui_alamat(klien, admin, o["id"], 10000)
     assert bayar(klien, admin, o["id"]).status_code == 200
-    # `alasan` bebas diketik admin dan bisa memuat data pribadi: harus tetap di buku penjualan saja, tidak di log
     r = batalkan(
         klien, admin, o["id"], alasan_kode="pembeli_membatalkan",
         alasan="Pak Budi Santoso minta batal, WA 081298765432, rumah Jl. Mawar No. 7", kembalikan_stok=True,
     )
     assert r.status_code == 200, r.text
-    # satu lagi tanpa kode (alasan bebas saja)
     o2 = pesanan_terverifikasi(klien, admin, varian["id"], jumlah=1, ongkir=0)
     assert batalkan(klien, admin, o2["id"], alasan="Titipan ibu Sari 085711112222 salah alamat").status_code == 200
-    # perubahan harga juga masuk log
     assert klien.put(f"/produk-varian/{varian['id']}", json={"produk_id": varian["produk_id"], "berat": 1.0, "harga": 36000, "stok": 0}, headers=admin).status_code == 200
 
     lewat_api = baca_log(klien, admin).json()["item"]
     lewat_db = log_db()
     assert len(lewat_api) == len(lewat_db) == 3
-    # tidak kosong-melompong: log memang merujuk pesanannya lewat nomor dan kode baku
     assert any(f"#{o['id']}" in b["ringkasan"] and "Pembeli membatalkan" in b["ringkasan"] for b in lewat_db)
     assert any("tanpa kode" in b["ringkasan"] for b in lewat_db)
 
-    with SessionLocal() as db:  # seluruh isi tabel mentah, semua kolom
+    with SessionLocal() as db:
         mentah = [tuple(str(k) for k in r) for r in db.execute(text("SELECT * FROM log_aktivitas")).all()]
     gabungan = json.dumps(lewat_api, ensure_ascii=False) + json.dumps(mentah, ensure_ascii=False)
     terlarang = [
@@ -198,7 +190,6 @@ def test_log_tidak_memuat_data_pribadi(klien, varian, admin):
     ]
     for kata in terlarang:
         assert kata not in gabungan, f"log memuat data pribadi: {kata!r}"
-    # alasan bebasnya sendiri tetap tersimpan di buku penjualan (tempatnya)
     assert any("Budi Santoso" in (b["alasan"] or "") for b in buku())
 
 
@@ -223,7 +214,6 @@ def test_log_hanya_bertambah_tidak_bisa_diubah_atau_dihapus(klien, admin):
             db.commit()
         db.rollback()
     assert [b["ringkasan"] for b in log_db()] == ["Harga contoh."]
-    # lewat API tidak ada jalan menulis atau menghapus
     for metode in (klien.post, klien.put, klien.patch, klien.delete):
         assert metode("/log-aktivitas", headers=admin).status_code == 405
 
@@ -244,7 +234,6 @@ def test_log_ditulis_dalam_transaksi_yang_sama_dengan_tindakannya(varian, admin,
     assert len(buku()) == 1 and stok(varian["id"]) == stok_sebelum and log_db() == []
     (order,) = [x for x in klien_aman.get("/order", headers=admin).json() if x["id"] == o["id"]]
     assert order["status_konfirmasi"] == "dikonfirmasi"
-    # dan sesudah masalahnya hilang, pembatalan yang sama berhasil dengan satu baris log
     assert batalkan(klien_aman, admin, o["id"], kembalikan_stok=True).status_code == 200
     assert len(log_db()) == 1
 
@@ -260,7 +249,7 @@ def test_pembatalan_yang_ditolak_atau_diulang_tidak_menambah_log(klien, varian, 
 
 
 def test_ringkasan_pembatalan_memuat_angka_dan_kode_baku(klien, varian, admin):
-    o = pesanan_terverifikasi(klien, admin, varian["id"], jumlah=3, ongkir=15000)  # 3 x 35.000 + ongkir 15.000
+    o = pesanan_terverifikasi(klien, admin, varian["id"], jumlah=3, ongkir=15000)
     assert batalkan(klien, admin, o["id"], alasan_kode="barang_rusak", kembalikan_stok=False).status_code == 200
     (baris,) = log_db()
     assert baris["ringkasan"] == (
@@ -271,12 +260,12 @@ def test_ringkasan_pembatalan_memuat_angka_dan_kode_baku(klien, varian, admin):
 def test_ubah_harga_dicatat_siapa_pun_pelakunya_dan_hanya_bila_harga_berubah(klien, varian, admin, admin_biasa):
     url = f"/produk-varian/{varian['id']}"
     badan = dict(produk_id=varian["produk_id"], berat=1.0, harga=36000, stok=0)
-    assert klien.put(url, json=badan, headers=admin_biasa).status_code == 200  # mengubah harga tidak dibatasi pemilik
+    assert klien.put(url, json=badan, headers=admin_biasa).status_code == 200
     (baris,) = log_db()
     assert (baris["oleh"], baris["aksi"], baris["objek"]) == ("staf", "ubah_harga", f"varian:{varian['id']}")
     assert baris["ringkasan"] == "Harga Original 1 kg diubah dari Rp35.000 menjadi Rp36.000."
     assert klien.put(url, json=badan, headers=admin).status_code == 200
-    assert klien.put(url, json={**badan, "stok": 99}, headers=admin).status_code == 200  # stok tidak diubah lewat sini, harga sama
+    assert klien.put(url, json={**badan, "stok": 99}, headers=admin).status_code == 200
     assert len(log_db()) == 1
     assert klien.put(url, json={**badan, "harga": 0}, headers=admin).status_code == 422
     assert len(log_db()) == 1
@@ -298,7 +287,7 @@ def test_endpoint_baca_log_hanya_untuk_pemilik(klien, admin, admin_biasa):
     isi_log((datetime(2026, 11, 20, 3, 0, 0), "admin", "ubah_harga", "varian:1", "Harga contoh."))
     assert klien.get("/log-aktivitas").status_code == 401
     assert baca_log(klien, admin_biasa).status_code == 403
-    assert baca_log(klien, admin_biasa, aksi="tidak-ada", dari="bukan-tanggal", per_halaman=0).status_code == 403  # parameter salah pun 403
+    assert baca_log(klien, admin_biasa, aksi="tidak-ada", dari="bukan-tanggal", per_halaman=0).status_code == 403
     r = baca_log(klien, admin)
     assert r.status_code == 200 and r.json()["total"] == 1
 
@@ -318,19 +307,16 @@ def test_endpoint_baca_log_urutan_halaman_dan_saringan(klien, admin):
     assert pertama["waktu"] == "2026-11-21T06:59:59+07:00" or pertama["waktu"] == "2026-11-20T23:59:59+07:00"
     assert pertama["waktu"] == "2026-11-20T23:59:59+07:00" and set(pertama) == {"id", "waktu", "oleh", "aksi", "objek", "ringkasan"}
 
-    # halaman: total tetap jumlah semua yang cocok
     h2 = baca_log(klien, admin, per_halaman=2, halaman=2).json()
     assert h2["total"] == 5 and [b["ringkasan"][0] for b in h2["item"]] == list("CB")
     assert [b["ringkasan"][0] for b in baca_log(klien, admin, per_halaman=2, halaman=3).json()["item"]] == ["A"]
     assert baca_log(klien, admin, per_halaman=2, halaman=4).json()["item"] == []
 
-    # tanggal WIB inklusif, batas tepat tengah malam WIB
     huruf = lambda **p: [b["ringkasan"][0] for b in baca_log(klien, admin, **p).json()["item"]]  # noqa: E731
     assert huruf(dari="2026-11-21", sampai="2026-11-21") == list("DCB")
     assert huruf(sampai="2026-11-20") == ["A"]
     assert huruf(dari="2026-11-22") == ["E"]
     assert huruf(dari="2026-11-21") == list("EDCB")
-    # aksi dan pelaku, juga digabung
     assert huruf(aksi="ubah_harga") == list("CB")
     assert huruf(oleh="staf") == ["B"]
     assert huruf(aksi="ubah_harga", oleh="admin") == ["C"]
@@ -353,9 +339,8 @@ def test_pemilik_terakhir_tidak_bisa_diturunkan(klien, admin):
     with SessionLocal() as db:
         with pytest.raises(PemilikTerakhirError, match="satu-satunya pemilik"):
             peran.atur_peran(db, "admin", "admin")
-    assert peran_db("admin") == "pemilik" and log_db() == []  # tidak berubah, dan tidak ada log untuk yang gagal
+    assert peran_db("admin") == "pemilik" and log_db() == []
 
-    # penjaga ada di model, jadi berlaku juga untuk jalan lain lewat ORM
     with SessionLocal() as db:
         db.query(User).filter(User.username == "admin").one().peran = "admin"
         with pytest.raises(PemilikTerakhirError):
@@ -367,7 +352,6 @@ def test_pemilik_terakhir_tidak_bisa_diturunkan(klien, admin):
         db.rollback()
     assert pemilik_db() == ["admin"]
 
-    # dengan pemilik kedua, salah satunya boleh turun; sisanya terkunci lagi
     tambah_akun("kedua", "admin")
     with SessionLocal() as db:
         assert peran.atur_peran(db, "kedua", "pemilik") == "diubah"
@@ -392,7 +376,7 @@ def test_dua_penurunan_serentak_tidak_bisa_membuat_sistem_tanpa_pemilik(klien, a
     tambah_akun("b", "pemilik")
     s1 = SessionLocal()
     s1.query(User).filter(User.username == "admin").with_for_update().one().peran = "admin"
-    s1.flush()  # penjaga berjalan (ada pemilik lain: b), UPDATE belum di-commit
+    s1.flush()
 
     hasil = {}
 
@@ -457,8 +441,8 @@ def test_manage_atur_peran_end_to_end(db_sementara, tmp_path):
 
     r = manage("siapkan", ADMIN_USERNAME="siti", ADMIN_PASSWORD=SANDI)
     assert r.returncode == 0, r.stdout + r.stderr
-    assert "belum ada akun" in r.stdout  # migrasi pada database kosong: belum ada pemilik...
-    assert "Akun admin 'siti': dibuat" in r.stdout and "Pemilik usaha: siti" in r.stdout  # ...akun pertama menjadi pemilik
+    assert "belum ada akun" in r.stdout
+    assert "Akun admin 'siti': dibuat" in r.stdout and "Pemilik usaha: siti" in r.stdout
     r = manage("admin", "--username", "budi", "--sandi", SANDI)
     assert r.returncode == 0, r.stdout + r.stderr
     assert "Pemilik usaha: siti" in r.stdout
@@ -472,10 +456,10 @@ def test_manage_atur_peran_end_to_end(db_sementara, tmp_path):
         with db_sementara.engine.connect() as k:
             return dict(k.execute(text("SELECT username, peran FROM users")).all())
 
-    r = manage("atur-peran", "budi", "pemilik")  # pemilik diganti tanpa SQL: angkat dulu...
+    r = manage("atur-peran", "budi", "pemilik")
     assert r.returncode == 0 and "sekarang berperan pemilik" in r.stdout, r.stdout + r.stderr
     assert "Pemilik usaha: siti, budi" in r.stdout
-    assert manage("atur-peran", "budi", "pemilik").stdout.count("sudah berperan pemilik") == 1  # diulang: tidak ada yang berubah
+    assert manage("atur-peran", "budi", "pemilik").stdout.count("sudah berperan pemilik") == 1
     r = manage("atur-peran", "siti", "admin")
     assert r.returncode == 0, r.stdout + r.stderr
     assert peran_di_db() == {"siti": "admin", "budi": "pemilik"}
@@ -485,12 +469,12 @@ def test_manage_atur_peran_end_to_end(db_sementara, tmp_path):
     assert peran_di_db() == {"siti": "admin", "budi": "pemilik"}
     r = manage("atur-peran", "tidak-ada", "admin")
     assert r.returncode == 1 and "tidak ada" in r.stdout
-    assert manage("atur-peran", "budi", "bos").returncode == 2  # argparse menolak peran di luar pilihan
+    assert manage("atur-peran", "budi", "bos").returncode == 2
     r = manage("atur-peran")
     assert r.returncode == 1 and "Pemakaian" in r.stdout
     assert SANDI not in r.stdout + r.stderr
 
-    with db_sementara.engine.connect() as k:  # perubahan peran tercatat di log; yang ditolak tidak
+    with db_sementara.engine.connect() as k:
         log = k.execute(text("SELECT oleh, aksi, objek, ringkasan FROM log_aktivitas ORDER BY id")).all()
     assert [tuple(b[:3]) for b in log] == [("manage.py", "atur_peran", "akun:budi"), ("manage.py", "atur_peran", "akun:siti")]
     assert log[0][3] == "Peran akun 'budi' diubah dari admin menjadi pemilik." and SANDI not in str(log)
@@ -502,7 +486,7 @@ def test_manage_cek_melaporkan_sistem_tanpa_pemilik(db_sementara, tmp_path):
     ok = jalankan_manage(db_sementara.url, tmp_path, "cek", **env)
     assert "Pemilik usaha: siti" in ok.stdout, ok.stdout + ok.stderr
 
-    with db_sementara.engine.begin() as k:  # SQL mentah melewati penjaga ORM: persis keadaan yang harus terdeteksi
+    with db_sementara.engine.begin() as k:
         k.execute(text("UPDATE users SET peran = 'admin'"))
     r = jalankan_manage(db_sementara.url, tmp_path, "cek", **env)
     assert r.returncode == 1 and "Tidak ada akun PEMILIK" in r.stdout and "atur-peran USERNAME pemilik" in r.stdout, r.stdout
@@ -538,19 +522,19 @@ def test_migrasi_peran_naik_turun_naik(db_sementara):
 
     keluaran = _alembic(db_sementara, "upgrade", "head")
     _p16_sudah_terpasang(db_sementara)
-    assert "Peran akun: 'siti' adalah PEMILIK" in keluaran  # dilaporkan akun mana yang menjadi pemilik
+    assert "Peran akun: 'siti' adalah PEMILIK" in keluaran
     assert _peran_sql(db_sementara) == {"siti": "pemilik", "andi": "admin", "budi": "admin"}
     kolom, tabel = _kolom_dan_tabel(db_sementara)
     assert ("users", "peran") in kolom and "log_aktivitas" in tabel
     assert {c for t, c in kolom if t == "log_aktivitas"} == {"id", "waktu", "oleh", "aksi", "objek", "ringkasan"}
     assert {"ix_log_aktivitas_waktu", "ix_log_aktivitas_aksi_waktu"} <= _nama_indeks(db_sementara)
     assert _punya_check(db_sementara)
-    with pytest.raises(Exception, match="ck_users_peran|check"):  # CHECK di database menolak peran di luar pilihan
+    with pytest.raises(Exception, match="ck_users_peran|check"):
         with db_sementara.engine.begin() as k:
             k.execute(text("UPDATE users SET peran = 'bos' WHERE username = 'siti'"))
     assert "No new upgrade operations detected" in _alembic(db_sementara, "check")
 
-    _alembic(db_sementara, "downgrade", REVISI_P1)  # downgrade() berfungsi dan tidak menyentuh akun
+    _alembic(db_sementara, "downgrade", REVISI_P1)
     assert _versi(db_sementara) == REVISI_P1
     kolom, tabel = _kolom_dan_tabel(db_sementara)
     assert ("users", "peran") not in kolom and "log_aktivitas" not in tabel and not _punya_check(db_sementara)
@@ -569,14 +553,14 @@ def test_migrasi_peran_idempoten_dan_tidak_mengembalikan_pemilik_yang_sudah_diga
     _alembic(db_sementara, "upgrade", REVISI_P1)
     _isi_akun_lama(db_sementara)
     _alembic(db_sementara, "upgrade", "head")
-    with db_sementara.engine.begin() as k:  # pemilik sudah diganti lewat atur-peran
+    with db_sementara.engine.begin() as k:
         k.execute(text("UPDATE users SET peran = 'pemilik' WHERE username = 'andi'"))
         k.execute(text("UPDATE users SET peran = 'admin' WHERE username = 'siti'"))
         k.execute(text("INSERT INTO log_aktivitas (waktu, oleh, aksi, ringkasan) VALUES ('2026-11-21 03:00:00', 'manage.py', 'atur_peran', 'ada')"))
-        k.execute(text("DROP INDEX ix_log_aktivitas_aksi_waktu ON log_aktivitas"))  # satu indeks hilang di tengah jalan
+        k.execute(text("DROP INDEX ix_log_aktivitas_aksi_waktu ON log_aktivitas"))
 
-    _alembic(db_sementara, "stamp", REVISI_P1)  # seolah-olah versi belum tercatat
-    _alembic(db_sementara, "upgrade", "head")  # tidak ada galat "duplicate column" / "already exists"
+    _alembic(db_sementara, "stamp", REVISI_P1)
+    _alembic(db_sementara, "upgrade", "head")
     _p16_sudah_terpasang(db_sementara)
     assert _peran_sql(db_sementara) == {"siti": "admin", "andi": "pemilik", "budi": "admin"}
     assert "ix_log_aktivitas_aksi_waktu" in _nama_indeks(db_sementara)

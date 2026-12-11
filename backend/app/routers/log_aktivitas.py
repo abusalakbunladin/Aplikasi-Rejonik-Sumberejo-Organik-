@@ -20,7 +20,6 @@ def baca_log_aktivitas(
     halaman: int = Query(1, ge=1),
     per_halaman: int = Query(50, ge=1, le=200),
     db: Session = Depends(get_db),
-    # Dependensi ini diperiksa lebih dulu daripada parameter di atas: admin biasa selalu 403, tanpa login selalu 401.
     pemilik: str = Depends(butuh_pemilik),
 ):
     """PEMILIK: baca log aktivitas, terbaru lebih dulu. Hanya membaca. Filter `aksi`, `oleh`, dan rentang tanggal WIB (`dari` dan/atau

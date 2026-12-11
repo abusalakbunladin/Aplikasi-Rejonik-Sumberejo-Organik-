@@ -47,10 +47,9 @@ def test_skema_konsisten():
                 if gambar:
                     assert gambar in muat["media"], gambar
                     assert (seed.FOLDER_SEED_MEDIA / gambar).is_file(), gambar
-            # isi bawaan harus lolos validasi yang sama dengan yang dipakai admin
             KontenCreate(halaman=b["halaman"], bagian=b["nama"], judul=it.get("judul"), subjudul=it.get("subjudul"),
                          deskripsi=it.get("deskripsi"), data=it.get("data", {}),
-                         gambar_id=1 if it.get("gambar") else None)  # id contoh: item yang isinya hanya gambar tetap sah
+                         gambar_id=1 if it.get("gambar") else None)
 
 
 def test_isi_awal_membuat_konten_dan_katalog(situs):
@@ -61,7 +60,7 @@ def test_isi_awal_membuat_konten_dan_katalog(situs):
     assert len(publik) == total_item_bawaan()
     hero = next(k for k in publik if (k["halaman"], k["bagian"]) == ("home", "hero"))
     assert hero["judul"] == "Sumberejo Organik" and hero["gambar_url"].startswith("/api/uploads/seed") is False
-    assert situs.get(hero["gambar_url"]).status_code == 200  # gambar benar-benar disajikan backend
+    assert situs.get(hero["gambar_url"]).status_code == 200
 
     produk = situs.get("/api/produk").json()
     assert {p["nama"] for p in produk} == {"Beras Original", "Beras Aromatik", "Beras Merah"}
@@ -114,7 +113,6 @@ def test_bagian_tetap_tidak_bisa_ditambah_dihapus_atau_dipindah(klien, admin):
     assert klien.post("/konten", json=isi, headers=admin).status_code == 400
     assert klien.delete(f"/konten/{hero['id']}", headers=admin).status_code == 400
     assert klien.put(f"/konten/{hero['id']}", json={**isi, "halaman": "tentang", "bagian": "hero"}, headers=admin).status_code == 400
-    # urutan dan status aktif dipatok: letak item di desain halaman tidak boleh bergeser
     r = klien.put(f"/konten/{hero['id']}", json={**isi, "urutan": 9, "aktif": False}, headers=admin).json()
     assert (r["judul"], r["urutan"], r["aktif"]) == ("Baru", hero["urutan"], True)
     assert klien.put("/konten/urutan", json={"urutan": [{"id": hero["id"], "urutan": 3}]}, headers=admin).status_code == 400
@@ -125,7 +123,7 @@ def test_kolom_data_harus_dikenal(klien, admin):
     assert klien.post("/konten", json={**dasar, "data": {"asal_tulis": "x"}}, headers=admin).status_code == 422
     assert klien.post("/konten", json={**dasar, "data": {"Huruf-Besar": "x"}}, headers=admin).status_code == 422
     ok = klien.post("/konten", json={**dasar, "data": {"email": "  a@b.co  ", "alamat": "  "}}, headers=admin)
-    assert ok.status_code == 200 and ok.json()["data"] == {"email": "a@b.co"}  # nilai dirapikan, kosong dibuang
+    assert ok.status_code == 200 and ok.json()["data"] == {"email": "a@b.co"}
 
 
 def test_urutan_daftar_bisa_disusun_ulang(klien, admin):
@@ -207,14 +205,14 @@ def test_header_keamanan_dan_cache_api(situs):
     assert r.headers["x-frame-options"] == "DENY" and r.headers["x-content-type-options"] == "nosniff"
     assert r.headers["referrer-policy"] == "strict-origin-when-cross-origin"
     assert r.headers["cache-control"] == "no-store"
-    assert situs.get("/api/docs").status_code == 200  # dokumentasi API ada di /api/docs saat bukan produksi
+    assert situs.get("/api/docs").status_code == 200
 
 
 def test_gambar_unggahan_aman_dan_di_cache(klien, situs, admin):
     m = klien.post("/media", files={"file": ("f.png", PNG, "image/png")}, headers=admin).json()
     r = situs.get(m["url"])
     assert r.status_code == 200 and "max-age" in r.headers["cache-control"]
-    assert "sandbox" in r.headers["content-security-policy"]  # SVG/HTML nyasar tidak boleh menjalankan skrip
+    assert "sandbox" in r.headers["content-security-policy"]
 
 
 @pytest.fixture()
@@ -249,7 +247,7 @@ def test_frontend_disajikan_dengan_fallback_spa(dist):
     aset = c.get("/assets/app-abc123.js")
     assert aset.status_code == 200 and "immutable" in aset.headers["cache-control"]
     assert c.get("/robots.txt").text == "User-agent: *"
-    assert c.get("/favicon.ico").status_code == 404  # berekstensi tapi tidak ada: jangan dijawab dengan HTML
+    assert c.get("/favicon.ico").status_code == 404
     assert c.get("/assets/tidak-ada.js").status_code == 404
 
     assert c.get("/api/ping").json() == {"ok": True}
@@ -272,15 +270,12 @@ def test_frontend_belum_dibangun_memberi_petunjuk(tmp_path, monkeypatch):
 
 
 def test_siapkan_database_mysql_dan_admin():
-    # Database uji sudah dibangun conftest lewat Alembic; siapkan_database() aman diulang dan melaporkan MySQL.
-    # (Membangun database KOSONG dari nol diuji di test_migrasi_mysql.py, pada database sementara.)
     assert bootstrap.siapkan_database().startswith("mysql")
     assert bootstrap.kolom_yang_kurang() == []
     with engine.connect() as k:
         from sqlalchemy import text
         from alembic.script import ScriptDirectory
 
-        # head skrip migrasi saat ini, bukan nomor revisi yang dipaku (migrasi baru tidak boleh mematahkan tes ini)
         kepala = ScriptDirectory.from_config(bootstrap._konfigurasi_alembic()).get_current_head()
         assert k.execute(text("SELECT version_num FROM alembic_version")).scalar() == kepala
 
@@ -329,7 +324,7 @@ def test_isi_awal_dilewati_saat_proses_lain_sedang_mengisi():
     assert seed.isi_awal() == {"konten": 0, "produk": 0}
     with SessionLocal() as db:
         assert db.query(KontenSitus).count() == 0
-        assert db.get(Pengaturan, seed.KUNCI_KUNCI) is not None  # kunci milik proses lain tidak boleh dilepas
+        assert db.get(Pengaturan, seed.KUNCI_KUNCI) is not None
 
 
 def test_kunci_pengisian_basi_diambil_alih_dan_dilepas():

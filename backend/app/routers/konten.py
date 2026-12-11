@@ -172,7 +172,6 @@ def create_konten(data: KontenCreate, db: Session = Depends(get_db), current_use
             detail = f"Bagian '{bagian['label']}' hanya punya {maks} tempat dan semuanya sudah terisi; ubah isi yang ada"
         raise HTTPException(status_code=400, detail=detail)
     if not bagian["daftar"]:
-        # Bagian tetap: letak tiap item sudah dipatok di desain halaman, jadi jumlahnya dibatasi dan urutannya otomatis.
         isi["urutan"] = sudah
         isi["aktif"] = True
     konten = KontenSitus(**isi)
@@ -201,8 +200,6 @@ def update_konten(konten_id: int, data: KontenCreate, db: Session = Depends(get_
     dokumen_lama_id = konten.dokumen_id
 
     isi = data.model_dump()
-    # Klien lama belum mengirim dokumen_id. Pada PUT penuh, ketiadaan field berarti pertahankan
-    # relasi dokumen yang sudah ada; null eksplisit tetap berarti kosongkan.
     if "dokumen_id" not in data.model_fields_set:
         isi["dokumen_id"] = konten.dokumen_id
     if not bagian["daftar"]:

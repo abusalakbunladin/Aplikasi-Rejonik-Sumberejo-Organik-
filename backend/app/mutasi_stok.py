@@ -83,7 +83,6 @@ def ubah_stok(
         raise MutasiStokError(f"Stok varian #{produk_varian_id} melebihi batas angka yang dapat disimpan.")
 
     saat = waktu.sekarang_utc()
-    # Satu-satunya penulisan atribut `ProdukVarian.stok` di seluruh backend.
     varian.stok = stok_sesudah
     baris = MutasiStok(
         waktu=saat,

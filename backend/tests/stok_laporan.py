@@ -45,11 +45,11 @@ from app.status_order import DIBATALKAN, DITOLAK, KEDALUWARSA, MENUNGGU_ALAMAT, 
 logger = logging.getLogger(__name__)
 
 KUNCI_BATAS_BAWAAN = "batas_stok_bawaan"
-BATAS_BAWAAN_AWAL = 5  # dipakai bila baris pengaturan hilang atau isinya tidak sah
-HARI_LAJU = 30  # jendela laju jual untuk perkiraan habis
-HARI_SARAN = 7  # jendela penjualan untuk saran batas
-MIN_TRANSAKSI_PERKIRAAN = 3  # di bawah ini perkiraan habis berstatus "data_kurang"
-TOLERANSI_KG = 1e-6  # sama dengan routers/produksi.TOLERANSI (batas pengemasan)
+BATAS_BAWAAN_AWAL = 5
+HARI_LAJU = 30
+HARI_SARAN = 7
+MIN_TRANSAKSI_PERKIRAAN = 3
+TOLERANSI_KG = 1e-6
 
 STATUS_HABIS = "habis"
 STATUS_RENDAH = "rendah"
@@ -158,7 +158,6 @@ def penjualan_terakhir(db: Session, hari_ini: date) -> dict[int, PenjualanTerakh
             PenjualanItem.produk_varian_id,
             func.coalesce(func.sum(PenjualanItem.jumlah), 0),
             func.coalesce(func.sum(case((Penjualan.tanggal_wib >= dari_7, PenjualanItem.jumlah), else_=0)), 0),
-            # DISTINCT: pesanan yang memuat varian sama pada dua baris item tetap dihitung satu transaksi.
             func.count(func.distinct(case((Penjualan.jenis == JENIS_PENJUALAN, Penjualan.id)))),
         )
         .join(Penjualan, Penjualan.id == PenjualanItem.penjualan_id)

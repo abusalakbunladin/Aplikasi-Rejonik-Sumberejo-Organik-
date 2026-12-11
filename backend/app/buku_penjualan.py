@@ -18,8 +18,6 @@ JENIS_PEMBATALAN = "pembatalan"
 CATATAN_STOK_KEMBALI = "stok dikembalikan"
 CATATAN_STOK_TIDAK_KEMBALI = "stok tidak dikembalikan"
 
-# Pilihan alasan pembatalan (kolom `penjualan.alasan_kode`) beserta teks bakunya. Teks baku dipakai sebagai `alasan` bila admin
-# memilih kode tanpa menulis keterangan; "lainnya" selalu butuh keterangan (dijaga di schemas.OrderBatalkanPenjualan).
 ALASAN_PEMBATALAN = {
     "barang_rusak": "Barang rusak",
     "salah_kirim": "Salah kirim",

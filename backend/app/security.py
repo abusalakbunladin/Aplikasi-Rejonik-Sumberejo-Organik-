@@ -12,7 +12,6 @@ from app.models import User
 
 logger = logging.getLogger(__name__)
 
-# Tes menyetel REJONIK_TANPA_DOTENV=1 supaya backend/.env sungguhan (berisi kunci rahasia) tidak ikut terbaca.
 if not os.getenv("REJONIK_TANPA_DOTENV"):
     load_dotenv()
 
@@ -29,7 +28,6 @@ if (os.getenv("APP_ENV") or "development").strip().lower() == "production" and l
         f"SECRET_KEY terlalu pendek untuk APP_ENV=production (minimal {PANJANG_MIN_SECRET_KEY} karakter). "
         "Buat yang kuat dengan:  python -c \"import secrets; print(secrets.token_hex(32))\""
     )
-# Nilai contoh/percobaan yang sering lolos ke server sungguhan. Tidak boleh dipakai sebagai kunci atau sandi.
 KUNCI_LEMAH = frozenset({
     "rahasia", "rahasia123", "secret", "secretkey", "secret123", "changeme", "ganti-saya", "password", "admin",
     "admin123", "12345678", "123456789", "qwerty", "rejonik", "rejonik123",
@@ -49,10 +47,7 @@ if SECRET_KEY.strip().lower() in KUNCI_LEMAH:
 elif len(SECRET_KEY.strip()) < PANJANG_MIN_SECRET_KEY:
     logger.warning("SECRET_KEY kurang dari %s karakter. Cukup untuk uji coba lokal, tetapi wajib diperpanjang di production.", PANJANG_MIN_SECRET_KEY)
 ALGORITHM = "HS256"
-# Masa berlaku login admin: 6 jam sejak masuk (tetap, tidak diperpanjang oleh aktivitas). Dipakai untuk token JWT dan
-# umur cookie sesi sekaligus (routers/auth.py), jadi cukup ubah angka ini.
 ACCESS_TOKEN_EXPIRE_MINUTES = 6 * 60
-# Token login admin disimpan peramban sebagai cookie HttpOnly (tidak terbaca skrip halaman, jadi tidak bisa dicuri lewat XSS).
 COOKIE_SESI = "rejonik_sesi"
 COOKIE_SESI_PELANGGAN = "rejonik_pelanggan"
 HEADER_CSRF = "X-Requested-With"
@@ -72,7 +67,7 @@ _HASH_PALSU = pwd_context.hash("hash-palsu-untuk-menyamakan-waktu")
 def authenticate_user(db: Session, username: str, password: str):
     user = db.query(User).filter(User.username == username).first()
     if not user:
-        verify_password(password, _HASH_PALSU) 
+        verify_password(password, _HASH_PALSU)
         return False
     if not verify_password(password, user.hashed_password):
         return False

@@ -13,7 +13,6 @@ def _tandai_utc(v):
 
 WaktuUTC = Annotated[datetime, BeforeValidator(_tandai_utc)]
 
-# Angka kg/berat di respons dibulatkan 6 desimal supaya ekor float (0.30000000000000004) tidak ikut terkirim.
 Kg = Annotated[float, PlainSerializer(lambda v: round(v, 6) + 0.0, return_type=float)]
 
 INT_MAX = 2_147_483_647
@@ -74,7 +73,7 @@ class ProdukCreate(BaseModel):
         if not v:
             raise ValueError("Nama produk tidak boleh kosong atau hanya berisi spasi")
         return v
-    
+
     @field_validator("deskripsi")
     @classmethod
     def deskripsi_kosong_jadi_none(cls, v: Optional[str]) -> Optional[str]:
@@ -231,7 +230,6 @@ class PesanKontakCreate(BaseModel):
     kontak: str = Field(..., min_length=1, max_length=100, description="Email atau nomor HP/WA yang bisa dihubungi")
     subjek: Optional[str] = Field(None, max_length=150)
     pesan: str = Field(..., min_length=5, max_length=3000)
-    # Kolom jebakan untuk bot: manusia tidak melihatnya (disembunyikan di halaman), bot cenderung mengisinya.
     situs_web: Optional[str] = Field(None, max_length=200)
 
     @field_validator("nama", "pesan")
@@ -520,7 +518,7 @@ class OrderCekResponse(BaseModel):
     tanggal: WaktuUTC
     tahap: str
     metode: str
-    total: int  # total yang dibayar pembeli: subtotal produk + ongkir
+    total: int
     ongkir: int
     items: list[OrderCekItemResponse]
 
@@ -628,7 +626,7 @@ class OrderBatalkanPenjualan(BaseModel):
 
     @model_validator(mode="after")
     def lengkapi_alasan(self):
-        if not self.alasan:  # kosong atau hanya spasi
+        if not self.alasan:
             if self.alasan_kode is None:
                 raise ValueError("Alasan pembatalan wajib diisi (3-250 karakter)")
             if self.alasan_kode == "lainnya":
@@ -641,7 +639,6 @@ class OrderBatalkanPenjualan(BaseModel):
 
 class PengemasanHapusMassal(BaseModel):
     ids: list[Annotated[int, Field(ge=1, le=INT_MAX)]] = Field(min_length=1, max_length=MAKS_HAPUS_MASSAL)
-    # Jika stok tersedia lebih kecil dari total pcs catatan terpilih, ambil hanya stok yang benar-benar ada.
     paksa_selisih_stok: bool = False
 
 
@@ -650,17 +647,12 @@ class ProdukVarianHapusMassal(BaseModel):
     hapus_pengemasan: bool = False
     hapus_pesanan: bool = False
     hapus_penyesuaian_stok: bool = False
-    # Hanya untuk pesanan yang alamatnya sudah dikonfirmasi tetapi belum dibayar (belum menjadi penjualan).
-    # Pesanan dengan pembayaran terverifikasi tidak pernah ikut terhapus, apa pun opsinya (server menjawab 409).
     termasuk_dikonfirmasi: bool = False
-    # Izinkan penghapusan catatan pengemasan walau ada pcs yang tidak lagi tersedia di stok.
     paksa_selisih_stok: bool = False
     hapus_produk_kosong: bool = False
 
 class OrderHapusMassal(BaseModel):
     ids: list[Annotated[int, Field(ge=1, le=INT_MAX)]] = Field(min_length=1, max_length=MAKS_HAPUS_MASSAL, description="Nomor pesanan yang dihapus")
-    # Tidak lagi didukung: pesanan terverifikasi tidak boleh dihapus, jadi True ditolak server (409). Field dibiarkan ada
-    # agar klien lama menerima pesan galat yang jelas, bukan 422. Gunakan POST /order/{id}/batalkan-penjualan.
     termasuk_dikonfirmasi: bool = False
 
 
@@ -691,7 +683,6 @@ class OrderResponse(BaseModel):
 
 class OrderCreateResponse(OrderResponse):
     wa_link: Optional[str] = None
-    # Hanya terisi pada jawaban POST /order: token rahasia untuk melacak pesanan ini (header X-Token-Lacak).
     token_lacak: Optional[str] = None
 
 
@@ -700,16 +691,13 @@ class PengingatPembayaranItem(BaseModel):
     id: int
     nama_pembeli: str
     metode: str
-    total_dibayar: int  # subtotal produk + ongkir
+    total_dibayar: int
     dibuat_pada: WaktuUTC
-    # Waktu alamat disetujui. None = tidak tercatat (pesanan disetujui sebelum riwayat ada): `perlu_ditinjau` bernilai true,
-    # pesanan ini TIDAK dikedaluwarsakan otomatis dan admin yang memutuskan. Dalam kasus itu `jam_menunggu` dihitung sejak
-    # pesanan dibuat (batas atas waktu menunggu yang sebenarnya).
     disetujui_pada: Optional[WaktuUTC] = None
-    batas_bayar: Optional[WaktuUTC] = None  # saat pesanan dikedaluwarsakan otomatis; None bila disetujui_pada tidak tercatat
-    jam_menunggu: int  # dibulatkan ke bawah, dihitung di server
+    batas_bayar: Optional[WaktuUTC] = None
+    jam_menunggu: int
     perlu_ditinjau: bool
-    wa_link: Optional[str] = None  # tautan wa.me ke pembeli berisi teks pengingat; None bila nomornya tidak valid
+    wa_link: Optional[str] = None
 
 
 class PengingatPembayaranResponse(BaseModel):
@@ -763,7 +751,7 @@ class LaporanPenjualanItem(BaseModel):
     penjualan: int
     pembatalan: int
     penjualan_bersih: int
-    kontribusi_persen: float | None  # None ("—") bila total penjualan bersih seluruh baris <= 0
+    kontribusi_persen: float | None
     total_terjual: int
     total_pendapatan: int
     model_config = ConfigDict(from_attributes=True)
@@ -808,25 +796,25 @@ class LaporanStokRendah(BaseModel):
     """Satu varian pada laporan stok (`GET /api/laporan/stok-rendah`). Lima field pertama adalah bentuk LAMA (sebelum P10) dan tetap
     ada dengan arti yang sama; sisanya tambahan P10. Definisi: app/stok_laporan.py dan docs/PANDUAN.md bagian 7.12."""
 
-    id: int  # id varian
-    nama: str  # nama produk
+    id: int
+    nama: str
     berat: Kg
-    stok: int  # stok siap jual (sudah dipotong pesanan yang belum dibayar)
-    status: Literal["habis", "rendah", "aman"]  # habis: stok <= 0; rendah: stok <= batas; aman: selain itu (hanya dengan semua=true)
+    stok: int
+    status: Literal["habis", "rendah", "aman"]
     produk_id: int
-    batas: int  # batas yang dipakai untuk status baris ini
-    batas_sumber: Literal["varian", "bawaan", "permintaan"]  # varian: diatur admin; bawaan: pengaturan; permintaan: parameter ?batas=
-    batas_stok: Optional[int]  # nilai yang TERSIMPAN pada varian (None = pakai bawaan)
-    tertahan: int  # pcs pada pesanan tahap menunggu_alamat dan menunggu_pembayaran
-    fisik_gudang: int  # perkiraan stok fisik = stok + tertahan
-    terjual_30_hari: int  # pcs terjual BERSIH (penjualan - pembatalan) 30 hari terakhir menurut buku
-    transaksi_30_hari: int  # jumlah pesanan terjual yang memuat varian ini dalam 30 hari terakhir
-    perkiraan_habis_hari: Optional[int]  # None bila tidak bisa diperkirakan; lihat perkiraan_habis_status
+    batas: int
+    batas_sumber: Literal["varian", "bawaan", "permintaan"]
+    batas_stok: Optional[int]
+    tertahan: int
+    fisik_gudang: int
+    terjual_30_hari: int
+    transaksi_30_hari: int
+    perkiraan_habis_hari: Optional[int]
     perkiraan_habis_status: Literal["ada", "data_kurang", "tidak_ada_penjualan"]
-    curah_sisa_kg: Kg  # sisa hasil giling produk ini yang belum dikemas (dipakai bersama semua varian produk yang sama)
-    curah_siap_kemas_pcs: int  # sisa curah dibagi berat varian, dibulatkan ke bawah
-    terjual_7_hari: int  # pcs terjual bersih 7 hari terakhir (dasar saran batas)
-    saran_batas: Optional[int]  # saran batas dari penjualan 7 hari terakhir; None bila tidak ada penjualan
+    curah_sisa_kg: Kg
+    curah_siap_kemas_pcs: int
+    terjual_7_hari: int
+    saran_batas: Optional[int]
     model_config = ConfigDict(from_attributes=True)
 
 

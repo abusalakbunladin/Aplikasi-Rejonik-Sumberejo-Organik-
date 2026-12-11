@@ -47,8 +47,8 @@ class UjiBatasPercobaanTelepon(unittest.TestCase):
             self.assertIsNone(batas.catat(telepon))
             self.assertIsNone(batas.catat(telepon))
             self.assertIsNone(batas.periksa(telepon))
-            self.assertIsNotNone(batas.catat(telepon))  # percobaan ketiga menghabiskan jatah
-            self.assertIsNotNone(batas.periksa(telepon))  # percobaan keempat harus ditolak
+            self.assertIsNotNone(batas.catat(telepon))
+            self.assertIsNotNone(batas.periksa(telepon))
             self.assertIsNone(batas.periksa("81299999999"))
             kunci = next(iter(batas._catatan))
             self.assertNotIn(telepon, kunci)

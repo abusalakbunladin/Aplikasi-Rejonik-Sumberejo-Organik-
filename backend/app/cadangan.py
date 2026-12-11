@@ -41,20 +41,15 @@ from pathlib import Path
 
 from app import waktu
 
-HARIAN, MINGGUAN, BULANAN = 7, 4, 12  # rotasi: berapa harian, mingguan, dan bulanan yang dipertahankan
+HARIAN, MINGGUAN, BULANAN = 7, 4, 12
 
-# Tabel yang HANYA BERTAMBAH (penjaga ORM before_update/before_delete): hitungan setelah pemulihan wajib berada di antara
-# hitungan sebelum dan sesudah dump. Tabel lain hanya diberi peringatan, karena barisnya boleh berubah selama dump.
 TABEL_HANYA_BERTAMBAH = ("penjualan", "penjualan_item", "snapshot_stok", "mutasi_stok", "rekap_bulanan", "penghapusan_data")
-# Tabel yang ditampilkan paling atas pada laporan uji pemulihan.
 TABEL_KUNCI = ("penjualan", "penjualan_item", "snapshot_stok", "mutasi_stok", "rekap_bulanan", "penghapusan_data", "orders", "order_items", "produk_varian", "users")
-# captcha_terpakai tetap ikut dump MySQL standar (tidak ada daftar pengecualian tabel); isinya sementara dan tidak termasuk tabel bisnis yang hanya bertambah.
 
 PENANDA_JUMLAH = "-- REJONIK-JUMLAH-BARIS "
 BERKAS_UJI_PULIH = "uji-pulih-terakhir.json"
 SUFIKS_PARSIAL = ".parsial"
 
-# <db>-<YYYYMMDD>-<HHMMSS>.<sql|uploads.tar.gz>[.gpg][.sha256]
 POLA_NAMA = re.compile(r"^(?P<db>.+)-(?P<tgl>\d{8})-(?P<jam>\d{6})(?P<sisa>\.(?:sql|uploads\.tar\.gz)(?:\.gpg)?(?:\.sha256)?)$")
 POLA_SHA256 = re.compile(r"^(?P<hash>[0-9a-fA-F]{64})[ \t]+\*?(?P<nama>.+)$")
 
@@ -96,9 +91,9 @@ def nama_dasar_unik(folder: Path, nama_db: str, sekarang: datetime) -> str:
 @dataclass(frozen=True)
 class SetCadangan:
     db: str
-    waktu: datetime  # dari stempel nama: UTC naif (cadangan sebelum P4: waktu lokal server, dibaca apa adanya)
+    waktu: datetime
     folder: Path
-    berkas: tuple[Path, ...]  # data dan .sha256
+    berkas: tuple[Path, ...]
 
     @property
     def dasar(self) -> str:
@@ -189,7 +184,7 @@ def tulis_sha256(path: Path, hex_hash: str | None = None, *, nama_akhir: str | N
 @dataclass(frozen=True)
 class HasilChecksum:
     berkas: Path
-    status: str  # "cocok" | "rusak" | "tanpa-checksum" | "format-salah"
+    status: str
     rinci: str = ""
     sha256: str | None = None
 
@@ -241,7 +236,7 @@ def pilih_rotasi(daftar: list[SetCadangan], harian: int = HARIAN, mingguan: int 
         terlihat: list = []
         for s in urut:
             k = kunci(waktu.ke_wib(s.waktu))
-            if k in terlihat:  # yang lebih baru dalam wadah yang sama sudah diambil
+            if k in terlihat:
                 continue
             if len(terlihat) >= jumlah:
                 break
@@ -367,7 +362,7 @@ def rumah_gpg_sementara():
 class KunciPublik:
     berkas: Path
     sidik_jari: str
-    id_kunci: frozenset  # 16 digit heksa kunci utama dan subkunci yang bisa mengenkripsi
+    id_kunci: frozenset
 
     @property
     def sidik_jari_rapi(self) -> str:
@@ -420,7 +415,7 @@ def enkripsi(sumber: Path, kunci: KunciPublik, gpg: str | None = None) -> Path:
     parsial = tujuan.with_name(tujuan.name + SUFIKS_PARSIAL)
     perintah = ["--yes", "--trust-model", "always", "--cipher-algo", "AES256"]
     if sumber.name.endswith(".gz"):
-        perintah += ["-z", "0"]  # sudah terkompresi
+        perintah += ["-z", "0"]
     perintah += ["--recipient-file", str(kunci.berkas), "--encrypt", "--output", str(parsial), str(sumber)]
     try:
         with rumah_gpg_sementara() as rumah:
@@ -429,12 +424,10 @@ def enkripsi(sumber: Path, kunci: KunciPublik, gpg: str | None = None) -> Path:
                 raise KesalahanCadangan(f"gpg gagal mengenkripsi {sumber.name}: {' | '.join((r.stderr or '').strip().splitlines()[-3:]) or 'tanpa pesan'}")
             amankan(parsial)
             p = _jalankan_gpg(gpg, rumah, ["--list-packets", str(parsial)], timeout=120)
-            # Kode keluar --list-packets sengaja tidak dipakai: di rumah gpg kosong (tanpa kunci privat) gpg mengeluh "tidak bisa
-            # mendekripsi" dan berkode non-nol padahal daftar penerimanya tercetak benar.
             id_penerima = {m.upper() for m in re.findall(r"keyid ([0-9A-Fa-f]{16})", p.stdout)}
             if not (id_penerima & kunci.id_kunci):
                 raise KesalahanCadangan(f"Hasil enkripsi {sumber.name} tidak ditujukan ke kunci publik yang diatur (penerima: {sorted(id_penerima) or 'tidak ada'}); berkas dibuang.")
-        tulis_sha256(parsial, nama_akhir=tujuan.name)  # checksum lebih dulu, nama akhir paling akhir
+        tulis_sha256(parsial, nama_akhir=tujuan.name)
         os.replace(parsial, tujuan)
     except BaseException:
         with contextlib.suppress(OSError):
@@ -454,7 +447,7 @@ def lengkapi_enkripsi(daftar: list[SetCadangan], kunci: KunciPublik, gpg: str | 
                 continue
             hasil = verifikasi_sha256(p)
             if not hasil.ok:
-                if hasil.status != "tanpa-checksum":  # cadangan lama tanpa .sha256 dilewati tanpa ribut
+                if hasil.status != "tanpa-checksum":
                     masalah.append(f"{p.name}: tidak dienkripsi, {hasil.rinci}")
                 continue
             try:
@@ -480,7 +473,7 @@ def berkas_untuk_disalin(daftar: list[SetCadangan]) -> tuple[list[Path], list[st
 
 @dataclass(frozen=True)
 class TujuanLuar:
-    jenis: str  # "folder" | "rsync" | "rclone"
+    jenis: str
     alamat: str
 
     @property
@@ -532,8 +525,6 @@ def salin_keluar(berkas: list[Path], tujuan: TujuanLuar, *, timeout: int = 3600)
 
 def _salin_folder(berkas: list[Path], tujuan: Path) -> list[str]:
     if not tujuan.is_dir():
-        # Sengaja TIDAK dibuat: bila disk luar belum terpasang, membuat folder di sini akan diam-diam mengisi disk server
-        # dan terlihat seperti salinan luar yang berhasil.
         raise KesalahanCadangan(f"Folder tujuan tidak ada: {tujuan}. Disk luar sudah terpasang (mount)? Buat dulu subfoldernya di disk itu.")
     disalin, dilewati = 0, 0
     for p in berkas:
@@ -583,7 +574,6 @@ def _salin_rsync(berkas: list[Path], alamat: str, timeout: int) -> list[str]:
     rsync = _cari_program("RSYNC_PATH", "rsync")
     if not rsync:
         raise KesalahanCadangan("rsync tidak ditemukan. Ubuntu/Debian: sudo apt install rsync")
-    # BatchMode: tidak pernah menunggu ketikan sandi; kunci SSH dan known_hosts diambil dari ~/.ssh pengguna layanan.
     perintah = [rsync, "-a", "--partial", "--chmod=F600", "--timeout=120", "-e", "ssh -o BatchMode=yes", *map(str, berkas), alamat.rstrip("/") + "/"]
     _jalankan_luar(perintah, timeout, "rsync")
     return [f"{len(berkas)} berkas diserahkan ke rsync (rsync memeriksa integritas transfer; yang sudah identik dilewati)"]
@@ -611,8 +601,8 @@ class BarisBanding:
     acuan_min: int | None
     acuan_maks: int | None
     pulih: int | None
-    ketat: bool  # tabel yang hanya bertambah: ketidaksesuaian = GAGAL
-    status: str  # "sama" | "dalam-rentang" | "beda" | "hilang"
+    ketat: bool
+    status: str
 
     @property
     def ok(self) -> bool:
@@ -644,7 +634,7 @@ def bandingkan(acuan: dict[str, list[int]] | None, pulih: dict[str, int], hidup:
             hasil.append(BarisBanding(t, lo, hi, pulih.get(t), t in TABEL_HANYA_BERTAMBAH, status))
         return hasil
     hidup = hidup or {}
-    for t in sorted(pulih, key=_urut_tabel):  # tabel yang baru ditambah migrasi sesudah cadangan dibuat memang tidak ada di sini
+    for t in sorted(pulih, key=_urut_tabel):
         h = hidup.get(t)
         if h is None:
             status = "dalam-rentang"
@@ -680,7 +670,7 @@ def pindai_perintah_berbahaya(berkas_sql: Path) -> str | None:
 class HasilUjiPulih:
     berkas: Path
     database_sementara: str = ""
-    pembanding: str = ""  # "berkas cadangan" | "database yang berjalan (lebih lemah)"
+    pembanding: str = ""
     baris: list[BarisBanding] = field(default_factory=list)
     peringatan: list[str] = field(default_factory=list)
     lulus: bool = False
@@ -697,10 +687,9 @@ def database_sementara(url_server: str, nama_produksi: str):
     from sqlalchemy.pool import NullPool
 
     nama = f"rejonik_{uuid.uuid4().hex[:8]}_uji"
-    if nama == nama_produksi:  # mustahil secara praktis; dijaga karena DROP DATABASE di bawah
+    if nama == nama_produksi:
         raise KesalahanCadangan("Nama database sementara bentrok dengan database produksi.")
     u = make_url(url_server)
-    # URL.set(database=None) TIDAK menghapus nama database (nilai None diabaikan), jadi URL dibangun ulang tanpa database.
     eng = create_engine(URL.create(u.drivername, u.username, u.password, u.host, u.port, query=u.query), poolclass=NullPool, connect_args={"connect_timeout": 10})
     try:
         try:

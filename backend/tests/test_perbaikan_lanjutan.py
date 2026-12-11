@@ -25,7 +25,7 @@ from app.storage import UPLOAD_DIR
 BACKEND = Path(__file__).resolve().parents[1]
 TELP = "081234567890"
 ALAMAT = dict(provinsi="Jawa Timur", kota="Kabupaten Situbondo", kecamatan="Panji", kode_pos="68323", nama_jalan="Jl. Raya Sumberejo No. 10")
-HEAD_LAMA = "e5b1c7a92d40"  # revisi sebelum migrasi berat DOUBLE dan kolom status pembayaran
+HEAD_LAMA = "e5b1c7a92d40"
 SANDI = "Rahasia#123"
 
 
@@ -53,18 +53,14 @@ def test_admin_hapus_pesanan_semua_status_dengan_stok_yang_benar(klien, varian, 
     def bayar(oid):
         return klien.patch(f"/order/{oid}/pembayaran", json={"status_pembayaran": "dikonfirmasi"}, headers=admin)
 
-    # menunggu: stok yang ditahan DIKEMBALIKAN
     menunggu = klien.post("/order", json=badan(varian["id"], 4)).json()
     assert stok(varian["id"]) == awal - 4
     r = klien.delete(f"/order/{menunggu['id']}", headers=admin)
     assert r.status_code == 200, r.text
     assert r.json()["status_sebelumnya"] == "menunggu" and r.json()["stok_dikembalikan"] is True
     assert stok(varian["id"]) == awal
-    # pembeli yang masih menunggu: pelacakan kini 404 (frontend lalu mengembalikannya ke langkah 1)
     assert klien.get(f"/order/lacak/{menunggu['id']}", headers={"X-Token-Lacak": menunggu["token_lacak"]}).status_code == 404
 
-    # dikonfirmasi (pembayaran terverifikasi) = penjualan: TIDAK bisa dihapus (409). Dikoreksi lewat Batalkan penjualan
-    # (stok tidak dikembalikan secara bawaan); baru setelah itu pesanannya boleh dihapus tanpa mengubah stok.
     terjual = klien.post("/order", json=badan(varian["id"], 3)).json()
     assert konfirmasi(terjual["id"], "dikonfirmasi").status_code == 200
     assert bayar(terjual["id"]).status_code == 200
@@ -79,7 +75,6 @@ def test_admin_hapus_pesanan_semua_status_dengan_stok_yang_benar(klien, varian, 
     assert r.status_code == 200 and r.json()["status_sebelumnya"] == "dibatalkan" and r.json()["stok_dikembalikan"] is False
     assert stok(varian["id"]) == awal - 3
 
-    # ditolak: stok sudah dikembalikan saat ditolak, jadi tidak berubah lagi
     ditolak = klien.post("/order", json=badan(varian["id"], 2)).json()
     assert konfirmasi(ditolak["id"], "ditolak").status_code == 200
     assert stok(varian["id"]) == awal - 3
@@ -87,7 +82,6 @@ def test_admin_hapus_pesanan_semua_status_dengan_stok_yang_benar(klien, varian, 
     assert r.status_code == 200 and r.json()["stok_dikembalikan"] is False
     assert stok(varian["id"]) == awal - 3
 
-    # kedaluwarsa: sama
     kedaluwarsa = klien.post("/order", json=badan(varian["id"], 5)).json()
     assert batalkan_order_kedaluwarsa(jam=-0.01) == 1
     assert stok(varian["id"]) == awal - 3
@@ -126,29 +120,27 @@ def test_hapus_massal_aturan_stok_dan_izin_dikonfirmasi(klien, varian, admin):
     m1, m2, terjual, ditolak = pesan(2), pesan(3), pesan(1), pesan(4)
     assert ubah(terjual, "dikonfirmasi").status_code == 200 and ubah(ditolak, "ditolak").status_code == 200
     assert klien.patch(f"/order/{terjual['id']}/pembayaran", json={"status_pembayaran": "dikonfirmasi"}, headers=admin).status_code == 200
-    assert stok(varian["id"]) == awal - 6  # 2 + 3 + 1 tertahan; yang ditolak sudah kembali
+    assert stok(varian["id"]) == awal - 6
 
     ids = [m1["id"], m2["id"], terjual["id"], ditolak["id"], 999_999]
     r = klien.post("/order/hapus-massal", json={"ids": ids}, headers=admin)
     assert r.status_code == 200, r.text
     assert r.json() == {"terhapus": 3, "dilewati_dikonfirmasi": 1, "tidak_ditemukan": 1, "stok_dikembalikan": 2, "per_status": {"menunggu": 2, "ditolak": 1}}
-    assert stok(varian["id"]) == awal - 1  # stok yang ditahan pesanan menunggu kembali; yang terjual tetap terjual
+    assert stok(varian["id"]) == awal - 1
     with SessionLocal() as db:
-        assert db.query(Order).count() == 1 and db.get(Order, terjual["id"]) is not None  # dikonfirmasi dilewati tanpa izin
+        assert db.query(Order).count() == 1 and db.get(Order, terjual["id"]) is not None
 
-    # Opsi lama termasuk_dikonfirmasi sudah tidak didukung: penjualan terverifikasi tidak boleh dihapus (409, tidak ada yang berubah).
     r = klien.post("/order/hapus-massal", json={"ids": [terjual["id"]], "termasuk_dikonfirmasi": True}, headers=admin)
     assert r.status_code == 409, r.text
     assert stok(varian["id"]) == awal - 1
     with SessionLocal() as db:
         assert db.get(Order, terjual["id"]) is not None
 
-    # Setelah penjualannya dibatalkan (tanpa mengembalikan stok), pesanannya boleh dihapus; jejaknya ada di buku penjualan.
     assert klien.post(f"/order/{terjual['id']}/batalkan-penjualan", json={"alasan": "Pembeli membatalkan"}, headers=admin).status_code == 200
     r = klien.post("/order/hapus-massal", json={"ids": [terjual["id"]]}, headers=admin)
     assert r.status_code == 200, r.text
     assert r.json()["terhapus"] == 1 and r.json()["per_status"] == {"dibatalkan": 1} and r.json()["stok_dikembalikan"] == 0
-    assert stok(varian["id"]) == awal - 1  # stok tidak berubah saat menghapus
+    assert stok(varian["id"]) == awal - 1
     with SessionLocal() as db:
         assert db.query(Order).count() == 0 and db.query(OrderItem).count() == 0
 
@@ -166,7 +158,6 @@ def test_lacak_butuh_token_rahasia(klien, varian, admin):
     url = f"/order/lacak/{o['id']}"
     ok = klien.get(url, headers={"X-Token-Lacak": token})
     assert ok.status_code == 200 and ok.json()["nama_pembeli"] == "Budi Santoso" and ok.json()["token_lacak"] is None
-    # Cara lama (nomor pesanan berurutan + nomor HP) tidak cukup lagi, dan jawabannya sama dengan "tidak ada".
     assert klien.get(url, params={"no_telepon": TELP}).status_code == 404
     assert klien.get(url).status_code == 404
     assert klien.get(url, headers={"X-Token-Lacak": "0" * 32}).status_code == 404
@@ -177,16 +168,15 @@ def test_lacak_butuh_token_rahasia(klien, varian, admin):
 
 
 def test_alamat_api_lama_masih_bekerja_untuk_klien_api(situs, varian):
-    r = situs.get("/produk")  # tanpa /api, seperti Frontend/Postman versi lama
+    r = situs.get("/produk")
     assert r.status_code == 200 and r.json()[0]["nama"] == "Original"
     assert r.headers["deprecation"] == "true" and "/api/produk" in r.headers["link"]
     assert situs.get("/api/produk").headers.get("deprecation") is None
     assert situs.post("/login", data={"username": "x", "password": "y"}).status_code == 401
-    assert situs.get("/order").status_code == 401  # alamat lama tetap terlindungi login
+    assert situs.get("/order").status_code == 401
 
 
 def test_alamat_api_lama_tidak_merusak_halaman_situs(situs):
-    # /produk juga rute halaman. Peramban yang membuka halaman harus tetap mendapat situs, bukan JSON API.
     for kepala in ({"Accept": "text/html,application/xhtml+xml", "Sec-Fetch-Mode": "navigate"}, {"Accept": "text/html"}):
         r = situs.get("/produk", headers=kepala)
         assert "text/html" in r.headers["content-type"] and "deprecation" not in r.headers
@@ -237,7 +227,7 @@ def test_produk_contoh_hanya_dibuat_bila_diminta(monkeypatch):
     hasil = seed.isi_awal()
     assert hasil["konten"] == total_item_bawaan() and hasil["produk"] == 0
     with SessionLocal() as db:
-        assert db.query(Produk).count() == 0  # bawaan: tidak ada produk palsu di toko sungguhan
+        assert db.query(Produk).count() == 0
     monkeypatch.setenv("ISI_PRODUK_CONTOH", "true")
     banyak = len(konten_skema.katalog_bawaan()["produk"])
     assert seed.isi_awal()["produk"] == banyak
@@ -271,11 +261,11 @@ def _klien_api(skema="http"):
 def test_login_memasang_cookie_httponly_dan_sesi_terbaca(akun_admin):
     c = _klien_api()
     r = c.post("/login", data={"username": "admin", "password": SANDI})
-    assert r.status_code == 200 and r.json()["access_token"]  # token di badan tetap ada untuk Postman/skrip
+    assert r.status_code == 200 and r.json()["access_token"]
     kuki = r.headers["set-cookie"].lower()
     assert "rejonik_sesi=" in kuki and "httponly" in kuki and "samesite=strict" in kuki and "path=/api" in kuki
-    assert "secure" not in kuki  # http biasa (mis. http://IP-SERVER): cookie Secure tidak akan tersimpan peramban
-    assert c.get("/sesi").json() == {"username": "admin", "peran": "pemilik"}  # dari cookie, tanpa header Authorization; peran ditambahkan P16
+    assert "secure" not in kuki
+    assert c.get("/sesi").json() == {"username": "admin", "peran": "pemilik"}
     assert _klien_api().get("/sesi").status_code == 401
 
 
@@ -289,7 +279,7 @@ def test_sesi_admin_berlaku_6_jam(akun_admin):
 
     r = _klien_api().post("/login", data={"username": "admin", "password": SANDI})
     assert r.status_code == 200
-    assert "max-age=21600" in r.headers["set-cookie"].lower()  # 6 x 3600 detik
+    assert "max-age=21600" in r.headers["set-cookie"].lower()
     sisa = jwt.decode(r.json()["access_token"], SECRET_KEY, algorithms=[ALGORITHM])["exp"] - datetime.now(UTC).timestamp()
     assert 6 * 3600 - 120 < sisa <= 6 * 3600
 
@@ -297,7 +287,7 @@ def test_sesi_admin_berlaku_6_jam(akun_admin):
 def test_cookie_butuh_header_khusus_untuk_mengubah_data(akun_admin):
     c = _klien_api()
     c.post("/login", data={"username": "admin", "password": SANDI})
-    assert c.post("/kategori", json={"nama": "Beras"}).status_code == 403  # cookie saja (mis. dikirim situs lain) ditolak
+    assert c.post("/kategori", json={"nama": "Beras"}).status_code == 403
     r = c.post("/kategori", json={"nama": "Beras"}, headers={"X-Requested-With": "rejonik-admin"})
     assert r.status_code == 200, r.text
 
@@ -321,7 +311,7 @@ def test_cookie_secure_mengikuti_https(akun_admin, monkeypatch):
 
 
 def test_header_authorization_tetap_dipakai_tanpa_cookie(klien, admin):
-    assert klien.get("/sesi", headers=admin).json() == {"username": "admin", "peran": "pemilik"}  # peran ditambahkan P16
+    assert klien.get("/sesi", headers=admin).json() == {"username": "admin", "peran": "pemilik"}
 
 
 def _impor_security(**env):
@@ -394,7 +384,6 @@ def test_migrasi_berat_tidak_menghilangkan_digit_asli(db_sementara, tmp_path):
             k.execute(text(sql))
     _alembic(db_sementara, tmp_path, "upgrade", "head")
     with db_sementara.engine.connect() as k:
-        # Dulu semuanya dibulatkan paksa ke 3 desimal (0,123 / 1,235). Kini hanya derau FLOAT yang dirapikan.
         assert [r[0] for r in k.execute(text("SELECT berat FROM produk_varian ORDER BY id")).all()] == [0.1234, 1.23456, 2.2]
 
 
@@ -405,7 +394,7 @@ def test_manage_siapkan_membatalkan_migrasi_bila_cadangan_gagal(db_sementara, tm
     r = _manage(db_sementara, tmp_path, "siapkan", PATH=str(kosong), MYSQLDUMP_PATH=str(kosong / "mysqldump"))
     keluaran = r.stdout + r.stderr
     assert r.returncode == 1 and "DIBATALKAN" in keluaran, keluaran
-    assert _versi(db_sementara) == HEAD_LAMA  # database tidak diubah sama sekali
+    assert _versi(db_sementara) == HEAD_LAMA
     ok = _manage(db_sementara, tmp_path, "siapkan", "--tanpa-cadangan", PATH=str(kosong))
     assert ok.returncode == 0, ok.stdout + ok.stderr
     assert "TANPA cadangan" in ok.stdout and _versi(db_sementara) == _head()
@@ -435,7 +424,7 @@ def test_manage_cek_memperingatkan_rahasia_lemah_dan_cors_keliru(db_sementara, t
     c = _manage(db_sementara, tmp_path, "cek", SECRET_KEY="rahasia123", ADMIN_PASSWORD="admin123", CORS_ORIGINS="http://localhost:3306,http://127.0.0.1:8000")
     keluaran = c.stdout + c.stderr
     assert "SECRET_KEY lemah" in keluaran and "ADMIN_PASSWORD lemah" in keluaran and "port 3306" in keluaran, keluaran
-    assert c.returncode == 0  # di luar production semuanya peringatan, bukan kegagalan
+    assert c.returncode == 0
 
 
 def test_manage_konten_bawaan_daftar_dan_timpa(db_sementara, tmp_path):
@@ -461,10 +450,10 @@ def test_cari_dump_menghormati_mysqldump_path(tmp_path, monkeypatch):
     try:
         spesifikasi.loader.exec_module(manage)
     finally:
-        os.chdir(cwd)  # manage.py pindah ke folder backend saat diimpor
+        os.chdir(cwd)
     palsu = tmp_path / "mysqldump"
     palsu.write_text("#!/bin/sh\n")
     monkeypatch.setenv("MYSQLDUMP_PATH", str(palsu))
     assert manage._cari_dump() == str(palsu)
     monkeypatch.setenv("MYSQLDUMP_PATH", str(tmp_path / "tidak-ada"))
-    assert manage._cari_dump() is None  # alamat khusus yang salah tidak diam-diam diganti yang lain
+    assert manage._cari_dump() is None

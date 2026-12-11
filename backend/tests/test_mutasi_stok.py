@@ -107,7 +107,6 @@ def test_ubah_stok_menulis_mutasi_di_semua_titik_dan_jumlahnya_cocok_dengan_stok
                 db, varian["id"], delta, jenis,
                 rujukan_jenis="uji", rujukan_id=indeks, oleh="tes-p13",
             )
-        # Ketika varian hendak dihapus, seluruh sisa saldo ditarik dan sejarah tetap tinggal tanpa FK.
         saldo = db.get(ProdukVarian, varian["id"]).stok
         mutasi_stok.ubah_stok(
             db, varian["id"], -saldo, "varian_dihapus",
@@ -258,7 +257,6 @@ def test_hapus_varian_mengembalikan_stok_pesanan_menunggu_pembayaran_sebelum_var
     with SessionLocal() as db:
         assert db.get(ProdukVarian, varian["id"]) is None
         rows = db.query(MutasiStok).filter_by(produk_varian_id=varian["id"]).order_by(MutasiStok.id).all()
-        # -3 saat dibuat, +3 karena pesanan menunggu pembayaran dihapus, saldo 0 saat varian dikeluarkan dari katalog.
         assert [(m.jenis, m.jumlah, m.stok_sesudah) for m in rows[-2:]] == [
             ("pesanan_dihapus", 3, 50), ("varian_dihapus", -50, 0),
         ]

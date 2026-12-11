@@ -69,8 +69,6 @@ def _deteksi_format(header: bytes) -> tuple[str, str] | None:
 
 
 def _nama_tag(tag) -> tuple[str, str]:
-    # ElementTree merepresentasikan komentar / processing instruction sebagai objek,
-    # bukan string tag. Abaikan node seperti itu saat membangun ulang dokumen.
     if not isinstance(tag, str):
         return "", ""
     if tag.startswith("{") and "}" in tag:
@@ -94,8 +92,6 @@ def _sanitasi_svg(data: bytes) -> bytes:
     if nama_root != "svg" or namespace_root not in ("", SVG_NS):
         raise HTTPException(status_code=400, detail="File bukan dokumen SVG yang valid.")
 
-    # Batasi kerumitan dokumen agar SVG bersarang sangat dalam atau berisi ribuan node tidak
-    # menghabiskan stack/CPU saat sanitasi.
     tumpukan = [(sumber, 1)]
     jumlah_elemen = 0
     while tumpukan:
@@ -105,7 +101,6 @@ def _sanitasi_svg(data: bytes) -> bytes:
             raise HTTPException(status_code=400, detail="Struktur SVG terlalu rumit untuk diproses.")
         tumpukan.extend((anak, kedalaman + 1) for anak in list(elemen))
 
-    # Referensi url(#...) hanya boleh menunjuk id yang dipertahankan dalam dokumen.
     semua_id = set()
     for elemen in sumber.iter():
         namespace, nama = _nama_tag(elemen.tag)
@@ -121,8 +116,6 @@ def _sanitasi_svg(data: bytes) -> bytes:
 
         atribut = {}
         for kunci, nilai in elemen.attrib.items():
-            # Atribut namespaced (termasuk xlink:href/xml:base), event handler, style,
-            # href dan atribut yang tidak dikenal sengaja tidak ikut disalin.
             ns_attr, nama_attr = _nama_tag(kunci)
             if ns_attr or nama_attr not in SVG_ATTRS:
                 continue
@@ -154,7 +147,6 @@ def _sanitasi_svg(data: bytes) -> bytes:
         raise HTTPException(status_code=400, detail="SVG tidak memiliki objek gambar yang didukung.")
 
     hasil = ET.tostring(aman, encoding="utf-8", xml_declaration=True, short_empty_elements=True)
-    # Batas tetap diterapkan setelah sanitasi agar ekspansi serialisasi tidak membesar tanpa kendali.
     if len(hasil) > int(_maks_mb() * 1024 * 1024):
         raise HTTPException(status_code=413, detail=f"Ukuran SVG setelah diproses melebihi batas {_maks_mb():g} MB.")
     return hasil

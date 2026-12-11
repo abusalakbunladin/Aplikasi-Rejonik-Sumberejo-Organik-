@@ -89,7 +89,6 @@ def test_trigger_menolak_update_dan_delete_langsung_tetapi_insert_berjalan():
             with pytest.raises(DBAPIError, match="Buku penjualan hanya bertambah"):
                 db.execute(text(sql), {"id": id_item if "penjualan_item" in sql else id_jual})
 
-    # INSERT setelah uji penolakan masih berhasil.
     with engine.begin() as db:
         id_baru = db.execute(text(
             "INSERT INTO penjualan (jenis, nomor_order, waktu, tanggal_wib, metode, subtotal, ongkir) "
@@ -100,7 +99,6 @@ def test_trigger_menolak_update_dan_delete_langsung_tetapi_insert_berjalan():
             "VALUES (:p, 1, 'Original', 1.0, 100, 2)"
         ), {"p": id_baru})
 
-    # Seperti conftest.py: TRUNCATE bukan DELETE dan tidak menjalankan trigger.
     with engine.begin() as db:
         db.execute(text("SET FOREIGN_KEY_CHECKS = 0"))
         db.execute(text("TRUNCATE TABLE penjualan_item"))
@@ -124,7 +122,6 @@ def test_pemeriksaan_harian_mendeteksi_pesanan_terverifikasi_tanpa_baris_buku():
 def test_pemeriksaan_subtotal_dan_pembatalan_mendeteksi_invers_yang_tidak_persis():
     with SessionLocal() as db:
         asal = _buku(db, 92001, subtotal=100, ongkir=10, jumlah=2, harga=50)
-        # Subtotal dan ongkir negatif benar, tetapi komposisi item tidak meniadakan item penjualan asal.
         db.add(Penjualan(
             jenis="pembatalan", nomor_order=92001, waktu=datetime(2026, 11, 21, 5),
             tanggal_wib=date(2026, 11, 21), metode="kirim", subtotal=-100, ongkir=-10,
@@ -188,7 +185,6 @@ def test_pemeriksaan_stok_mendeteksi_saldo_negatif_dan_selisih_mutasi(varian):
 
 
 def test_pemeriksaan_stok_mendeteksi_varian_terhapus_dengan_saldo_tersisa(varian):
-    # Simulasi kerusakan database: varian fisiknya hilang, tetapi baris mutasi terakhir bukan saldo nol.
     with engine.begin() as db:
         db.execute(text("DELETE FROM produk_varian WHERE id = :id"), {"id": varian["id"]})
     with SessionLocal() as db:
@@ -233,7 +229,6 @@ def test_pemeriksaan_snapshot_mengabaikan_hari_katalog_kosong_di_antara_varian(v
     with engine.begin() as db:
         lama = int(varian["id"])
         produk_id = int(varian["produk_id"])
-        # Varian lama aktif sampai 1 Nov, dihapus 2 Nov.
         db.execute(text(
             "UPDATE mutasi_stok SET waktu = '2026-11-01 12:00:00', tanggal_wib = '2026-11-01' "
             "WHERE produk_varian_id = :id AND jenis = 'saldo_awal'"

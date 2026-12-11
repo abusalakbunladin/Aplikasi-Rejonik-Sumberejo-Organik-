@@ -43,7 +43,6 @@ def verifikasi_pembayaran(klien, admin, order_id):
 
 
 def test_beranda_memakai_varian_terlaris_bersih_dan_mengabaikan_pesanan_belum_dibayar(klien, varian, admin):
-    # Produk contoh dari fixture memiliki varian 1 kg. Tambahkan varian 2 kg dengan harga berbeda.
     respons = klien.post(
         "/produk-varian",
         json={"produk_id": varian["produk_id"], "berat": 2.0, "harga": 64000, "stok": 50},
@@ -52,7 +51,6 @@ def test_beranda_memakai_varian_terlaris_bersih_dan_mengabaikan_pesanan_belum_di
     assert respons.status_code == 200, respons.text
     varian_2kg = respons.json()["id"]
 
-    # Riwayat terverifikasi: 1 kg terjual 4 pcs; 2 kg terjual 8 pcs.
     order_1kg = buat_pesanan(klien, varian["id"], 4)
     verifikasi_pembayaran(klien, admin, order_1kg["id"])
     order_2kg = buat_pesanan(klien, varian_2kg, 8)
@@ -60,14 +58,12 @@ def test_beranda_memakai_varian_terlaris_bersih_dan_mengabaikan_pesanan_belum_di
     order_2kg_dibatalkan = buat_pesanan(klien, varian_2kg, 2)
     verifikasi_pembayaran(klien, admin, order_2kg_dibatalkan["id"])
 
-    # Satu pesanan 2 pcs dibatalkan; penjualan bersih 2 kg tetap 8 pcs, di atas 1 kg (4 pcs).
     batal = klien.post(
         f"/order/{order_2kg_dibatalkan['id']}/batalkan-penjualan",
         json={"alasan_kode": "pembeli_membatalkan", "kembalikan_stok": True},
         headers=admin,
     )
     assert batal.status_code == 200, batal.text
-    # Pesanan belum dibayar tidak masuk hitungan popularitas.
     buat_pesanan(klien, varian["id"], 10)
 
     unggulan = klien.get("/produk/unggulan")
@@ -83,7 +79,6 @@ def test_beranda_memakai_varian_terlaris_bersih_dan_mengabaikan_pesanan_belum_di
 
 
 def test_varian_yang_belum_pernah_terjual_tidak_menggeser_varian_yang_sudah_terjual(klien, varian, admin):
-    # Tambahkan ukuran 2 kg yang belum pernah terjual; produk unggulan tetap menonjolkan ukuran 1 kg yang memiliki riwayat.
     with SessionLocal() as db:
         v_lebih_besar = ProdukVarian(produk_id=varian["produk_id"], berat=2.0, harga=64000, stok=50)
         db.add(v_lebih_besar)

@@ -41,8 +41,6 @@ def create_penyesuaian(data: PenyesuaianStokCreate, db: Session = Depends(get_db
 def delete_penyesuaian(penyesuaian_id: int, db: Session = Depends(get_db), current_user: str = Depends(get_current_user)):
     """Admin: hapus satu catatan penyesuaian stok. Catatan ini adalah PENGURANGAN stok, jadi menghapusnya membatalkan
     pengurangan itu: stok varian dikembalikan sebesar `jumlah` (supaya riwayat dan stok tetap cocok)."""
-    # Urutan kunci sama dengan pengemasan dan order: varian dulu, baru catatannya. Id varian dibaca di luar kunci;
-    # rollback sesudahnya membuang snapshot transaksi (MySQL REPEATABLE READ) supaya pembacaan berikutnya terbaru.
     varian_id = db.query(PenyesuaianStok.produk_varian_id).filter(PenyesuaianStok.id == penyesuaian_id).scalar()
     db.rollback()
     if varian_id is None:

@@ -249,7 +249,6 @@ def hapus_akun_pelanggan(
             target_pesan_ids=data.pesan_kontak_terkonfirmasi,
             commit=False,
         )
-        # Lepaskan referensi akun, tetapi simpan nomor/tanggal/nilai/item pesanan untuk rekonsiliasi.
         db.query(Order).filter(Order.customer_id == pelanggan.id).update(
             {Order.customer_id: None}, synchronize_session=False,
         )

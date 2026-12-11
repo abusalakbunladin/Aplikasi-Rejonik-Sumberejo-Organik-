@@ -28,8 +28,6 @@ def create_pemasok(data: PemasokCreate, db: Session = Depends(get_db), current_u
 def delete_pemasok(pemasok_id: int, db: Session = Depends(get_db), current_user: str = Depends(get_current_user)):
     """Admin: hapus pemasok. Ditolak bila masih punya catatan penerimaan bahan baku (riwayat pembelian tidak boleh
     kehilangan nama pemasoknya): hapus dulu penerimaannya."""
-    # Kunci baris pemasok lebih dulu: penerimaan baru yang sedang disimpan (menahan kunci bersama pada pemasok ini)
-    # selesai dulu, jadi hitungan di bawah tidak ketinggalan.
     pemasok = db.query(Pemasok).filter(Pemasok.id == pemasok_id).with_for_update().first()
     if not pemasok:
         raise HTTPException(status_code=404, detail="Pemasok tidak ditemukan")

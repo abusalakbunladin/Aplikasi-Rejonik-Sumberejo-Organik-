@@ -133,7 +133,6 @@ def test_hapus_pengemasan_menarik_stok_dan_melepas_beras(klien, admin, varian, r
 
 
 def test_hapus_pengemasan_ditolak_bila_stok_sudah_terpakai(klien, admin, varian, rantai):
-    # Stok 60, lalu 55 pcs berkurang (terjual/rusak) -> sisa 5, padahal pengemasan ini menambah 10.
     assert klien.post("/penyesuaian-stok", json={"produk_varian_id": varian["id"], "jumlah": 55, "alasan": "hilang"}, headers=admin).status_code == 200
     assert stok(varian["id"]) == 5
 
@@ -162,7 +161,6 @@ def test_hapus_penggilingan_setelah_pengemasan_dihapus(klien, admin, varian, ran
     r = klien.delete(f"/penggilingan/{rantai['giling']}", headers=admin)
     assert r.status_code == 200, r.text
     assert klien.get("/penggilingan", headers=admin).json() == []
-    # Bahan baku kembali utuh dan bisa digiling lagi.
     penerimaan = klien.get("/penerimaan", headers=admin).json()[0]
     assert penerimaan["berat_sisa_kg"] == pytest.approx(100)
     buat_giling(klien, admin, rantai["penerimaan"], masuk=100, hasil=60)
@@ -173,10 +171,10 @@ def test_hapus_satu_dari_dua_penggilingan_yang_hasilnya_belum_dipakai(klien, adm
     penerimaan = buat_penerimaan(klien, admin, varian["produk_id"], pemasok, berat=200)
     g1 = buat_giling(klien, admin, penerimaan, masuk=100, hasil=70)
     buat_giling(klien, admin, penerimaan, masuk=100, hasil=60)
-    buat_kemas(klien, admin, varian["id"], 20)  # memakai 20 kg dari total 130 kg: sisa 110
+    buat_kemas(klien, admin, varian["id"], 20)
 
     r = klien.delete(f"/penggilingan/{g1}", headers=admin)
-    assert r.status_code == 200, r.text  # sisa 110 - 70 = 40, masih tidak minus
+    assert r.status_code == 200, r.text
     assert sisa_giling(klien, admin, varian["produk_id"]) == pytest.approx(40)
 
 
@@ -210,7 +208,6 @@ def test_hapus_penerimaan_ditolak_bila_hasil_gilingnya_sudah_dikemas(klien, admi
 
 
 def test_hapus_penerimaan_lain_tetap_boleh_walau_produk_sama_sudah_dikemas(klien, admin, varian, rantai):
-    # Penerimaan kedua (belum digiling) tidak berkaitan dengan beras yang sudah dikemas.
     kedua = buat_penerimaan(klien, admin, varian["produk_id"], rantai["pemasok"], berat=30, lolos=False)
     assert klien.delete(f"/penerimaan/{kedua}", headers=admin).status_code == 200
     assert len(klien.get("/penerimaan", headers=admin).json()) == 1
@@ -219,7 +216,6 @@ def test_hapus_penerimaan_lain_tetap_boleh_walau_produk_sama_sudah_dikemas(klien
 def test_seluruh_rantai_bisa_dihapus_dari_bawah_ke_atas(klien, admin, varian, rantai):
     assert klien.post("/penyesuaian-stok", json={"produk_varian_id": varian["id"], "jumlah": 3, "alasan": "rusak"}, headers=admin).status_code == 200
 
-    # Selama masih ada isinya, induknya menolak dengan alasan yang jelas.
     assert klien.delete(f"/pemasok/{rantai['pemasok']}", headers=admin).status_code == 400
     assert klien.delete(f"/produk-varian/{varian['id']}", headers=admin).status_code == 400
     assert klien.delete(f"/produk/{varian['produk_id']}", headers=admin).status_code == 400
@@ -231,7 +227,6 @@ def test_seluruh_rantai_bisa_dihapus_dari_bawah_ke_atas(klien, admin, varian, ra
     assert klien.delete(f"/penerimaan/{rantai['penerimaan']}", headers=admin).status_code == 200
     assert klien.delete(f"/pemasok/{rantai['pemasok']}", headers=admin).status_code == 200
 
-    # Stok kembali persis seperti sebelum rantai dibuat.
     assert stok(varian["id"]) == 50
     assert klien.delete(f"/produk-varian/{varian['id']}", headers=admin).status_code == 200
     assert klien.delete(f"/produk/{varian['produk_id']}", headers=admin).status_code == 200
@@ -281,10 +276,10 @@ def test_hapus_penggilingan_dan_pengemasan_bersamaan_tidak_membuat_sisa_minus(kl
 
     sisa = sisa_giling(klien, admin, varian["produk_id"])
     jumlah_giling = len(klien.get("/penggilingan", headers=admin).json())
-    if hasil["hapus"] == 200:  # penghapusan menang: tidak ada gilingan, jadi pengemasan harus gagal
+    if hasil["hapus"] == 200:
         assert hasil["kemas"] == 400, hasil
         assert jumlah_giling == 0 and sisa is None and stok(varian["id"]) == 50
-    else:  # pengemasan menang: hasil giling sudah terpakai, jadi penghapusan harus ditolak
+    else:
         assert (hasil["hapus"], hasil["kemas"]) == (400, 200), hasil
         assert jumlah_giling == 1 and sisa == pytest.approx(60) and stok(varian["id"]) == 60
 
@@ -299,7 +294,6 @@ def test_analisis_hapus_varian_menampilkan_relasi(klien, admin, varian, rantai):
 
 
 def test_hapus_massal_varian_membutuhkan_izin_selisih_stok(klien, admin, varian, rantai):
-    # Catatan pengemasan menambah 10 pcs, tetapi stok tinggal 8 karena dua pcs telah dikurangi.
     assert klien.post("/penyesuaian-stok", json={"produk_varian_id": varian["id"], "jumlah": 52, "alasan": "hilang"}, headers=admin).status_code == 200
     payload = {
         "ids": [varian["id"]], "hapus_pengemasan": True, "hapus_pesanan": True,

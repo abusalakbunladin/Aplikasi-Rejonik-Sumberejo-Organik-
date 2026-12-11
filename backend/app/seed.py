@@ -159,7 +159,7 @@ def _ambil_kunci(db: Session) -> bool:
         db.rollback()
     baris = db.get(Pengaturan, KUNCI_KUNCI)
     if baris is None:
-        return False  # dilepas tepat saat ini: proses lain baru selesai, tidak ada lagi yang perlu diisi
+        return False
     try:
         umur = (sekarang - datetime.fromisoformat(baris.nilai)).total_seconds()
     except (TypeError, ValueError):

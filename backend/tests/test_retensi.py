@@ -95,9 +95,7 @@ def test_batas_12_bulan_tepat_tidak_dianggap_lebih_tua_dan_plus_satu_detik_terma
     with SessionLocal() as db:
         selesai = db.query(Order).first().tanggal
         assert selesai == datetime(2024, 1, 1, 2)
-        # Tepat pada batas 12 bulan: belum lebih tua.
         assert retensi.draf_anonimisasi_pesanan_lama(db, sekarang=datetime(2025, 1, 1, 2), bulan=12)["pesanan_memenuhi_batas"] == 0
-        # Satu detik setelah batas: sudah lebih tua.
         assert retensi.draf_anonimisasi_pesanan_lama(db, sekarang=datetime(2025, 1, 1, 2, 0, 1), bulan=12)["pesanan_memenuhi_batas"] == 1
 
 
@@ -194,7 +192,6 @@ def test_setelah_pulih_menerapkan_ulang_daftar_penghapusan(klien, varian, admin)
     with SessionLocal() as db:
         preview = buat_pratinjau(db, nomor_order=order.json()["id"])
         anonimisasi(db, oleh="admin", alasan="permintaan_subjek", nomor_order=order.json()["id"], target_order_ids=preview.nomor_order, target_pesan_ids=preview.pesan_kontak)
-        # Simulasikan pemulihan dump lama: pulihkan kolom identitas, audit P17 tetap dipertahankan.
         row = db.get(Order, order.json()["id"])
         row.nama_pembeli = NAMA
         row.no_telepon = TELEPON
@@ -232,7 +229,6 @@ def test_semua_tahap_final_status_order_diakui_dan_riwayat_hilang_dilewati(monke
                 waktu=datetime(2024, 1, 1, 2), oleh="tes",
             ))
             rows.append(order.id)
-        # Record final tanpa history P2: tidak ditebak dari tanggal order.
         tanpa = Order(
             nama_pembeli=NAMA, no_telepon=TELEPON, provinsi="Jawa Timur", kota="Situbondo",
             tanggal=waktu_order, total=1000, ongkir=0, status_konfirmasi="dibatalkan",

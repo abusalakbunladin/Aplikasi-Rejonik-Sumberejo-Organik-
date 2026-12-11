@@ -24,8 +24,6 @@ from app.kedaluwarsa import batalkan_order_kedaluwarsa
 from app.models import Kategori, Order, Penjualan, PenjualanItem, Produk, ProdukVarian
 
 BACKEND = Path(__file__).resolve().parents[1]
-# Revisi sejarah (tidak akan bergeser): REVISI_BUKU membuat buku penjualan, REVISI_P1 menambah kolom wilayah/kategori/alasan.
-# Head skrip migrasi TIDAK dipaku di sini (ambil lewat _kepala_skrip()), supaya migrasi berikutnya tidak mematahkan tes.
 REVISI_SEBELUMNYA = "c2f7a9e4b681"
 REVISI_BUKU = "a9d3f5b7c1e8"
 REVISI_P1 = "e8b2d4f6a1c3"
@@ -113,7 +111,6 @@ def test_sekarang_utc_naif_tanpa_mikrodetik():
 
 
 def test_batas_hari_wib_inklusif_dan_dihitung_ke_utc_naif():
-    # 1 Nov 2026 WIB = 31 Okt 17.00 UTC sampai 1 Nov 17.00 UTC (>= awal dan < akhir)
     assert waktu.batas_hari_wib_ke_utc(date(2026, 11, 1), date(2026, 11, 1)) == (datetime(2026, 10, 31, 17), datetime(2026, 11, 1, 17))
     assert waktu.batas_hari_wib_ke_utc(date(2026, 11, 1), date(2026, 11, 19)) == (datetime(2026, 10, 31, 17), datetime(2026, 11, 19, 17))
 
@@ -121,10 +118,10 @@ def test_batas_hari_wib_inklusif_dan_dihitung_ke_utc_naif():
 @pytest.mark.parametrize(
     "utc, tanggal",
     [
-        (datetime(2026, 10, 31, 16, 59, 59), date(2026, 10, 31)),  # 23.59.59 WIB masih 31 Okt
-        (datetime(2026, 10, 31, 17, 0, 0), date(2026, 11, 1)),  # 00.00.00 WIB sudah 1 Nov
-        (datetime(2026, 10, 31, 17, 30, 0), date(2026, 11, 1)),  # 00.30 WIB tanggal 1 TIDAK jatuh ke 31 bulan lalu
-        (datetime(2026, 11, 1, 6, 59, 59), date(2026, 11, 1)),  # 13.59.59 WIB
+        (datetime(2026, 10, 31, 16, 59, 59), date(2026, 10, 31)),
+        (datetime(2026, 10, 31, 17, 0, 0), date(2026, 11, 1)),
+        (datetime(2026, 10, 31, 17, 30, 0), date(2026, 11, 1)),
+        (datetime(2026, 11, 1, 6, 59, 59), date(2026, 11, 1)),
         (datetime(2026, 12, 31, 17, 0, 0), date(2027, 1, 1)),
     ],
 )
@@ -135,11 +132,11 @@ def test_tanggal_wib_dari_utc_naif(utc, tanggal):
 def test_verifikasi_pembayaran_menulis_tepat_satu_baris_penjualan_beserta_item(klien, varian, admin, monkeypatch):
     o = pesan(klien, varian["id"], 3)
     setujui_alamat(klien, admin, o["id"], ongkir=15000)
-    assert buku() == []  # menyetujui alamat belum menjadi penjualan
+    assert buku() == []
     with SessionLocal() as db:
         assert db.get(Order, o["id"]).dibayar_pada is None
 
-    bekukan(monkeypatch, 2026, 11, 19, 2, 24, 0)  # 09.24 WIB
+    bekukan(monkeypatch, 2026, 11, 19, 2, 24, 0)
     r = bayar(klien, admin, o["id"])
     assert r.status_code == 200, r.text
     assert r.json()["tahap"] == "dikonfirmasi"
@@ -151,7 +148,7 @@ def test_verifikasi_pembayaran_menulis_tepat_satu_baris_penjualan_beserta_item(k
     assert baris["dibuat_oleh"] == "admin" and baris["alasan"] is None and baris["catatan"] is None
     assert baris["items"] == [dict(produk_varian_id=varian["id"], nama_produk="Original", berat_kg=1.0, harga_satuan=35000, jumlah=3)]
     with SessionLocal() as db:
-        assert db.get(Order, o["id"]).dibayar_pada == baris["waktu"]  # dibayar_pada dan buku memakai waktu yang sama
+        assert db.get(Order, o["id"]).dibayar_pada == baris["waktu"]
 
 
 def test_ongkir_pada_pesanan_ambil_sendiri_nol(klien, varian, admin):
@@ -195,7 +192,7 @@ def test_batasan_unik_nomor_order_dan_jenis_berlaku_di_level_database():
         with pytest.raises(IntegrityError):
             db.commit()
         db.rollback()
-        db.add(baris("pembatalan"))  # jenis lain untuk nomor yang sama: boleh (satu penjualan, satu pembatalan)
+        db.add(baris("pembatalan"))
         db.add(baris("penjualan", nomor=8))
         db.commit()
     assert len(buku()) == 3
@@ -204,7 +201,7 @@ def test_batasan_unik_nomor_order_dan_jenis_berlaku_di_level_database():
 def test_gagal_menulis_buku_membatalkan_seluruh_verifikasi(klien, varian, admin):
     o = pesan(klien, varian["id"], 2)
     setujui_alamat(klien, admin, o["id"], 5000)
-    with SessionLocal() as db:  # simulasi bentrok: buku sudah memuat nomor pesanan ini
+    with SessionLocal() as db:
         db.add(Penjualan(jenis="penjualan", nomor_order=o["id"], waktu=datetime(2026, 11, 1), tanggal_wib=date(2026, 11, 1), metode="kirim", subtotal=1, ongkir=0))
         db.commit()
     r = bayar(klien, admin, o["id"])
@@ -241,14 +238,14 @@ def test_hapus_pesanan_hapus_varian_dan_ganti_nama_tidak_mengubah_buku(klien, va
         db.commit()
     bekukan(monkeypatch, 2026, 11, 2, 3)
     assert batalkan(klien, admin, o["id"]).status_code == 200
-    assert klien.delete(f"/order/{o['id']}", headers=admin).status_code == 200  # pesanan yang penjualannya dibatalkan boleh dihapus
+    assert klien.delete(f"/order/{o['id']}", headers=admin).status_code == 200
     assert klien.delete(f"/produk-varian/{varian['id']}", headers=admin).status_code == 200
 
     sesudah = buku()
-    assert sesudah[0] == sebelum[0]  # baris penjualan Oktober utuh: nama lama "Original", harga, tanggal WIB
+    assert sesudah[0] == sebelum[0]
     assert sesudah[0]["items"][0]["nama_produk"] == "Original"
     assert pendapatan_produk(date(2026, 10, 1), date(2026, 10, 31)) == 105000
-    assert pendapatan_produk(date(2026, 11, 1), date(2026, 11, 30)) == -105000  # koreksi jatuh di bulan pembatalan
+    assert pendapatan_produk(date(2026, 11, 1), date(2026, 11, 30)) == -105000
     with SessionLocal() as db:
         assert db.get(Order, o["id"]) is None and db.get(ProdukVarian, varian["id"]) is None
 
@@ -276,7 +273,7 @@ def test_hapus_massal_melewati_terverifikasi_dan_menolak_opsi_lama(klien, varian
     r = klien.post("/order/hapus-massal", json={"ids": [terjual["id"], menunggu2["id"]], "termasuk_dikonfirmasi": True}, headers=admin)
     assert r.status_code == 409, r.text
     assert "Batalkan penjualan" in r.json()["detail"]
-    with SessionLocal() as db:  # ditolak di depan: tidak ada pesanan yang ikut terhapus
+    with SessionLocal() as db:
         assert db.get(Order, terjual["id"]) is not None and db.get(Order, menunggu2["id"]) is not None
 
 
@@ -297,7 +294,7 @@ def test_hapus_varian_massal_ditolak_bila_ada_baris_penjualan_terverifikasi_apa_
 
 def test_hapus_varian_massal_opsi_dikonfirmasi_hanya_untuk_alamat_dikonfirmasi_belum_dibayar(klien, varian, admin):
     o = pesan(klien, varian["id"], 2)
-    setujui_alamat(klien, admin, o["id"], 5000)  # belum dibayar: belum menjadi penjualan
+    setujui_alamat(klien, admin, o["id"], 5000)
     dasar = {"ids": [varian["id"]], "hapus_pesanan": True}
     r = klien.post("/produk-varian/hapus-massal", json={**dasar, "termasuk_dikonfirmasi": False}, headers=admin)
     assert r.status_code == 409 and "belum dibayar" in r.json()["detail"]
@@ -363,7 +360,7 @@ def test_batalkan_penjualan_hanya_untuk_tahap_dikonfirmasi(klien, varian, admin,
     awal = stok(varian["id"])
     r = batalkan(klien, admin, o["id"], kembalikan_stok=True)
     assert r.status_code == 409, r.text
-    assert stok(varian["id"]) == awal  # 409 tidak menyentuh stok
+    assert stok(varian["id"]) == awal
     assert buku() == []
 
 
@@ -377,23 +374,23 @@ def test_batalkan_penjualan_dua_kali_409_dan_buku_tidak_menggandakan(klien, vari
     r = batalkan(klien, admin, o["id"], kembalikan_stok=True)
     assert r.status_code == 409, r.text
     assert [b["jenis"] for b in buku()] == ["penjualan", "pembatalan"]
-    assert stok(varian["id"]) == 50 - 2  # percobaan kedua tidak mengembalikan stok
+    assert stok(varian["id"]) == 50 - 2
 
 
 def test_pembayaran_pesanan_yang_dibatalkan_tidak_bisa_diverifikasi_ulang(klien, varian, admin):
     o = pesanan_terverifikasi(klien, admin, varian["id"], 1)
     assert batalkan(klien, admin, o["id"]).status_code == 200
-    assert bayar(klien, admin, o["id"]).status_code == 409  # alamat bukan lagi "dikonfirmasi"
+    assert bayar(klien, admin, o["id"]).status_code == 409
     assert len(buku()) == 2
 
 
 def test_batalkan_penjualan_menulis_angka_negatif_pada_tanggal_pembatalan(klien, varian, admin, monkeypatch):
-    bekukan(monkeypatch, 2026, 10, 15, 3, 0, 0)  # 10.00 WIB, 15 Okt
+    bekukan(monkeypatch, 2026, 10, 15, 3, 0, 0)
     o = pesanan_terverifikasi(klien, admin, varian["id"], 3, ongkir=15000)
     r = klien.get("/laporan/penjualan", headers=admin)
     assert r.json()[0]["total_terjual"] == 3 and r.json()[0]["total_pendapatan"] == 105000
 
-    bekukan(monkeypatch, 2026, 11, 2, 18, 30, 0)  # 01.30 WIB, 3 Nov
+    bekukan(monkeypatch, 2026, 11, 2, 18, 30, 0)
     r = batalkan(klien, admin, o["id"], alasan="  Barang rusak saat dikirim  ")
     assert r.status_code == 200, r.text
     assert (r.json()["tahap"], r.json()["status_konfirmasi"], r.json()["status_pembayaran"]) == ("dibatalkan", "dibatalkan", "dikonfirmasi")
@@ -408,8 +405,6 @@ def test_batalkan_penjualan_menulis_angka_negatif_pada_tanggal_pembatalan(klien,
     assert pembatalan["items"] == [dict(produk_varian_id=varian["id"], nama_produk="Original", berat_kg=1.0, harga_satuan=35000, jumlah=-3)]
     assert pendapatan_produk(date(2026, 10, 1), date(2026, 10, 31)) == 105000
     assert pendapatan_produk(date(2026, 11, 1), date(2026, 11, 30)) == -105000
-    # P5: laporan kini dibaca dari buku, bukan dari tabel orders. Dulu hasilnya [] (pesanan yang dibatalkan "dilupakan");
-    # kini bulan berjalan (November, waktu masih dibekukan di 3 Nov WIB) memuat koreksi -3 pcs / -Rp105.000, dan Oktober tetap utuh.
     (nov,) = klien.get("/laporan/penjualan", headers=admin).json()
     assert (nov["terjual_pcs"], nov["pembatalan_pcs"], nov["total_terjual"], nov["total_pendapatan"]) == (0, -3, -3, -105000)
     (okt,) = klien.get("/laporan/penjualan?dari=2026-10-01&sampai=2026-10-31", headers=admin).json()
@@ -422,7 +417,7 @@ def test_batalkan_penjualan_pilihan_stok(klien, varian, admin):
     assert stok(varian["id"]) == awal - 5
 
     assert batalkan(klien, admin, a["id"], kembalikan_stok=False).status_code == 200
-    assert stok(varian["id"]) == awal - 5  # bawaan: stok tidak dikembalikan
+    assert stok(varian["id"]) == awal - 5
     assert batalkan(klien, admin, b["id"], kembalikan_stok=True).status_code == 200
     assert stok(varian["id"]) == awal - 3
     catatan = {x["nomor_order"]: x["catatan"] for x in buku() if x["jenis"] == "pembatalan"}
@@ -432,14 +427,14 @@ def test_batalkan_penjualan_pilihan_stok(klien, varian, admin):
 def test_batalkan_penjualan_dihentikan_bila_buku_tidak_memuat_penjualannya(klien, varian, admin):
     o = pesan(klien, varian["id"], 2)
     setujui_alamat(klien, admin, o["id"], 0)
-    with SessionLocal() as db:  # data tidak konsisten: pembayaran "terverifikasi" tanpa baris di buku
+    with SessionLocal() as db:
         order = db.get(Order, o["id"])
         order.status_pembayaran = "dikonfirmasi"
         db.commit()
     awal = stok(varian["id"])
     r = batalkan(klien, admin, o["id"], kembalikan_stok=True)
     assert r.status_code == 409 and "buku penjualan" in r.json()["detail"], r.text
-    assert stok(varian["id"]) == awal  # seluruh transaksi dibatalkan, termasuk stok
+    assert stok(varian["id"]) == awal
     assert buku() == []
     with SessionLocal() as db:
         assert db.get(Order, o["id"]).status_konfirmasi == "dikonfirmasi"
@@ -459,14 +454,14 @@ def test_pesanan_dibatalkan_boleh_dihapus_dan_hapus_massal_menghitungnya(klien, 
 @pytest.mark.parametrize(
     "utc, tanggal",
     [
-        ((2026, 10, 31, 16, 59, 59), date(2026, 10, 31)),  # 23.59.59 WIB
-        ((2026, 10, 31, 17, 0, 0), date(2026, 11, 1)),  # 00.00.00 WIB: tanggal berbeda
-        ((2026, 10, 31, 17, 30, 0), date(2026, 11, 1)),  # 00.30 WIB tanggal 1 -> tanggal 1, bukan 31 bulan lalu
-        ((2026, 11, 2, 5, 0, 0), date(2026, 11, 2)),  # dibuat 31 Okt, dibayar 2 Nov -> tercatat di November
+        ((2026, 10, 31, 16, 59, 59), date(2026, 10, 31)),
+        ((2026, 10, 31, 17, 0, 0), date(2026, 11, 1)),
+        ((2026, 10, 31, 17, 30, 0), date(2026, 11, 1)),
+        ((2026, 11, 2, 5, 0, 0), date(2026, 11, 2)),
     ],
 )
 def test_tanggal_wib_di_buku_mengikuti_waktu_verifikasi(klien, varian, admin, monkeypatch, utc, tanggal):
-    o = pesan(klien, varian["id"], 1)  # dibuat sekarang; yang menentukan adalah waktu verifikasi
+    o = pesan(klien, varian["id"], 1)
     setujui_alamat(klien, admin, o["id"], 0)
     bekukan(monkeypatch, *utc)
     assert bayar(klien, admin, o["id"]).status_code == 200
@@ -522,7 +517,7 @@ def test_alembic_tepat_satu_head():
 
 
 def test_migrasi_buku_naik_turun_naik_tanpa_selisih_dengan_model(db_sementara):
-    _alembic(db_sementara, "upgrade", REVISI_BUKU)  # berhenti di revisi buku; migrasi P1 diuji terpisah di bagian P1
+    _alembic(db_sementara, "upgrade", REVISI_BUKU)
     assert _versi(db_sementara) == REVISI_BUKU
     kolom, tabel = _kolom_dan_tabel(db_sementara)
     assert {"penjualan", "penjualan_item"} <= tabel and ("orders", "dibayar_pada") in kolom
@@ -554,7 +549,6 @@ def _isi_data_lama(db):
             "INSERT INTO kategori(nama) VALUES ('Beras')",
             "INSERT INTO produk(nama, kategori_id) VALUES ('Beras Sehat', 1), ('Beras Sekarat', 1)",
             "INSERT INTO produk_varian(produk_id, berat, harga, stok) VALUES (1, 1, 10000, 20), (2, 5, 75000, 20)",
-            # pesanan 1: dibuat 1 Nov 01.00 WIB (31 Okt 18.00 UTC); 2: ambil sendiri; 3-6: belum menjadi penjualan
             "INSERT INTO orders(id, nama_pembeli, tanggal, total, status_konfirmasi, status_pembayaran, ongkir, metode) VALUES "
             "(1, 'Budi', '2026-10-31 18:00:00', 105000, 'dikonfirmasi', 'dikonfirmasi', 12000, 'kirim'),"
             "(2, 'Sari', '2026-11-05 03:00:00', 150000, 'dikonfirmasi', 'dikonfirmasi', 0, 'ambil'),"
@@ -593,7 +587,7 @@ def _angka_buku(db) -> dict:
 def test_isi_ulang_data_lama_total_sama_dan_belum_dibayar_tidak_ikut(db_sementara):
     _alembic(db_sementara, "upgrade", REVISI_SEBELUMNYA)
     _isi_data_lama(db_sementara)
-    with db_sementara.engine.connect() as k:  # hitungan laporan lama atas data yang sama
+    with db_sementara.engine.connect() as k:
         lama = k.execute(text(
             "SELECT SUM(i.jumlah), SUM(i.jumlah * i.harga_saat_itu) FROM order_items i JOIN orders o ON o.id = i.order_id "
             "WHERE o.status_konfirmasi = 'dikonfirmasi' AND o.status_pembayaran = 'dikonfirmasi'"
@@ -607,14 +601,12 @@ def test_isi_ulang_data_lama_total_sama_dan_belum_dibayar_tidak_ikut(db_sementar
             "SELECT nomor_order, jenis, waktu, tanggal_wib, metode, catatan, alasan, dibuat_oleh FROM penjualan ORDER BY nomor_order"
         )).all()]
         assert baris == [
-            (1, "penjualan", datetime(2026, 10, 31, 18, 0, 0), date(2026, 11, 1), "kirim", "isi ulang", None, None),  # 01.00 WIB masuk tanggal 1
+            (1, "penjualan", datetime(2026, 10, 31, 18, 0, 0), date(2026, 11, 1), "kirim", "isi ulang", None, None),
             (2, "penjualan", datetime(2026, 11, 5, 3, 0, 0), date(2026, 11, 5), "ambil", "isi ulang", None, None),
         ]
-        # dibayar_pada = tanggal untuk yang terverifikasi, kosong untuk sisanya
         assert [(r[0], r[1]) for r in k.execute(text("SELECT id, dibayar_pada FROM orders ORDER BY id")).all()] == [
             (1, datetime(2026, 10, 31, 18, 0, 0)), (2, datetime(2026, 11, 5, 3, 0, 0)), (3, None), (4, None), (5, None), (6, None),
         ]
-        # nama dan berat disalin dari produk saat ini; harga dari harga_saat_itu
         item = [tuple(r) for r in k.execute(text(
             "SELECT p.nomor_order, i.nama_produk, i.berat_kg, i.harga_satuan, i.jumlah FROM penjualan_item i "
             "JOIN penjualan p ON p.id = i.penjualan_id ORDER BY p.nomor_order, i.id"
@@ -630,13 +622,13 @@ def test_isi_ulang_dijalankan_dua_kali_tidak_menggandakan_dan_melengkapi_yang_ku
     assert _angka_buku(db_sementara) == acuan
 
     migrasi = _muat_migrasi()
-    for _ in range(2):  # dijalankan lagi, dua kali: tidak ada baris ganda
+    for _ in range(2):
         with db_sementara.engine.begin() as k:
             migrasi.isi_ulang_buku_penjualan(k)
         assert _angka_buku(db_sementara) == acuan
 
-    _lepas_trigger_buku_sementara(db_sementara)  # simulasi migrasi terhenti sebelum pengaman SQL P14 dipasang
-    with db_sementara.engine.begin() as k:  # simulasi migrasi terhenti sebelum item tersalin
+    _lepas_trigger_buku_sementara(db_sementara)
+    with db_sementara.engine.begin() as k:
         k.execute(text("DELETE FROM penjualan_item"))
     with db_sementara.engine.begin() as k:
         migrasi.isi_ulang_buku_penjualan(k)
@@ -713,14 +705,14 @@ def pembatalan_post(klien, admin, order_id, isi):
 def test_kedaluwarsa_dan_tanggal_pesanan_mengikuti_waktu_beku(klien, varian, monkeypatch):
     bekukan(monkeypatch, 2026, 11, 10, 1, 0, 0)
     o = pesan(klien, varian["id"], 2)
-    with SessionLocal() as db:  # default kolom `tanggal` ikut waktu beku dan bulat sampai detik (tanpa mikrodetik)
+    with SessionLocal() as db:
         assert db.get(Order, o["id"]).tanggal == datetime(2026, 11, 10, 1, 0, 0)
     awal = stok(varian["id"])
 
-    bekukan(monkeypatch, 2026, 11, 11, 0, 59, 59)  # 23 jam 59 menit 59 detik kemudian: belum kedaluwarsa
+    bekukan(monkeypatch, 2026, 11, 11, 0, 59, 59)
     assert batalkan_order_kedaluwarsa(jam=24) == 0
     assert stok(varian["id"]) == awal
-    bekukan(monkeypatch, 2026, 11, 11, 1, 0, 1)  # lewat 24 jam
+    bekukan(monkeypatch, 2026, 11, 11, 1, 0, 1)
     assert batalkan_order_kedaluwarsa(jam=24) == 1
     assert stok(varian["id"]) == awal + 2
 
@@ -728,7 +720,7 @@ def test_kedaluwarsa_dan_tanggal_pesanan_mengikuti_waktu_beku(klien, varian, mon
 def test_catat_penjualan_mengisi_provinsi_kota_kategori_dan_dipesan_pada(klien, varian, admin, monkeypatch):
     v_merah = produk_tambahan("Merah", "Beras Merah")
     v_polos = produk_tambahan("Polos", None)
-    bekukan(monkeypatch, 2026, 11, 10, 1, 30, 0)  # 08.30 WIB: pesanan dibuat
+    bekukan(monkeypatch, 2026, 11, 10, 1, 30, 0)
     o = pesan_banyak(klien, [(varian["id"], 2), (v_merah, 1), (v_polos, 3)])
     setujui_alamat(klien, admin, o["id"], 10000)
     bekukan(monkeypatch, 2026, 11, 12, 4, 0, 0)
@@ -736,8 +728,8 @@ def test_catat_penjualan_mengisi_provinsi_kota_kategori_dan_dipesan_pada(klien, 
 
     (baris,) = buku_p1()
     assert (baris["provinsi"], baris["kota"]) == ("Jawa Timur", "Kabupaten Situbondo")
-    assert baris["dipesan_pada"] == datetime(2026, 11, 10, 1, 30, 0)  # salinan orders.tanggal, BUKAN waktu verifikasi
-    assert baris["kategori"] == ["Beras", "Beras Merah", None]  # kategori milik item: satu pesanan, tiga kategori berbeda
+    assert baris["dipesan_pada"] == datetime(2026, 11, 10, 1, 30, 0)
+    assert baris["kategori"] == ["Beras", "Beras Merah", None]
     assert baris["alasan_kode"] is None and baris["stok_dikembalikan"] is None
     with SessionLocal() as db:
         assert db.query(Penjualan).one().waktu == datetime(2026, 11, 12, 4, 0, 0)
@@ -775,19 +767,19 @@ def test_pembatalan_menyimpan_alasan_kode_dan_stok_dikembalikan(klien, varian, a
     penjualan, pembatalan = buku_p1()
     assert penjualan["alasan_kode"] is None and penjualan["stok_dikembalikan"] is None
     assert pembatalan["alasan_kode"] == "barang_rusak" and pembatalan["alasan"] == "Retak di perjalanan"
-    assert pembatalan["stok_dikembalikan"] is kembalikan  # boolean eksplisit di kolom, bukan hanya teks di catatan
+    assert pembatalan["stok_dikembalikan"] is kembalikan
     assert buku()[1]["catatan"] == ("stok dikembalikan" if kembalikan else "stok tidak dikembalikan")
-    for kolom in ("provinsi", "kota", "dipesan_pada", "kategori"):  # pembatalan meniadakan persis apa yang dulu dicatat
+    for kolom in ("provinsi", "kota", "dipesan_pada", "kategori"):
         assert pembatalan[kolom] == penjualan[kolom], kolom
-    assert bersih_per_kategori() == {"Beras": 0, "Beras Merah": 0}  # angka bersih per kategori kembali nol
+    assert bersih_per_kategori() == {"Beras": 0, "Beras Merah": 0}
 
 
 def test_pembatalan_klien_lama_tanpa_alasan_kode_disimpan_null(klien, varian, admin):
     o = pesanan_terverifikasi(klien, admin, varian["id"], 2)
-    assert batalkan(klien, admin, o["id"], alasan="Pembeli minta batal").status_code == 200  # tanpa alasan_kode dan kembalikan_stok
+    assert batalkan(klien, admin, o["id"], alasan="Pembeli minta batal").status_code == 200
     _, pembatalan = buku_p1()
     assert pembatalan["alasan_kode"] is None and pembatalan["alasan"] == "Pembeli minta batal"
-    assert pembatalan["stok_dikembalikan"] is False  # bawaan lama: stok tidak dikembalikan
+    assert pembatalan["stok_dikembalikan"] is False
 
 
 @pytest.mark.parametrize(
@@ -807,7 +799,7 @@ def test_pembatalan_lainnya_wajib_keterangan_dan_kode_asing_ditolak(klien, varia
         {"alasan_kode": "lainnya"},
         {"alasan_kode": "lainnya", "alasan": "   "},
         {"alasan_kode": "ngawur", "alasan": "keterangan cukup panjang"},
-        {"alasan_kode": "barang_rusak", "alasan": "ab"},  # keterangan yang diisi tetap minimal 3 karakter
+        {"alasan_kode": "barang_rusak", "alasan": "ab"},
     ):
         r = pembatalan_post(klien, admin, o["id"], isi)
         assert r.status_code == 422, (isi, r.text)
@@ -871,7 +863,7 @@ def _siapkan_buku_sebelum_p1(db):
     _isi_data_lama(db)
     with db.engine.begin() as k:
         for sql in (
-            "INSERT INTO kategori(nama) VALUES ('Beras Merah')",  # id 2
+            "INSERT INTO kategori(nama) VALUES ('Beras Merah')",
             "UPDATE produk SET kategori_id = 2 WHERE id = 2",
             "INSERT INTO produk(id, nama, kategori_id) VALUES (3, 'Beras Polos', NULL)",
             "INSERT INTO produk_varian(id, produk_id, berat, harga, stok) VALUES (3, 3, 2, 20000, 5)",
@@ -882,7 +874,7 @@ def _siapkan_buku_sebelum_p1(db):
             "INSERT INTO order_items(order_id, produk_varian_id, jumlah, harga_saat_itu) VALUES (7, 3, 2, 20000)",
         ):
             k.execute(text(sql))
-    _alembic(db, "upgrade", REVISI_BUKU)  # isi ulang a9d3f5b7c1e8: baris penjualan untuk pesanan 1, 2, 7
+    _alembic(db, "upgrade", REVISI_BUKU)
     with db.engine.begin() as k:
         for sql in (
             "INSERT INTO penjualan(jenis, nomor_order, waktu, tanggal_wib, metode, subtotal, ongkir, alasan, catatan, dibuat_oleh) VALUES "
@@ -906,27 +898,27 @@ def test_pengayaan_buku_lama_mengisi_kolom_baru_idempoten_dan_tidak_mengubah_ang
     _siapkan_buku_sebelum_p1(db_sementara)
     lama = _kolom_lama_buku(db_sementara)
     angka_lama = _angka_buku(db_sementara)
-    assert angka_lama["baris"] == 8 and angka_lama["item"] == 10  # 3 penjualan + 3 pembatalan + 2 baris nomor 99
-    assert angka_lama["pendapatan"] == 0 and angka_lama["pcs"] == 0  # setiap penjualan dibatalkan: angka bersih nol
+    assert angka_lama["baris"] == 8 and angka_lama["item"] == 10
+    assert angka_lama["pendapatan"] == 0 and angka_lama["pcs"] == 0
 
-    _alembic(db_sementara, "upgrade", "head")  # migrasi P1 + pengayaan
-    assert _kolom_lama_buku(db_sementara) == lama  # angka, tanggal, dan teks buku lama utuh
+    _alembic(db_sementara, "upgrade", "head")
+    assert _kolom_lama_buku(db_sementara) == lama
     assert _angka_buku(db_sementara) == angka_lama
 
     surabaya = ("Jawa Timur", "Kabupaten Situbondo", datetime(2026, 10, 31, 18, 0, 0))
     semarang = ("Jawa Tengah", "Kota Semarang", datetime(2026, 11, 5, 3, 0, 0))
-    ambil = (None, None, datetime(2026, 11, 12, 4, 0, 0))  # ambil sendiri: tanpa wilayah, tanggal pesan tetap terisi
+    ambil = (None, None, datetime(2026, 11, 12, 4, 0, 0))
     baris, item = _kolom_baru_buku(db_sementara)
     assert baris == {
         (1, "penjualan"): (*surabaya, None, None),
-        (1, "pembatalan"): (*surabaya, None, 1),  # catatan "stok dikembalikan" -> True
+        (1, "pembatalan"): (*surabaya, None, 1),
         (2, "penjualan"): (*semarang, None, None),
-        (2, "pembatalan"): (*semarang, None, 0),  # catatan "stok tidak dikembalikan" -> False
+        (2, "pembatalan"): (*semarang, None, 0),
         (7, "penjualan"): (*ambil, None, None),
-        (7, "pembatalan"): (*ambil, None, None),  # catatan lain: dibiarkan NULL, bukan ditebak
-        (99, "penjualan"): (None, None, None, None, None),  # pesanan sudah hilang: tidak ada yang bisa disalin
-        (99, "pembatalan"): (None, None, None, None, 1),  # tetapi catatan stok tetap terbaca
-    }  # alasan_kode baris lama sengaja NULL semua
+        (7, "pembatalan"): (*ambil, None, None),
+        (99, "penjualan"): (None, None, None, None, None),
+        (99, "pembatalan"): (None, None, None, None, 1),
+    }
     assert item == {
         (1, "penjualan", "Beras Sehat"): "Beras", (1, "penjualan", "Beras Sekarat"): "Beras Merah",
         (1, "pembatalan", "Beras Sehat"): "Beras", (1, "pembatalan", "Beras Sekarat"): "Beras Merah",
@@ -935,7 +927,6 @@ def test_pengayaan_buku_lama_mengisi_kolom_baru_idempoten_dan_tidak_mengubah_ang
         (99, "penjualan", "Produk Lama"): None, (99, "pembatalan", "Produk Lama"): None,
     }
 
-    # Dijalankan lagi (dua kali): hasilnya sama persis, tidak ada baris ganda.
     migrasi = _muat_migrasi_p1()
     setelah = _semua_isi_buku(db_sementara)
     for _ in range(2):
@@ -943,9 +934,7 @@ def test_pengayaan_buku_lama_mengisi_kolom_baru_idempoten_dan_tidak_mengubah_ang
             migrasi.perkaya_buku_penjualan(k)
         assert _semua_isi_buku(db_sementara) == setelah
 
-    # Simulasi pengayaan data lama oleh DBA: trigger sementara dilepas hanya pada database uji yang akan dibuang.
     _lepas_trigger_buku_sementara(db_sementara)
-    # Tidak menimpa yang sudah terisi; pembatalan yang pesanannya hilang meminjam dari penjualan yang dibatalkannya.
     with db_sementara.engine.begin() as k:
         k.execute(text("UPDATE penjualan SET provinsi = 'Bali', kota = 'Kota Denpasar' WHERE nomor_order = 1 AND jenis = 'penjualan'"))
         k.execute(text("UPDATE penjualan SET provinsi = 'Bali', kota = 'Kota Denpasar', dipesan_pada = '2026-08-30 05:00:00' WHERE nomor_order = 99 AND jenis = 'penjualan'"))
@@ -953,18 +942,18 @@ def test_pengayaan_buku_lama_mengisi_kolom_baru_idempoten_dan_tidak_mengubah_ang
     with db_sementara.engine.begin() as k:
         migrasi.perkaya_buku_penjualan(k)
     baris, item = _kolom_baru_buku(db_sementara)
-    assert baris[(1, "penjualan")][:2] == ("Bali", "Kota Denpasar")  # tidak ditimpa dengan isi orders
+    assert baris[(1, "penjualan")][:2] == ("Bali", "Kota Denpasar")
     assert baris[(1, "pembatalan")][:2] == ("Jawa Timur", "Kabupaten Situbondo")
     assert baris[(99, "pembatalan")][:3] == ("Bali", "Kota Denpasar", datetime(2026, 8, 30, 5, 0, 0))
     assert item[(99, "pembatalan", "Produk Lama")] == "Beras"
-    assert _kolom_lama_buku(db_sementara) == lama  # kolom lama tetap utuh sampai akhir
+    assert _kolom_lama_buku(db_sementara) == lama
 
 
 def test_migrasi_p1_naik_turun_naik_dan_aman_diulang(db_sementara):
     from alembic.script import ScriptDirectory
 
     skrip = ScriptDirectory.from_config(bootstrap._konfigurasi_alembic())
-    assert skrip.get_revision(REVISI_P1).down_revision == REVISI_BUKU  # satu berkas, tepat di atas migrasi buku
+    assert skrip.get_revision(REVISI_P1).down_revision == REVISI_BUKU
 
     _alembic(db_sementara, "upgrade", "head")
     assert _versi(db_sementara) == _kepala_skrip()
@@ -976,16 +965,16 @@ def test_migrasi_p1_naik_turun_naik_dan_aman_diulang(db_sementara):
             "INSERT INTO penjualan(jenis, nomor_order, waktu, tanggal_wib, metode, subtotal, ongkir, provinsi, alasan_kode) "
             "VALUES ('penjualan', 5, '2026-11-01 03:00:00', '2026-11-01', 'kirim', 1000, 0, 'Bali', 'barang_rusak')"
         ))
-    _alembic(db_sementara, "downgrade", REVISI_BUKU)  # downgrade() berfungsi: hanya kolom P1 yang hilang
+    _alembic(db_sementara, "downgrade", REVISI_BUKU)
     assert _versi(db_sementara) == REVISI_BUKU
     kolom, tabel = _kolom_dan_tabel(db_sementara)
     assert not (KOLOM_P1 & kolom) and {"penjualan", "penjualan_item"} <= tabel
     with db_sementara.engine.connect() as k:
-        assert k.execute(text("SELECT COUNT(*) FROM penjualan")).scalar_one() == 1  # barisnya tetap, hanya kolomnya yang lepas
+        assert k.execute(text("SELECT COUNT(*) FROM penjualan")).scalar_one() == 1
 
-    with db_sementara.engine.begin() as k:  # simulasi migrasi yang pernah terhenti di tengah: satu kolom sudah ada (DDL MySQL tidak di-rollback)
+    with db_sementara.engine.begin() as k:
         k.execute(text("ALTER TABLE penjualan ADD COLUMN provinsi VARCHAR(100) NULL"))
-    _alembic(db_sementara, "upgrade", "head")  # naik lagi tanpa galat "duplicate column"
+    _alembic(db_sementara, "upgrade", "head")
     assert _versi(db_sementara) == _kepala_skrip()
     assert KOLOM_P1 <= _kolom_dan_tabel(db_sementara)[0]
     assert "No new upgrade operations detected" in _alembic(db_sementara, "check")

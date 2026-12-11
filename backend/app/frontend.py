@@ -47,7 +47,6 @@ def pasang_frontend(app: FastAPI) -> None:
         logger.warning("Frontend belum dibangun (%s/index.html tidak ada). Jalankan: cd Frontend && npm install && npm run build", dist)
 
     async def sajikan(request: Request, path: str = ""):
-        # /api/... yang tidak dikenal harus 404 JSON, bukan halaman situs.
         if path == "api" or path.startswith("api/"):
             raise HTTPException(status_code=404, detail="Not Found")
         if not (dist / "index.html").is_file():
@@ -59,7 +58,6 @@ def pasang_frontend(app: FastAPI) -> None:
                 cache = CACHE_PANJANG if path.startswith("assets/") else CACHE_SELALU_CEK
                 return FileResponse(kandidat, headers={"Cache-Control": cache})
             if "." in path.rsplit("/", 1)[-1]:
-                # Ada ekstensi (favicon.ico, foto.png, ...) tetapi berkasnya tidak ada: 404 sungguhan, bukan index.html.
                 raise HTTPException(status_code=404, detail="Not Found")
         return FileResponse(dist / "index.html", headers={"Cache-Control": CACHE_SELALU_CEK})
 

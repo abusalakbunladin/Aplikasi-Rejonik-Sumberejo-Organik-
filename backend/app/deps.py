@@ -4,7 +4,6 @@ from app.database import SessionLocal
 from app.models import PERAN_PEMILIK, User, Pelanggan
 from app.security import COOKIE_SESI, COOKIE_SESI_PELANGGAN, HEADER_CSRF, NILAI_CSRF, NILAI_CSRF_PELANGGAN, verify_token
 
-# auto_error=False: token boleh datang dari header Authorization (Postman, skrip) ATAU dari cookie sesi (panel admin).
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/login", auto_error=False)
 
 def get_db():
@@ -22,8 +21,6 @@ def get_current_user(request: Request, token: str | None = Depends(oauth2_scheme
     if not token:
         raise HTTPException(status_code=401, detail="Not authenticated", headers={"WWW-Authenticate": "Bearer"})
 
-    # Cookie dikirim peramban otomatis, termasuk dari situs lain. Perubahan data lewat cookie wajib membawa header
-    # khusus yang tidak bisa dipasang situs lain tanpa izin CORS (selain SameSite=Strict pada cookie-nya).
     if dari_cookie and request.method not in ("GET", "HEAD", "OPTIONS") and request.headers.get(HEADER_CSRF) != NILAI_CSRF:
         raise HTTPException(status_code=403, detail="Permintaan ditolak: header keamanan tidak ada")
 

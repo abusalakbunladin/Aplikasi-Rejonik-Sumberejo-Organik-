@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """Perintah bantu Rejonik. Jalankan dari folder backend/ (atau lewat jalankan.bat / jalankan.sh di folder utama).
 
   python manage.py siapkan     buat tabel, akun admin, dan isi konten bawaan (aman diulang)
@@ -1052,7 +1051,6 @@ def perintah_proses_kedaluwarsa(_args=None) -> int:
     print(f"{OK} Kedaluwarsa tahap alamat: {hasil.get('alamat', 0)} pesanan diproses.")
     print(f"{OK} Kedaluwarsa tahap pembayaran: {hasil.get('pembayaran', 0)} pesanan diproses.")
 
-    # Nonce tidak berguna setelah tantangannya kedaluwarsa; hapus hanya baris teknis yang sudah lewat waktunya.
     try:
         from app import waktu
         from app.database import SessionLocal
@@ -1224,7 +1222,7 @@ def perintah_setelah_pulih(args) -> int:
                 _cetak_hasil_retensi("Pesan kontak", hasil["pesan_kontak"])
                 print("       Tidak ada perubahan data. Tambahkan --terapkan untuk replay audit; retensi P18 tetap memerlukan konfirmasi lengkap.")
                 return 0
-            # Replay permintaan penghapusan/anonimisasi P17 yang sudah disetujui sebelumnya. Tidak membuat audit baru.
+            
             replay = penghapusan_data.terapkan_penghapusan_tercatat(db)
             print(f"{OK} Replay audit P17 diterapkan: {replay['catatan']} catatan; {replay['pesanan_dianonimkan']} pesanan dan {replay['pesan_kontak_dianonimkan']} pesan kontak dibersihkan.")
             if not boleh:
@@ -1309,8 +1307,6 @@ def main() -> int:
     try:
         return args.fungsi(args)
     except RuntimeError as e:
-        # Pengaturan yang salah (DATABASE_URL bukan MySQL, SECRET_KEY lemah di production, dsb.) dilaporkan sebagai
-        # pesan biasa, bukan jejak galat Python.
         print(f"{GAGAL} {e}")
         return 1
 

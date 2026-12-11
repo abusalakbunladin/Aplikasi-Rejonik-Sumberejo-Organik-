@@ -16,11 +16,9 @@ from sqlalchemy.orm import Session
 from app import waktu
 from app.models import RiwayatHarga, RiwayatStatusOrder
 
-# Nilai `oleh` selain username admin: tindakan pembeli lewat halaman pelacakan, dan tindakan otomatis server.
 OLEH_PEMBELI = "pembeli"
 OLEH_SISTEM = "sistem"
 
-# Tahap akhir yang bukan hasil `status_order.tahap_order`: pesanan dihapus dari tabel `orders` (jejaknya tinggal di sini).
 TAHAP_DIHAPUS = "dihapus"
 
 

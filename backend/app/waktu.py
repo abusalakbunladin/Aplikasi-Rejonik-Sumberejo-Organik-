@@ -48,18 +48,13 @@ def batas_hari_wib_ke_utc(dari: date, sampai: date) -> tuple[datetime, datetime]
     return awal_hari_wib_ke_utc(dari), awal_hari_wib_ke_utc(sampai + timedelta(days=1))
 
 
-# ---------------------------------------------------------------- periode laporan (P5)
-# Semua perhitungan periode memakai TANGGAL WIB (kolom `penjualan.tanggal_wib`), bukan jam peramban: "hari ini" ditentukan
-# server dari `sekarang_utc()`. Rentang selalu INKLUSIF di kedua ujung; kueri memakai `>= dari` dan `< sampai + 1 hari`.
 PRESET_PERIODE = ("hari-ini", "7-hari", "bulan-ini", "bulan-lalu", "tahun-ini")
 PERIODE_BAWAAN = "bulan-ini"
 PERIODE_KUSTOM = "kustom"
 MAKS_HARI_PERIODE = 366
-# Batas wajar tanggal masukan: mencegah OverflowError (tanggal terkecil/terbesar) saat menghitung pembanding atau `sampai + 1 hari`.
 TANGGAL_TERAWAL = date(2000, 1, 1)
 TANGGAL_TERAKHIR = date(2100, 12, 31)
 
-# Nilai `bandingkan` pada respons ringkasan: cara pembanding dibentuk.
 BANDING_TANGGAL_SAMA_BULAN_LALU = "tanggal-sama-bulan-lalu"
 BANDING_TANGGAL_SAMA_TAHUN_LALU = "tanggal-sama-tahun-lalu"
 BANDING_BULAN_SEBELUMNYA = "bulan-sebelumnya"

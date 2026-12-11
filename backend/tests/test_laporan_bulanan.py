@@ -14,7 +14,7 @@ def bulanan(klien, admin, **params):
 
 
 def test_pembatalan_lintas_bulan_bulan_lama_utuh_bulan_baru_negatif(klien, varian, admin, monkeypatch):
-    bekukan(monkeypatch, 2026, 10, 15, 3)  # 10.00 WIB
+    bekukan(monkeypatch, 2026, 10, 15, 3)
     order = pesanan_terverifikasi(klien, admin, varian["id"], 3, ongkir=15000)
     bekukan(monkeypatch, 2026, 11, 3, 3)
     r_batal = batalkan(
@@ -78,9 +78,9 @@ def test_bulan_sebelum_buku_pertama_dan_setelah_bulan_berjalan_ditandai(klien, v
 
 
 def test_batas_bulan_wib_235959_tanggal_31_dan_000000_tanggal_1(klien, varian, admin, monkeypatch):
-    bekukan(monkeypatch, 2026, 10, 31, 16, 59, 59)  # 23:59:59 WIB
+    bekukan(monkeypatch, 2026, 10, 31, 16, 59, 59)
     pesanan_terverifikasi(klien, admin, varian["id"], 1, ongkir=0)
-    bekukan(monkeypatch, 2026, 10, 31, 17, 0, 0)  # 1 Nov 00:00:00 WIB
+    bekukan(monkeypatch, 2026, 10, 31, 17, 0, 0)
     pesanan_terverifikasi(klien, admin, varian["id"], 2, ongkir=0)
     bekukan(monkeypatch, 2026, 11, 15, 3)
     data = bulanan(klien, admin, tahun=2026)["data"]
@@ -190,7 +190,6 @@ def test_validasi_tahun_bulan_rentang_dan_401(klien, admin, monkeypatch):
     assert klien.get("/laporan/pembatalan?dari=2025-01-01&sampai=2026-01-01", headers=admin).status_code == 200
     assert klien.get("/laporan/pembatalan?dari=2026-11-01", headers=admin).status_code == 422
 
-    # Autentikasi harus diperiksa sebelum validasi parameter yang keliru.
     assert klien.get("/laporan/penjualan-bulanan").status_code == 401
     assert klien.get("/laporan/penjualan-bulanan?tahun=abc").status_code == 401
     assert klien.get("/laporan/penjualan-bulanan/format-salah").status_code == 401

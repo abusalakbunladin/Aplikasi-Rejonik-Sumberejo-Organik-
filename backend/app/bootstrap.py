@@ -7,7 +7,7 @@ from sqlalchemy import inspect
 from sqlalchemy.orm import Session
 
 from app.database import Base, engine
-from app import models  
+from app import models
 from app import peran as modul_peran
 from app.models import User
 from app.security import get_password_hash

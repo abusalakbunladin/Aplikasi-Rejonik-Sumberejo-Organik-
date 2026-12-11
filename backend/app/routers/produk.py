@@ -38,8 +38,6 @@ def produk_unggulan(db: Session = Depends(get_db)):
     posisi = {produk_id: i for i, produk_id in enumerate(ids)}
     data = sorted(data, key=lambda produk: posisi[produk.id])
 
-    # Hitung kemasan dari pesanan yang alamat dan pembayarannya sudah dikonfirmasi.
-    # Pesanan menunggu, ditolak, kedaluwarsa, atau dibatalkan tidak ikut dihitung.
     semua_varian_id = [v.id for produk in data for v in produk.varian]
     jumlah_pesanan_per_varian = {}
     if semua_varian_id:
@@ -61,7 +59,6 @@ def produk_unggulan(db: Session = Depends(get_db)):
         if not produk.varian:
             varian_pilihan = None
         else:
-            # Relasi varian sudah diurutkan menurut berat lalu ID. Urutan itu menjadi pemecah seri yang stabil.
             varian_pilihan = sorted(
                 produk.varian,
                 key=lambda v: (-jumlah_pesanan_per_varian.get(v.id, 0), float(v.berat), v.id),
@@ -69,7 +66,6 @@ def produk_unggulan(db: Session = Depends(get_db)):
         jumlah_terjual = jumlah_pesanan_per_varian.get(varian_pilihan.id, 0) if varian_pilihan else 0
         berdasarkan_pesanan = jumlah_terjual > 0
 
-        # Bila tidak ada pesanan terverifikasi untuk varian yang tersedia, gunakan kemasan terkecil sebagai pilihan awal.
         if varian_pilihan is not None and not berdasarkan_pesanan:
             varian_pilihan = min(produk.varian, key=lambda v: (float(v.berat), v.id))
 
@@ -97,7 +93,6 @@ def produk_unggulan(db: Session = Depends(get_db)):
 @router.get("/statistik-beranda")
 def statistik_beranda(db: Session = Depends(get_db)):
     """Statistik publik beranda dari buku penjualan, seluruh stok varian, dan daftar pemasok."""
-    # Pembatalan disimpan sebagai jumlah negatif, sehingga hasilnya adalah penjualan bersih.
     karung_terjual = (
         db.query(func.coalesce(func.sum(PenjualanItem.jumlah), 0))
         .join(Penjualan, Penjualan.id == PenjualanItem.penjualan_id)
@@ -107,7 +102,6 @@ def statistik_beranda(db: Session = Depends(get_db)):
 
     stok_beras = db.query(func.coalesce(func.sum(ProdukVarian.stok), 0)).scalar()
 
-    # Setiap pemasok terdaftar dihitung sebagai petani mitra.
     petani_mitra = db.query(func.count(Pemasok.id)).scalar()
 
     return {

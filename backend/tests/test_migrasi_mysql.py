@@ -14,8 +14,8 @@ from app import bootstrap
 from app.database import Base
 
 BACKEND = Path(__file__).resolve().parents[1]
-HEAD_LAMA = "e5b1c7a92d40"  # versi lama sebelum migrasi pembayaran dan presisi berat
-HEAD_BERSAMA = "d7e4a9c1f3b2"  # induk bersama bagi dua jalur migrasi
+HEAD_LAMA = "e5b1c7a92d40"
+HEAD_BERSAMA = "d7e4a9c1f3b2"
 KOLOM_BERAT = [
     ("produk_varian", "berat"),
     ("penerimaan_bahan_baku", "berat_kg"),
@@ -67,7 +67,6 @@ def test_instalasi_bersih_sampai_head_dengan_kolom_double_dan_innodb(db_sementar
         ada = {r[0] for r in k.execute(text("SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()")).all()}
         mesin = {r[0]: r[1] for r in k.execute(text("SELECT table_name, engine FROM information_schema.tables WHERE table_schema = DATABASE()")).all()}
     assert {t.name for t in Base.metadata.sorted_tables} <= ada
-    # InnoDB: kunci baris (SELECT ... FOR UPDATE), transaksi, dan kunci asing hanya bekerja di InnoDB
     assert all(m == "InnoDB" for m in mesin.values()), mesin
 
 
@@ -102,7 +101,6 @@ def test_peningkatan_dari_versi_lama_memulihkan_nilai_berat(db_sementara):
             "INSERT INTO penggilingan(penerimaan_id, berat_masuk_kg, berat_hasil_kg) VALUES (1, 1.4, 1.12)",
         ):
             k.execute(text(sql))
-        # bug asli di MySQL: FLOAT presisi tunggal membulatkan 12345,67 menjadi 12345,7
         assert k.execute(text("SELECT berat FROM produk_varian WHERE id = 3")).scalar_one() == 12345.7
 
     alembic(db_sementara, "upgrade", "head")
@@ -112,13 +110,10 @@ def test_peningkatan_dari_versi_lama_memulihkan_nilai_berat(db_sementara):
         assert k.execute(text("SELECT berat_kg FROM penerimaan_bahan_baku")).scalar_one() == 12345.67
         assert tuple(k.execute(text("SELECT berat_masuk_kg, berat_hasil_kg FROM penggilingan")).one()) == (1.4, 1.12)
         assert k.execute(text("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'orders' AND column_name = 'status_pembayaran'")).scalar_one() == 1
-        # hitungan di SQL kini sama dengan Python (dulu 500 x 2,2 kg di FLOAT = 1099,99997)
         assert k.execute(text("SELECT 500 * berat FROM produk_varian WHERE id = 2")).scalar_one() == 500 * 2.2
 
 
 def test_turun_ke_induk_bersama_lalu_naik_lagi(db_sementara):
-    # Setelah dua head disatukan, downgrade ke induk bersama membatalkan kedua cabang
-    # (kolom pembayaran dilepas dan kolom berat kembali ke FLOAT).
     alembic(db_sementara, "upgrade", "head")
     alembic(db_sementara, "downgrade", HEAD_BERSAMA)
     assert versi_tercatat(db_sementara) == HEAD_BERSAMA
@@ -134,7 +129,6 @@ def test_turun_ke_induk_bersama_lalu_naik_lagi(db_sementara):
 
 
 def test_database_yang_sudah_di_head_double_mendapat_kolom_pembayaran(db_sementara):
-    # Reproduksi langsung skema lama yang memunculkan 1054 Unknown column status_pembayaran.
     alembic(db_sementara, "upgrade", "7a3c9e1b5d28")
     assert ("orders", "status_pembayaran") not in tipe_kolom(db_sementara)
     alembic(db_sementara, "upgrade", "head")
@@ -167,17 +161,15 @@ def test_manage_siapkan_membangun_database_mysql_kosong(db_sementara, tmp_path):
         assert k.execute(text("SELECT COUNT(*) FROM konten_situs")).scalar_one() > 0
         assert k.execute(text("SELECT COUNT(*) FROM produk")).scalar_one() > 0
 
-    # diulang: aman, tidak menggandakan apa pun
     r2 = jalankan_manage(db_sementara.url, tmp_path, "siapkan", ADMIN_USERNAME="pemilik", ADMIN_PASSWORD="lain")
     assert r2.returncode == 0, r2.stdout + r2.stderr
     assert "sudah ada" in r2.stdout
     with db_sementara.engine.connect() as k:
         assert k.execute(text("SELECT COUNT(*) FROM users")).scalar_one() == 1
 
-    # cek: terhubung ke MySQL, struktur terbaru, sandi database tidak tercetak
     c = jalankan_manage(db_sementara.url, tmp_path, "cek", ADMIN_USERNAME="pemilik", ADMIN_PASSWORD="Sandi-Awal-1")
     assert "Database terhubung" in c.stdout and "Struktur tabel sudah terbaru" in c.stdout, c.stdout + c.stderr
-    assert make_url(db_sementara.url).password not in c.stdout + c.stderr  # sandi database tidak ikut tercetak
+    assert make_url(db_sementara.url).password not in c.stdout + c.stderr
 
 
 @pytest.mark.parametrize("perintah", [("siapkan",), ("cek",), ("cadangkan",)])
@@ -193,8 +185,8 @@ def test_manage_menolak_alamat_database_bukan_mysql(tmp_path, perintah, bentuk):
     assert r.returncode == 1, keluaran
     assert "MySQL" in keluaran
     assert "Traceback" not in keluaran
-    assert "rahasia-sekali" not in keluaran  # sandi di alamat database tidak boleh bocor ke pesan galat
-    assert not (tmp_path / "berkas.db").exists()  # tidak ada berkas SQLite yang diam-diam dibuat
+    assert "rahasia-sekali" not in keluaran
+    assert not (tmp_path / "berkas.db").exists()
 
 
 def test_alembic_menolak_alamat_bukan_mysql_tanpa_membuat_berkas(tmp_path):
@@ -228,7 +220,6 @@ def test_migrasi_dokumen_sertifikat_naik_turun_naik(db_sementara):
     assert versi_tercatat(db_sementara) == revisi_head
     assert kolom_ada(db_sementara, "mutasi_stok", "stok_sesudah")
 
-    # Satu revisi di atas parent P9: downgrade -1 melepas mutasi_stok tetapi mempertahankan dokumen sertifikat.
     alembic(db_sementara, "downgrade", "-1")
     assert versi_tercatat(db_sementara) == revisi_dokumen
     kolom = tipe_kolom(db_sementara)
@@ -236,7 +227,6 @@ def test_migrasi_dokumen_sertifikat_naik_turun_naik(db_sementara):
     assert kolom[("dokumen", "nama_file")] == "varchar"
     assert kolom[("konten_situs", "dokumen_id")] == "int"
 
-    # Naik kembali membangun struktur dokumen + mutasi stok yang sama.
     alembic(db_sementara, "upgrade", "head")
     assert versi_tercatat(db_sementara) == revisi_head
     kolom = tipe_kolom(db_sementara)

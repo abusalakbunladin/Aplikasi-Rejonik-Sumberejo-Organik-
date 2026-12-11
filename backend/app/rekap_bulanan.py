@@ -267,7 +267,6 @@ def tutup_bulan(
     try:
         db.flush()
     except IntegrityError:
-        # Dua permintaan pemilik dapat beradu pada PK yang sama. Pemenang menjadi bukti; permintaan berikutnya idempoten.
         db.rollback()
         ada = db.query(RekapBulanan).filter(RekapBulanan.bulan == bulan).one_or_none()
         if ada is None:

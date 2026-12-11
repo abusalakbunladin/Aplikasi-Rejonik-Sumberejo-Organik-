@@ -36,9 +36,6 @@ def test_alembic_hanya_satu_head():
     cfg = Config(str(akar / "alembic.ini"))
     cfg.set_main_option("script_location", str(akar / "alembic"))
     skrip = ScriptDirectory.from_config(cfg)
-    # Tepat satu head (nomor revisinya tidak dipaku: setiap migrasi baru memindahkannya; lihat juga
-    # test_alembic_tepat_satu_head di test_buku_penjualan.py). Migrasi buku penjualan a9d3f5b7c1e8 tetap berada tepat
-    # di atas revisi penggabung c2f7a9e4b681.
     assert skrip.get_heads() == ["f2a4c8d1e906"]
     assert set(skrip.get_revision("f7c2a9d4e6b1").down_revision) == {
         "b7c4e9a2d513", "ee9cbb01878e", "d4f1b8a6c902", "b6d1f3a8c7e2"
@@ -105,7 +102,7 @@ def test_batas_jumlah_dan_item_dari_main(klien, varian):
     banyak = [{"produk_varian_id": varian["id"], "jumlah": 1}] * 51
     assert klien.post("/order", json=badan_order(varian["id"], items=banyak)).status_code == 422
     assert klien.post("/order", json=badan_order(varian["id"], 9999)).status_code == 422
-    assert klien.post("/order", json=badan_order(varian["id"], 60)).status_code == 400  # melebihi stok 50
+    assert klien.post("/order", json=badan_order(varian["id"], 60)).status_code == 400
     assert stok(varian["id"]) == 50
 
 
@@ -132,7 +129,6 @@ def test_admin_verifikasi_pembayaran_konfirmasi_dan_penolakan(klien, varian, adm
     )
     assert alamat.status_code == 200, alamat.text
 
-    # Aksi tanpa sesi admin tidak boleh mengubah status pembayaran.
     tanpa_login = klien.patch(
         f"/order/{pesanan['id']}/pembayaran",
         json={"status_pembayaran": status_pembayaran},
@@ -149,13 +145,10 @@ def test_admin_verifikasi_pembayaran_konfirmasi_dan_penolakan(klien, varian, adm
     assert hasil.json()["status_konfirmasi"] == "dikonfirmasi"
 
     if status_pembayaran == "dikonfirmasi":
-        # Pembayaran sah menjadi penjualan; stok yang telah ditahan tidak dikembalikan.
         assert stok(varian["id"]) == awal - 2
     else:
-        # Pembayaran ditolak; semua stok pesanan dikembalikan satu kali.
         assert stok(varian["id"]) == awal
 
-    # Status final tidak boleh bisa diproses dua kali (mencegah stok dikembalikan berulang).
     ulang = klien.patch(
         f"/order/{pesanan['id']}/pembayaran",
         json={"status_pembayaran": "dikonfirmasi" if status_pembayaran == "ditolak" else "ditolak"},
@@ -195,14 +188,12 @@ def test_order_kedaluwarsa_mengembalikan_stok_dan_ditangani_pelacakan(klien, var
 
     o = klien.post("/order", json=badan_order(varian["id"], 4)).json()
     assert stok(varian["id"]) == 46
-    # jam negatif kecil = batas sedikit di masa depan. jam=0 gagal acak di MySQL: DATETIME dibulatkan ke detik,
-    # sehingga order yang baru dibuat bisa tercatat "sesudah" batas.
     assert batalkan_order_kedaluwarsa(jam=-0.01) == 1
     assert stok(varian["id"]) == 50
     j = klien.get(f"/order/lacak/{o['id']}", headers=lacak(o)).json()
     assert j["status_konfirmasi"] == "kedaluwarsa" and j["wa_link"] is None
     assert klien.patch(f"/order/{o['id']}/konfirmasi", json={"status_konfirmasi": "dikonfirmasi", "ongkir": 0}, headers=admin).status_code == 400
-    assert batalkan_order_kedaluwarsa(jam=-0.01) == 0  # idempoten: stok tidak dikembalikan dua kali
+    assert batalkan_order_kedaluwarsa(jam=-0.01) == 0
     assert stok(varian["id"]) == 50
     assert klien.get("/laporan/penjualan", headers=admin).json() == []
 
@@ -213,7 +204,7 @@ def test_pembatas_laju_order_dan_login_terpisah(klien, varian, monkeypatch):
     assert kode[:10] == [200] * 10 and kode[10] == 429
     r = klien.post("/order", json=badan_order(varian["id"], 1))
     assert r.status_code == 429 and "retry-after" in r.headers
-    assert stok(varian["id"]) == 40  # order yang diblokir tidak mengurangi stok
+    assert stok(varian["id"]) == 40
     kode_login = [klien.post("/login", data={"username": "x", "password": "y"}).status_code for _ in range(11)]
     assert kode_login[:10] == [401] * 10 and kode_login[10] == 429
 
@@ -343,7 +334,6 @@ def test_produk_dengan_deskripsi_dan_gambar(klien, admin):
     assert r.status_code == 200, r.text
     p = r.json()
     assert (p["deskripsi"], p["gambar_url"], p["gambar_alt"]) == ("Kaya serat", m["url"], "Beras Merah")
-    # pembaruan nama/kategori saja (seperti panel admin) tidak boleh menghapus gambar & deskripsi
     r = klien.put(f"/produk/{p['id']}", json={"nama": "Merah Super", "kategori_id": None}, headers=admin)
     assert r.status_code == 200 and r.json()["gambar_id"] == m["id"] and r.json()["deskripsi"] == "Kaya serat"
     d = klien.delete(f"/media/{m['id']}", headers=admin)

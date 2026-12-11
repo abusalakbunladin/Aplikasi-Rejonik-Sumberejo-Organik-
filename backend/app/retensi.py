@@ -100,7 +100,6 @@ def _waktu_selesai(db: Session, orders: list[Order]) -> tuple[dict[int, datetime
         if tahap not in TAHAP_SELESAI or row is None or row.ke_tahap != tahap or row.waktu is None:
             tanpa += 1
             continue
-        # Riwayat sebelum tanggal order bisa berasal dari penggunaan ulang nomor ID sebelum restart database.
         if order.tanggal is not None and row.waktu < order.tanggal:
             tanpa += 1
             continue
@@ -126,7 +125,6 @@ def draf_anonimisasi_pesanan_lama(
     waktu_selesai, tanpa_waktu = _waktu_selesai(db, orders_selesai)
     memenuhi = [o for o in orders_selesai if o.id in waktu_selesai and waktu_selesai[o.id] < cutoff]
     perlu = [o for o in memenuhi if _order_perlu_anonimisasi(o)]
-    # Hitung pesan terkait berdasarkan nomor yang ada sekarang. Tidak menampilkan nomor atau isi pesan.
     pesan_ids: set[int] = set()
     for order in perlu:
         pratinjau = penghapusan_data.buat_pratinjau(db, nomor_order=order.id)
@@ -158,7 +156,6 @@ def anonimkan_pesanan_lama(
         return {**draf, "mode": "terapkan", "pesanan_dianonimkan": 0, "pesan_kontak_dianonimkan": 0}
 
     now_cutoff = datetime.fromisoformat(draf["batas_utc"])
-    # Ambil ulang kandidat setelah draf, dengan batas yang sama, dan proses satu per satu memakai transaksi/P17 audit.
     semua = db.query(Order).order_by(Order.id.asc()).all()
     selesai_map, _ = _waktu_selesai(db, [o for o in semua if tahap_order(o.status_konfirmasi, o.status_pembayaran) in TAHAP_SELESAI])
     ids = [o.id for o in semua if o.id in selesai_map and selesai_map[o.id] < now_cutoff and _order_perlu_anonimisasi(o)]
@@ -216,7 +213,6 @@ def hapus_pesan_kontak_lama(
     if jumlah:
         cutoff = datetime.fromisoformat(draf["batas_utc"])
         query = db.query(PesanKontak).filter(PesanKontak.tanggal.isnot(None), PesanKontak.tanggal < cutoff)
-        # Kunci baris sebelum hapus; transaksi ini tidak menyentuh tabel pesanan atau buku.
         query.with_for_update().all()
         query.delete(synchronize_session=False)
         log_aktivitas.catat(

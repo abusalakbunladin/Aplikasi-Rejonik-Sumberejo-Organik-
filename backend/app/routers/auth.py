@@ -37,15 +37,11 @@ def login(request: Request, response: Response, form_data: OAuth2PasswordRequest
     if not user:
         raise HTTPException(status_code=401, detail="Username atau password salah")
     token = create_access_token({"sub": user.username})
-    # Panel admin memakai cookie ini (HttpOnly: tidak terbaca skrip halaman). Token di badan jawaban tetap ada untuk
-    # Postman/skrip yang memakai header Authorization.
     response.set_cookie(
         COOKIE_SESI, token, max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60, httponly=True,
         secure=_secure(request), samesite=_samesite(), path="/api",
     )
     return {"access_token": token, "token_type": "bearer", "peran": user.peran}
-
-
 
 
 @router.post("/logout")

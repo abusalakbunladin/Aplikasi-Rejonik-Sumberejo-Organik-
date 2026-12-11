@@ -85,9 +85,6 @@ def _bakar_nonce(nonce: str, kedaluwarsa: int) -> None:
     sekarang = datetime.now(UTC).replace(tzinfo=None)
     try:
         with SessionLocal() as db:
-            # Catatan nonce hanya diperlukan sampai tantangannya kedaluwarsa.
-            # Bersihkan catatan lama secara bertahap pada setiap percobaan bertanda tangan valid
-            # agar tabel tidak terus membesar dan tidak memerlukan pekerjaan cron tambahan.
             db.query(CaptchaTerpakai).filter(
                 CaptchaTerpakai.kedaluwarsa <= sekarang
             ).delete(synchronize_session=False)
@@ -98,7 +95,6 @@ def _bakar_nonce(nonce: str, kedaluwarsa: int) -> None:
     except HTTPException:
         raise
     except Exception as e:
-        # Tidak memasukkan detail query, ID tantangan, nonce, atau jawaban ke log.
         logger.error("Database gagal mencatat pemakaian CAPTCHA (%s)", type(e).__name__)
         raise HTTPException(status_code=503, detail="Layanan verifikasi CAPTCHA sedang bermasalah. Coba lagi nanti.") from None
 
@@ -132,7 +128,6 @@ def verifikasi_tantangan(id_tantangan: str | None, jawaban: str | None) -> None:
     except Exception:
         raise HTTPException(status_code=400, detail="Tantangan CAPTCHA tidak valid. Muat soal baru.") from None
 
-    # Harus terpisah dari transaksi endpoint pesanan; commit ini tidak ikut rollback bila penyimpanan pesanan gagal.
     _bakar_nonce(nonce, kedaluwarsa)
 
     sekarang = int(time.time())

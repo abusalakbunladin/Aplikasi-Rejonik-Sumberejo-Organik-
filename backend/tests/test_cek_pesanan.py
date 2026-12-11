@@ -73,8 +73,8 @@ def test_nomor_tanpa_pesanan_dan_nomor_dianonimkan_menjawab_404_yang_sama(klien,
         db.commit()
 
     hasil = [
-        cek(klien, "081211111111"),  # nomor yang belum pernah memesan
-        cek(klien, TELP),  # telepon pesanan sudah dianonimkan
+        cek(klien, "081211111111"),
+        cek(klien, TELP),
     ]
     assert [(r.status_code, r.json()) for r in hasil] == [
         (404, {"detail": PESANAN_TIDAK_DITEMUKAN}),
@@ -85,12 +85,10 @@ def test_nomor_tanpa_pesanan_dan_nomor_dianonimkan_menjawab_404_yang_sama(klien,
 def test_nomor_pesanan_tidak_lagi_diperlukan_dan_kiriman_lama_diabaikan(klien, varian):
     pesanan = buat_pesanan(klien, varian["id"]).json()
 
-    # Hanya nomor telepon.
     saja = klien.post("/order/cek", json={"no_telepon": TELP})
     assert saja.status_code == 200, saja.text
     assert [x["id"] for x in saja.json()] == [pesanan["id"]]
 
-    # Frontend lama (cache peramban) masih mengirim nomor_pesanan: diabaikan, bahkan bila isinya salah/cacat.
     for nomor in (pesanan["id"], 2_000_000_000, "abc", None):
         lama = klien.post("/order/cek", json={"no_telepon": TELP, "nomor_pesanan": nomor})
         assert lama.status_code == 200, (nomor, lama.text)
@@ -132,7 +130,6 @@ def test_enam_tahap_dikirim_dari_status_server(klien, varian, konfirmasi, pembay
 
 def test_riwayat_hanya_milik_telepon_cocok_maksimal_20_terbaru(klien, varian):
     dibuat = [buat_pesanan(klien, varian["id"]).json()["id"] for _ in range(23)]
-    # Pesanan dengan nomor lain tidak boleh ikut, walau juga ada di tabel orders.
     buat_pesanan(klien, varian["id"], "081299999999")
 
     respons = cek(klien, TELP)
@@ -171,7 +168,6 @@ def test_setiap_pencarian_per_nomor_dihitung_dan_berhasil_tidak_mereset(klien, v
     buat_pesanan(klien, varian["id"])
     maks = batasi_cek_telepon.maks
 
-    # Pencarian yang berhasil dihitung sama seperti yang tidak ditemukan.
     for _ in range(maks):
         assert cek(klien, TELP).status_code == 200
     dibatasi = cek(klien, TELP)
@@ -179,7 +175,6 @@ def test_setiap_pencarian_per_nomor_dihitung_dan_berhasil_tidak_mereset(klien, v
     assert dibatasi.headers.get("retry-after")
     assert dibatasi.json()["detail"].startswith("Terlalu banyak permintaan.")
 
-    # Nomor lain tidak ikut terkunci.
     assert cek(klien, "081299999999").status_code == 404
 
 

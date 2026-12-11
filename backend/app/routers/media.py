@@ -110,7 +110,6 @@ def upload_media_batch(
         try:
             media = _simpan_metadata(db, file, alt_text)
             if total_tersimpan + media.ukuran_byte > maks_total_bytes:
-                # Gambar tidak boleh tertinggal di database/disk bila batas total batch terlampaui.
                 nama_file_kelebihan = media.nama_file
                 db.delete(media)
                 db.commit()

@@ -37,18 +37,12 @@ from app.models import Pengaturan, Produk, ProdukVarian, SnapshotStok
 
 logger = logging.getLogger(__name__)
 
-# Baris snapshot disebut SUSULAN bila diambil lebih dari ini setelah hari yang bersangkutan berakhir. Jadwal normal
-# 00.05 WIB (lima menit sesudah hari berakhir) dan catch-up segera setelah server hidup lagi masih "tepat waktu"; lebih
-# lambat dari ini, stok yang dibaca sudah bukan stok akhir hari itu lagi.
 TOLERANSI_TEPAT_WAKTU = timedelta(hours=1)
 
-# Tanggal WIB terakhir yang sudah selesai ditutup (ISO, mis. 2026-11-22), di tabel `pengaturan`. Dicatat walau katalog
-# kosong pada hari itu, supaya varian yang dibuat KEMUDIAN tidak ikut masuk ke hari-hari yang sudah lewat. Ditulis satu
-# transaksi dengan foto-fotonya.
 KUNCI_TERAKHIR_DITUTUP = "tutup_hari_terakhir"
 
 UKURAN_POTONGAN = 500
-KODE_KEBUNTUAN, KODE_TUNGGU_HABIS = 1213, 1205  # galat MySQL: deadlock, lock wait timeout
+KODE_KEBUNTUAN, KODE_TUNGGU_HABIS = 1213, 1205
 PERCOBAAN_MAKS = 3
 
 TABEL_WAJIB = (
@@ -61,9 +55,9 @@ TABEL_WAJIB = (
 class Konteks:
     """Keadaan satu kali jalan. `sekarang` dibaca sekali di awal dan dipakai semua langkah."""
 
-    sekarang: datetime  # UTC naif tanpa mikrodetik (waktu.sekarang_utc())
-    hari_ini: date  # tanggal WIB dari `sekarang`; hari ini BELUM berakhir, jadi tidak pernah ditutup
-    data: dict = field(default_factory=dict)  # titipan hasil antar langkah, kunci = nama langkah
+    sekarang: datetime
+    hari_ini: date
+    data: dict = field(default_factory=dict)
 
     @property
     def kemarin(self) -> date:
@@ -83,7 +77,7 @@ class HasilLangkah:
     ringkasan: str
 
 
-LANGKAH: list[Langkah] = []  # urutan jalan = urutan didaftarkan (urutan definisi di berkas ini)
+LANGKAH: list[Langkah] = []
 
 
 def langkah(nama: str):
@@ -122,12 +116,12 @@ def tabel_yang_kurang() -> list[str]:
 
 @dataclass
 class HasilSnapshot:
-    hari: list[date]  # hari yang ditutup pada run ini (urut naik, bisa kosong)
-    susulan: list[date]  # bagian dari `hari` yang ditandai susulan (selalu awalan dari `hari`)
-    varian: int  # jumlah varian yang difoto
-    baris_baru: int  # baris yang benar-benar ditulis run ini
-    baris_sudah_ada: int  # baris yang diabaikan INSERT IGNORE (sudah ditulis proses lain)
-    terakhir_sebelumnya: date | None  # hari terakhir yang tertutup sebelum run ini
+    hari: list[date]
+    susulan: list[date]
+    varian: int
+    baris_baru: int
+    baris_sudah_ada: int
+    terakhir_sebelumnya: date | None
 
 
 def terakhir_ditutup(db) -> date | None:
@@ -142,7 +136,7 @@ def terakhir_ditutup(db) -> date | None:
         try:
             return date.fromisoformat(catatan.nilai.strip())
         except ValueError:
-            pass  # penanda rusak: jatuh ke foto terakhir
+            pass
     return db.query(func.max(SnapshotStok.tanggal_wib)).scalar()
 
 
@@ -158,7 +152,7 @@ def hari_yang_ditutup(terakhir: date | None, hari_ini: date) -> list[date]:
 
 
 def _susulan(hari: date, sekarang: datetime) -> bool:
-    akhir_hari = waktu.awal_hari_wib_ke_utc(hari + timedelta(days=1))  # 00.00 WIB hari berikutnya, dalam UTC naif
+    akhir_hari = waktu.awal_hari_wib_ke_utc(hari + timedelta(days=1))
     return sekarang > akhir_hari + TOLERANSI_TEPAT_WAKTU
 
 
@@ -181,9 +175,6 @@ def _tutup_sekali(konteks: Konteks) -> HasilSnapshot:
         if not hari:
             return HasilSnapshot([], [], 0, 0, 0, terakhir_sebelumnya)
 
-        # Satu SELECT = satu pandangan stok yang konsisten. `produk_varian.stok` boleh NULL di database, sedangkan kolom foto
-        # NOT NULL: diubah jadi 0 di sini secara eksplisit (INSERT IGNORE pun akan mengubahnya jadi 0, tetapi diam-diam
-        # dan bergantung pada mode SQL server; jangan menyandarkan datanya pada itu).
         daftar = (
             db.query(ProdukVarian.id, Produk.nama, ProdukVarian.berat, ProdukVarian.harga, ProdukVarian.stok)
             .join(Produk, Produk.id == ProdukVarian.produk_id)
@@ -194,7 +185,7 @@ def _tutup_sekali(konteks: Konteks) -> HasilSnapshot:
         penanda_susulan = set(susulan)
 
         baru = diharapkan = 0
-        for h in hari:  # urutan tanggal lalu id varian tetap: dua proses serentak mengunci baris dengan urutan sama
+        for h in hari:
             baris = [
                 dict(
                     tanggal_wib=h, produk_varian_id=v_id, nama_produk=nama, berat_kg=berat, harga=harga,
@@ -205,11 +196,9 @@ def _tutup_sekali(konteks: Konteks) -> HasilSnapshot:
             diharapkan += len(baris)
             for awal in range(0, len(baris), UKURAN_POTONGAN):
                 potongan = baris[awal : awal + UKURAN_POTONGAN]
-                # INSERT IGNORE + UNIQUE (tanggal_wib, produk_varian_id): baris yang sudah ada (run sebelumnya, atau proses
-                # lain yang menulis lebih dulu) dilewati tanpa galat dan tanpa mengubah baris aslinya.
                 hasil = db.execute(mysql_insert(SnapshotStok.__table__).prefix_with("IGNORE").values(potongan))
                 baru += max(hasil.rowcount, 0)
-        _geser_penanda(db, hari[-1])  # satu transaksi dengan foto-fotonya: penanda tidak pernah mendahului datanya
+        _geser_penanda(db, hari[-1])
         db.commit()
     return HasilSnapshot(hari, susulan, len(daftar), baru, diharapkan - baru, terakhir_sebelumnya)
 

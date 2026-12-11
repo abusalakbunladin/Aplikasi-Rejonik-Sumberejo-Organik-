@@ -6,7 +6,6 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
 from sqlalchemy.orm import sessionmaker, declarative_base
 
-# Tes menyetel REJONIK_TANPA_DOTENV=1 supaya backend/.env sungguhan (berisi kunci rahasia) tidak ikut terbaca.
 if not os.getenv("REJONIK_TANPA_DOTENV"):
     load_dotenv()
 
@@ -49,11 +48,8 @@ def pastikan_url_mysql(url: str) -> str:
     return url
 
 
-# MySQL 8.0 wajib (mis. mysql+pymysql://user:sandi@localhost:3306/rejonik); migrasi Alembic dan seluruh tes otomatis
-# juga berjalan di MySQL. Tidak ada SQLite di mana pun.
 DATABASE_URL = pastikan_url_mysql(ambil_database_url())
 
-# pool_pre_ping: koneksi MySQL yang menganggur lama sering diputus server; tanpa ini request pertama setelahnya error.
 engine = create_engine(DATABASE_URL, pool_pre_ping=True, pool_recycle=1800)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

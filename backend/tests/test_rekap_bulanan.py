@@ -18,7 +18,7 @@ TRIGGER_UPDATE_BUKU = "penjualan_tolak_ubah"
 
 def _buku(db, nomor, *, jenis="penjualan", tanggal=date(2026, 11, 10), subtotal=100000, ongkir=5000,
           jumlah=2, harga=50000, catatan=None):
-    saat = datetime(tanggal.year, tanggal.month, tanggal.day, 5, 0, 0)  # 12.00 WIB
+    saat = datetime(tanggal.year, tanggal.month, tanggal.day, 5, 0, 0)
     baris = Penjualan(
         jenis=jenis,
         nomor_order=nomor,
@@ -132,7 +132,7 @@ def test_penutupan_pertama_mewajibkan_pemeriksaan_seluruh_bulan_isi_ulang():
         db.commit()
         draf = rekap_bulanan.draf_bulan(db, "2026-10", date(2026, 12, 2))
         syarat = rekap_bulanan.syarat_tutup_pertama(db)
-        assert draf["perkiraan"] is False  # bulan yang dipilih sendiri tidak berisi isi ulang
+        assert draf["perkiraan"] is False
         assert syarat["penutupan_pertama_perlu_konfirmasi"] is True
         assert syarat["bulan_isi_ulang_historis"] == [{"bulan": "2026-09", "jumlah_pesanan": 1}]
         with pytest.raises(rekap_bulanan.PerkiraanBelumDikonfirmasi):
@@ -153,7 +153,6 @@ def test_checksum_berubah_dan_pemeriksaan_mendeteksi_perubahan_buku_lama(monkeyp
         _ubah_buku_dengan_trigger_dilepas(
             "UPDATE penjualan SET subtotal = 99000 WHERE id = :id", {"id": jual.id}
         )
-        # Perubahan SQL dilakukan melalui koneksi terpisah; kosongkan identity map agar ORM membaca nilai database terbaru.
         db.expire_all()
         draf_baru = rekap_bulanan.draf_bulan(db, "2026-11", date(2026, 12, 2))
         assert draf_baru["checksum"] != draf_awal["checksum"]
@@ -168,7 +167,6 @@ def test_bulan_tertutup_tidak_bisa_dibuka_kembali():
         db.commit()
         draf = rekap_bulanan.draf_bulan(db, "2026-11", date(2026, 12, 2))
         rekap_bulanan.tutup_bulan(db, "2026-11", "pemilik", draf["checksum"], True, hari_ini=date(2026, 12, 2))
-        # ORM menolak perubahan dan endpoint tidak menyediakan operasi reopen.
         rekap = db.get(RekapBulanan, "2026-11")
         rekap.bersih = 1
         with pytest.raises(RuntimeError, match="Rekap bulanan hanya bertambah"):
@@ -225,7 +223,7 @@ def test_laporan_tahunan_menampilkan_status_ditutup_dan_peringatan_checksum(klie
     assert row["status"] == "ditutup"
     assert row["rekap_cocok"] is True
     assert row["rekap_peringatan"] is False
-    assert row["bersih"] == 100000  # angka berasal dari buku yang dihitung ulang
+    assert row["bersih"] == 100000
 
     _ubah_buku_dengan_trigger_dilepas(
         "UPDATE penjualan SET subtotal = 99000 WHERE id = :id", {"id": id_jual}

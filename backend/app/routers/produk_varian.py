@@ -74,9 +74,8 @@ def hapus_varian_massal(
     if len(awal) != len(ids):
         raise HTTPException(status_code=404, detail="Sebagian varian tidak ditemukan atau sudah dihapus")
 
-    # Urutan kunci mengikuti penghapusan pesanan biasa: pesanan lebih dahulu, baru varian (keduanya terurut).
     order_ids = [r[0] for r in db.query(OrderItem.order_id).filter(OrderItem.produk_varian_id.in_(ids)).distinct().all()]
-    db.rollback()  # buang snapshot awal MySQL agar pembacaan setelah penguncian segar
+    db.rollback()
     orders = db.query(Order).filter(Order.id.in_(order_ids)).order_by(Order.id).with_for_update().all() if order_ids else []
     order_map = {o.id: o for o in orders}
     variants = db.query(ProdukVarian).filter(ProdukVarian.id.in_(ids)).order_by(ProdukVarian.id).with_for_update().all()
@@ -85,15 +84,11 @@ def hapus_varian_massal(
         raise HTTPException(status_code=404, detail="Sebagian varian tidak ditemukan atau sudah dihapus")
 
     order_items = db.query(OrderItem).filter(OrderItem.produk_varian_id.in_(ids)).order_by(OrderItem.order_id, OrderItem.id).all()
-    # Pesanan baru bisa saja selesai dibuat sesaat sebelum kunci varian didapat. Jangan mengubah baris tanpa
-    # mengunci induk pesanannya; minta admin mengulangi pratinjau bila terjadi balapan seperti itu.
     if any(item.order_id not in order_map for item in order_items):
         raise HTTPException(status_code=409, detail="Ada pesanan yang baru berubah saat penghapusan dimulai. Muat ulang data lalu coba lagi.")
     packaging = db.query(Pengemasan).filter(Pengemasan.produk_varian_id.in_(ids)).order_by(Pengemasan.id).all()
     adjustments = db.query(PenyesuaianStok).filter(PenyesuaianStok.produk_varian_id.in_(ids)).order_by(PenyesuaianStok.id).all()
 
-    # Perlindungan penjualan: diperiksa lebih dulu dan tidak bisa dilewati dengan opsi apa pun. Status dibaca setelah
-    # pesanannya terkunci, jadi tidak balapan dengan verifikasi pembayaran yang sedang berjalan.
     terverifikasi = sorted({
         item.order_id for item in order_items
         if tahap_order(order_map[item.order_id].status_konfirmasi, order_map[item.order_id].status_pembayaran) == DIKONFIRMASI
@@ -128,9 +123,6 @@ def hapus_varian_massal(
             detail=f"Ada {len(confirmed_items)} baris dari pesanan yang alamatnya sudah DIKONFIRMASI tetapi belum dibayar. Pesanan itu belum menjadi penjualan; centang 'Termasuk pesanan yang alamatnya sudah dikonfirmasi' bila memang boleh ikut dihapus.",
         )
 
-    # Hitung pengembalian stok dari semua pesanan yang masih menahan stok: menunggu alamat maupun alamat disetujui
-    # tetapi belum dibayar. Pesanan dengan pembayaran terverifikasi sudah ditolak di atas; status batal/kedaluwarsa
-    # sebelumnya telah mengembalikan stok dan tidak boleh dikembalikan dua kali.
     kembali_pending = {vid: 0 for vid in ids}
     for item in order_items:
         order = order_map[item.order_id]
@@ -165,7 +157,6 @@ def hapus_varian_massal(
             "stok_sisa_yang_ikut_dihapus": max(stok_setelah_order - jumlah_kemas, 0),
         })
 
-    # Terapkan perubahan pesanan item-per-item agar pesanan multi-produk tetap menyimpan baris yang tidak dipilih.
     item_dihapus = 0
     order_dihapus = 0
     for item in order_items:
@@ -180,11 +171,9 @@ def hapus_varian_massal(
         order.total = max(0, int(order.total or 0) - item.harga_saat_itu * item.jumlah)
         db.delete(item)
         item_dihapus += 1
-    # Selesaikan penghapusan seluruh baris terlebih dahulu, lalu periksa pesanan yang menjadi kosong.
     db.flush()
     for order in orders:
         if db.query(OrderItem.id).filter(OrderItem.order_id == order.id).first() is None:
-            # Pesanan yang kosong ikut dihapus: jejak tahap terakhirnya ditulis di transaksi yang sama (satu commit di bawah).
             riwayat.catat_status(
                 db, order.id, tahap_order(order.status_konfirmasi, order.status_pembayaran), riwayat.TAHAP_DIHAPUS, current_user
             )
@@ -198,7 +187,6 @@ def hapus_varian_massal(
     for row in adjustments:
         db.delete(row)
 
-    # Penarikan stok pengemasan ditulis per catatan agar rujukan_id menunjuk baris asal yang dapat diperiksa.
     for data_stok in ringkasan_stok:
         varian_id = data_stok["produk_varian_id"]
         sisa_ditarik = int(data_stok["stok_ditarik"])
@@ -210,8 +198,6 @@ def hapus_varian_massal(
                     rujukan_jenis="pengemasan", rujukan_id=row.id, oleh=current_user,
                 )
                 sisa_ditarik -= ditarik
-        # Setelah pesanan yang ikut dihapus dikembalikan dan stok hasil kemasan ditarik, saldo sisanya
-        # keluar dari katalog sebagai mutasi varian_dihapus. Mutasi terakhir selalu membuat saldo sesudah = 0.
         saldo_tersisa = int(variant_map[varian_id].stok or 0)
         mutasi_stok.ubah_stok(
             db, varian_id, -saldo_tersisa, "varian_dihapus",
@@ -253,7 +239,7 @@ def _cek_varian_kembar(db: Session, produk_id: int, berat: float, kecuali_id: in
     for lain in db.query(ProdukVarian).filter(ProdukVarian.produk_id == produk_id).all():
         if lain.id != kecuali_id and math.isclose(lain.berat, berat, rel_tol=1e-6):
             raise HTTPException(status_code=400, detail=f"Produk ini sudah punya varian {berat} kg")
-        
+
 @router.get("", response_model=list[ProdukVarianResponse])
 def list_varian(produk_id: int | None = None, db: Session = Depends(get_db)):
     query = db.query(ProdukVarian)
@@ -269,7 +255,7 @@ def create_varian(data: ProdukVarianCreate, db: Session = Depends(get_db), curre
     _cek_varian_kembar(db, data.produk_id, data.berat)
     varian = ProdukVarian(produk_id=data.produk_id, berat=data.berat, harga=data.harga)
     db.add(varian)
-    db.flush()  # id varian dibutuhkan untuk riwayat harga dan saldo awal; commit tetap satu.
+    db.flush()
     mutasi_stok.ubah_stok(
         db, varian.id, int(data.stok), "saldo_awal",
         rujukan_jenis="varian", rujukan_id=varian.id, oleh=current_user,
@@ -284,7 +270,7 @@ def update_varian(varian_id: int, data: ProdukVarianCreate, db: Session = Depend
     varian = db.query(ProdukVarian).filter(ProdukVarian.id == varian_id).with_for_update().first()
     if not varian:
         raise HTTPException(status_code=404, detail="Varian tidak ditemukan")
-    
+
     produk_berubah = data.produk_id != varian.produk_id
     berat_berubah = not math.isclose(data.berat, varian.berat, rel_tol=1e-6)
 
@@ -303,12 +289,10 @@ def update_varian(varian_id: int, data: ProdukVarianCreate, db: Session = Depend
                        "Buat varian baru dengan berat yang diinginkan.",
             )
         _cek_varian_kembar(db, data.produk_id, data.berat, kecuali_id=varian_id)
-    harga_lama = varian.harga  # dibaca sebelum setattr (baris varian sudah terkunci di atas)
+    harga_lama = varian.harga
     for field, value in data.model_dump(exclude={"stok"}).items():
         setattr(varian, field, value)
-    # Riwayat harga (P2) ditulis untuk perubahan yang benar-benar terjadi; fungsi ini no-op bila nilainya sama.
     riwayat.catat_harga(db, varian.id, harga_lama, varian.harga, current_user)
-    # Log aktivitas (P16) hanya untuk perubahan harga; teksnya dibuat dari data baku, bukan input bebas.
     if data.harga != harga_lama:
         nama = db.query(Produk.nama).filter(Produk.id == varian.produk_id).scalar() or f"produk #{varian.produk_id}"
         log_aktivitas.catat(
@@ -352,8 +336,6 @@ def ubah_batas_stok(
 
 @router.delete("/{varian_id}")
 def delete_varian(varian_id: int, db: Session = Depends(get_db), current_user: str = Depends(get_current_user)):
-    # Kunci varian SEBELUM memeriksa relasi. Pembuatan pesanan, pengemasan, dan penyesuaian juga mengunci baris ini,
-    # jadi penghapusan tidak bisa lolos dari relasi yang sedang dibuat oleh transaksi lain.
     varian = (
         db.query(ProdukVarian)
         .filter(ProdukVarian.id == varian_id)
@@ -385,8 +367,6 @@ def delete_varian(varian_id: int, db: Session = Depends(get_db), current_user: s
             detail=f"Varian ini sudah dipakai di {jumlah_penyesuaian} penyesuaian stok, tidak bisa dihapus",
         )
 
-    # Saldo yang masih tersisa dikeluarkan dari katalog sebagai mutasi terakhir; jejak tetap ada setelah baris
-    # ProdukVarian dihapus karena mutasi_stok sengaja tidak memiliki foreign key.
     saldo_tersisa = int(varian.stok or 0)
     mutasi_stok.ubah_stok(
         db, varian_id, -saldo_tersisa, "varian_dihapus",

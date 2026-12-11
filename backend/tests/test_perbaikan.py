@@ -71,12 +71,11 @@ def test_kemas_dua_kali_500_pcs_dari_giling_2200_kg(klien, admin, varian):
         r = klien.post("/pengemasan", json={"produk_varian_id": v, "jumlah_pcs": 500}, headers=admin)
         assert r.status_code == 200, r.text
     r = klien.post("/pengemasan", json={"produk_varian_id": v, "jumlah_pcs": 1}, headers=admin)
-    assert r.status_code == 400  # 2200 kg habis
+    assert r.status_code == 400
 
 
 def test_tolak_pesanan_mengunci_varian_urut_id_dan_mengembalikan_stok(klien, admin, varian):
     v2 = buat_varian(varian["produk_id"], 5.0, stok_awal=20)
-    # item sengaja ditulis dari id besar ke kecil
     r = klien.post("/order", json=badan_order(varian["id"], 3, items=[{"produk_varian_id": v2, "jumlah": 4}, {"produk_varian_id": varian["id"], "jumlah": 3}]))
     assert r.status_code == 200, r.text
     assert stok(varian["id"]) == 47 and stok(v2) == 16
@@ -94,7 +93,6 @@ def test_tolak_pesanan_mengunci_varian_urut_id_dan_mengembalikan_stok(klien, adm
     assert h.status_code == 200, h.text
     assert stok(varian["id"]) == 50 and stok(v2) == 20
     kunci = [s for s in sql if "FROM produk_varian" in s and "IN (" in s]
-    # semua varian dikunci dalam SATU kueri, urut id, dengan kunci baris sungguhan (MySQL InnoDB)
     assert len(kunci) == 1 and "ORDER BY produk_varian.id" in kunci[0] and kunci[0].rstrip().endswith("FOR UPDATE")
 
 

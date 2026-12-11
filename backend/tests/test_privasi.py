@@ -135,7 +135,6 @@ def test_alat_hapus_data_pembeli_tidak_mengubah_angka_buku(klien, varian, admin)
         isi_log = " ".join((log.oleh, log.aksi, log.objek or "", log.ringkasan))
         for rahasia in (NAMA_PRIVASI, TELP_PRIVASI, JALAN_PRIVASI, DETAIL_PRIVASI):
             assert rahasia not in isi_log
-        # Kolom audit hanya berisi ID/kode, bukan nilai identitas.
         isi_audit = " ".join((audit.oleh, audit.alasan, audit.nomor_order_yang_terdampak, audit.pesan_kontak_yang_terdampak))
         for rahasia in (NAMA_PRIVASI, TELP_PRIVASI, JALAN_PRIVASI, DETAIL_PRIVASI):
             assert rahasia not in isi_audit
@@ -176,7 +175,6 @@ def test_replay_audit_membersihkan_pesan_kontak_setelah_restore(klien, admin):
         headers=admin,
     )
     assert hasil.status_code == 200, hasil.text
-    # Simulasikan restore cadangan lama untuk isi pesan, sementara tabel audit yang lebih baru dipertahankan.
     with SessionLocal() as db:
         kontak = db.get(PesanKontak, pesan_id)
         kontak.nama = NAMA_PRIVASI
@@ -208,8 +206,6 @@ def test_konfirmasi_pratinjau_kedaluwarsa_ditolak(klien, varian, admin):
 def test_tabel_nonce_captcha_ikut_dump_umum_tetapi_bukan_data_bisnis_append_only():
     from app.cadangan import TABEL_HANYA_BERTAMBAH, TABEL_KUNCI
 
-    # cadangan.py mengambil seluruh BASE TABLE dari information_schema; nonce ikut dump/pulih,
-    # tetapi tidak dibandingkan sebagai buku bisnis append-only atau tabel prioritas pemulihan.
     assert "captcha_terpakai" not in TABEL_HANYA_BERTAMBAH
     assert "captcha_terpakai" not in TABEL_KUNCI
 
@@ -246,7 +242,6 @@ def test_audit_penghapusan_append_only_dan_ikut_daftar_cadangan():
             db.rollback()
         else:
             raise AssertionError("DELETE audit anonimisasi harus ditolak oleh event ORM")
-    # Jalur SQL langsung juga dilindungi trigger MySQL, bukan hanya event ORM.
     from sqlalchemy.exc import DBAPIError
     with engine.begin() as koneksi:
         for sql in (
@@ -284,7 +279,6 @@ def test_replay_audit_membersihkan_order_setelah_restore(klien, varian, admin):
         headers=admin,
     )
     assert hasil.status_code == 200, hasil.text
-    # Simulasikan pemulihan nilai identitas dari dump lama; audit terbaru tetap dipertahankan.
     with SessionLocal() as db:
         target = db.get(Order, order["id"])
         target.nama_pembeli = NAMA_PRIVASI

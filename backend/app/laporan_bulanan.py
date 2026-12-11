@@ -25,7 +25,7 @@ STATUS_BERJALAN = "berjalan"
 STATUS_SELESAI = "selesai"
 STATUS_BELUM_TERJADI = "belum_terjadi"
 STATUS_BELUM_ADA_DATA = "belum_ada_data"
-STATUS_DITUTUP = "ditutup"  # bukti beku P15 ditemukan; angka tetap dihitung ulang dari buku
+STATUS_DITUTUP = "ditutup"
 
 METRIK_NOL = {
     "penjualan": 0,
@@ -126,7 +126,6 @@ def _per_hari(db: Session, rentang: waktu.Rentang, kembalikan_ke_asal: bool = Fa
             perkiraan=int(jumlah_perkiraan) > 0,
         )
 
-    # Hari yang hanya muncul di kueri item (misalnya baris buku uji tanpa pasangan agregat) tetap konsisten.
     for nilai in hasil.values():
         nilai["total_diterima"] = nilai["bersih"] + nilai["ongkir"]
     return dict(hasil)
@@ -269,7 +268,6 @@ def _daftar_pembatalan(db: Session, rentang: waktu.Rentang, kembalikan_ke_asal: 
     result = []
     for p, tanggal_asal in rows:
         alasan_kode = p.alasan_kode or "tidak_dicatat"
-        # Nilai produk mengikuti definisi P5: jumlah x harga_satuan item buku, bukan kolom subtotal.
         nilai_produk = abs(sum(int(item.jumlah) * int(item.harga_satuan) for item in p.items))
         nilai_ongkir = abs(int(p.ongkir))
         result.append({
@@ -291,8 +289,6 @@ def _daftar_pembatalan(db: Session, rentang: waktu.Rentang, kembalikan_ke_asal: 
 
 def _ringkasan_pembatalan(db: Session, rentang: waktu.Rentang, daftar: list[dict], kembalikan_ke_asal: bool) -> dict:
     total_nilai = sum(row["nilai"]["total_diterima"] for row in daftar)
-    # Denominator = penjualan produk bruto (jumlah x harga item) + ongkir bruto di rentang yang sama.
-    # Dua kueri terpisah agar ongkir tidak berlipat akibat join ke penjualan_item (aturan P5).
     asal = aliased(Penjualan)
     tanggal = _tanggal_analisis(asal, kembalikan_ke_asal)
     q_produk = (
@@ -405,7 +401,6 @@ def penjualan_bulanan(
             analisis=penanda_analisis(kembalikan_ke_asal),
         ))
 
-    # Bukti tutup bulan tidak menggantikan hitung ulang: selalu hitung checksum dari buku saat laporan dibuka.
     from app import rekap_bulanan
     bukti = {
         b.bulan: b for b in db.query(RekapBulanan).filter(
@@ -435,7 +430,6 @@ def penjualan_bulanan(
             "pesanan_terjual", "pesanan_dibatalkan", "pcs_bersih",
         )}
 
-    # Persentase pembanding dihitung di server (aturan P5); frontend hanya menampilkan arah dan angka.
     bulan_sebelumnya_desember = None
     if tahun_lalu_harian is not None:
         bulan_sebelumnya_desember = _jumlah_hari({
@@ -458,8 +452,6 @@ def penjualan_bulanan(
             if sekarang is not None and pembanding_tahun is not None else None
         )
 
-    # Ringkasan tahunan membandingkan bulan-bulan yang sudah memiliki data; bulan mendatang dan
-    # bulan sebelum buku pertama tidak ikut menjadi nol palsu.
     bulan_terhitung = [row for row in rows if row.get("bersih") is not None]
     total_bersih = sum(int(row["bersih"]) for row in bulan_terhitung)
     rata_rata = laporan_buku.rata_rata_bulat(total_bersih, len(bulan_terhitung))
@@ -482,7 +474,6 @@ def penjualan_bulanan(
     }
     return {
         "tahun": tahun,
-        # Sumber kalender untuk default dan daftar tahun frontend; jangan memakai jam komputer admin.
         "hari_ini": hari_ini.isoformat(),
         "data": rows,
         "ringkasan_tahun": ringkasan_tahun,

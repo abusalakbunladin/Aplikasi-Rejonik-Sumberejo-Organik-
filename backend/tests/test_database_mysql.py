@@ -72,7 +72,7 @@ def test_database_url_terisi_dipakai_apa_adanya(monkeypatch):
     [
         "mysql+pymysql://u:p@localhost:3306/rejonik",
         "mysql+pymysql://u:p%40ss@127.0.0.1:3308/rejonik?charset=utf8mb4",
-        "mariadb+pymysql://u:p@db.contoh.id/rejonik",  # server MariaDB yang kompatibel dengan MySQL
+        "mariadb+pymysql://u:p@db.contoh.id/rejonik",
     ],
 )
 def test_alamat_mysql_lewat_pymysql_diterima(url):
@@ -87,7 +87,7 @@ def test_alamat_mysql_lewat_pymysql_diterima(url):
         "sqlite://",
         "postgresql://u:rahasia-sekali@db.contoh.id/rejonik",
         "postgresql+psycopg2://u:rahasia-sekali@db.contoh.id/rejonik",
-        "mysql://u:rahasia-sekali@db.contoh.id/rejonik",  # driver bawaan (mysqlclient) tidak dipasang
+        "mysql://u:rahasia-sekali@db.contoh.id/rejonik",
         "mysql+mysqlconnector://u:rahasia-sekali@db.contoh.id/rejonik",
         "oracle+oracledb://u:rahasia-sekali@db.contoh.id/rejonik",
     ],
@@ -115,7 +115,6 @@ def test_mesin_aplikasi_memakai_mysql_dan_terhubung():
     assert engine.dialect.name in ("mysql", "mariadb") and engine.dialect.driver == "pymysql"
     with engine.connect() as k:
         assert k.execute(text("SELECT 1")).scalar_one() == 1
-        # SELECT ... FOR UPDATE (kunci baris saat stok berubah) hanya bermakna di mesin InnoDB MySQL
         assert k.execute(text("SELECT @@default_storage_engine")).scalar_one() == "InnoDB"
 
 
@@ -168,7 +167,6 @@ def test_jalankan_py_memeriksa_juga_alamat_dari_variabel_lingkungan(monkeypatch,
 
 def test_url_mysql_dipecah_dan_sandi_di_url_decode():
     info = manage._bagian_url_mysql("mysql+pymysql://rejonik:p%40ss%23w0rd@localhost:3308/rejonik?charset=utf8mb4")
-    # "localhost" dipetakan ke 127.0.0.1 agar klien mysql memakai TCP (dan port 3308) seperti aplikasi
     assert info == {"host": "127.0.0.1", "port": 3308, "user": "rejonik", "sandi": "p@ss#w0rd", "nama_db": "rejonik"}
 
 
@@ -193,12 +191,12 @@ def test_cadangkan_menjalankan_mysqldump_dan_menyimpan_berkas(monkeypatch, tmp_p
 
     berkas = list(tujuan.glob("rejonik-*.sql"))
     assert len(berkas) == 1 and "Dump completed" in berkas[0].read_text()
-    assert list(tujuan.glob("*.uploads.tar.gz")) == []  # tidak ada foto -> tidak ada arsip foto
+    assert list(tujuan.glob("*.uploads.tar.gz")) == []
     argumen, sandi = catatan.read_text().splitlines()
     for bagian in ("--protocol=TCP", "-h 127.0.0.1", "-P 3308", "-u rejonik", "--single-transaction"):
         assert bagian in argumen
-    assert sandi == "p@ss"  # sandi dikirim lewat MYSQL_PWD
-    assert "p@ss" not in argumen and "p%40ss" not in argumen  # dan tidak ada di argumen (terlihat di daftar proses)
+    assert sandi == "p@ss"
+    assert "p@ss" not in argumen and "p%40ss" not in argumen
 
 
 @hanya_posix
@@ -243,7 +241,7 @@ def test_cadangkan_gagal_atau_terpotong_tidak_meninggalkan_berkas(monkeypatch, t
 
     assert manage.perintah_cadangkan(argparse.Namespace(ke=str(tujuan))) == 1
     assert list(tujuan.glob("*.sql")) == []
-    assert list(tujuan.glob("*.uploads.tar.gz")) == []  # dump gagal -> foto pun tidak diarsipkan
+    assert list(tujuan.glob("*.uploads.tar.gz")) == []
 
 
 @pytest.mark.parametrize("url", ["", "sqlite:///./data/uji.db"])
@@ -257,9 +255,9 @@ def test_cadangkan_ditolak_bila_database_bukan_mysql(monkeypatch, tmp_path, url)
 def test_cadangan_mysqldump_asli_bisa_dipulihkan_utuh_ke_database_lain(monkeypatch, tmp_path, klien, admin, varian, db_sementara):
     from tests.test_gabungan import badan_order
 
-    with engine.begin() as k:  # berat besar yang dulu terpotong FLOAT: 12345,67 kg
+    with engine.begin() as k:
         k.execute(text("UPDATE produk_varian SET berat = 12345.67 WHERE id = :i"), {"i": varian["id"]})
-    assert klien.post("/order", json=badan_order(varian["id"], 2)).status_code == 200  # ada baris di tabel berelasi juga
+    assert klien.post("/order", json=badan_order(varian["id"], 2)).status_code == 200
 
     monkeypatch.setenv("DATABASE_URL", os.environ["DATABASE_URL"])
     monkeypatch.setenv("UPLOAD_DIR", str(tmp_path / "tanpa-foto"))
@@ -281,8 +279,6 @@ def test_cadangan_mysqldump_asli_bisa_dipulihkan_utuh_ke_database_lain(monkeypat
         assert k.execute(text("SELECT berat, stok FROM produk_varian")).one() == (12345.67, 48)
         assert k.execute(text("SELECT COUNT(*) FROM orders")).scalar_one() == 1
         assert k.execute(text("SELECT COUNT(*) FROM order_items")).scalar_one() == 1
-        # alembic_version ikut tercadangkan, jadi database pulihan dianggap sudah di versi terbaru (head skrip migrasi saat ini,
-        # tanpa memaku nomor revisi supaya migrasi baru tidak mematahkan tes ini)
         from alembic.script import ScriptDirectory
 
         from app import bootstrap

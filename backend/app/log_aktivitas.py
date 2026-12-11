@@ -14,15 +14,14 @@ from sqlalchemy.orm import Session
 
 from app.models import LogAktivitas
 
-# Aksi yang dicatat. Nilainya dipakai sebagai filter di endpoint baca dan tidak boleh berganti arti.
-AKSI_BATALKAN_PENJUALAN = "batalkan_penjualan"  # POST /order/{id}/batalkan-penjualan
-AKSI_UBAH_HARGA = "ubah_harga"  # PUT /produk-varian/{id} bila harganya berubah
+AKSI_BATALKAN_PENJUALAN = "batalkan_penjualan"
+AKSI_UBAH_HARGA = "ubah_harga"
 AKSI_UBAH_BATAS_STOK = "ubah_batas_stok"
 AKSI_EKSPOR = "ekspor"
-AKSI_TUTUP_BULAN = "tutup_bulan"  # POST /api/laporan/tutup-bulan/{bulan} (P15)
-AKSI_PENGAMAN_BUKU = "pengaman_buku"  # tindakan manual DBA saat melepas/memasang trigger pelindung P14
+AKSI_TUTUP_BULAN = "tutup_bulan"
+AKSI_PENGAMAN_BUKU = "pengaman_buku"
 AKSI_HAPUS_DATA_PEMBELI = "hapus_data_pembeli"
-AKSI_ATUR_PERAN = "atur_peran"  # python manage.py atur-peran (tambahan P16: mengubah siapa yang berhak adalah tindakan keamanan)
+AKSI_ATUR_PERAN = "atur_peran"
 AKSI_SAH = (
     AKSI_BATALKAN_PENJUALAN, AKSI_UBAH_HARGA, AKSI_UBAH_BATAS_STOK, AKSI_EKSPOR, AKSI_TUTUP_BULAN,
     AKSI_HAPUS_DATA_PEMBELI, AKSI_ATUR_PERAN, AKSI_PENGAMAN_BUKU,

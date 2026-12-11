@@ -148,7 +148,6 @@ def cek_pembatalan_setelah_dibayar(db: Session) -> HasilCek:
             Order.status_pembayaran == "dikonfirmasi",
         ).all()
     }
-    # Riwayat P2 tetap ada bila pesanan pernah dihapus dari tabel orders.
     nomor.update(
         int(x)
         for (x,) in db.query(RiwayatStatusOrder.nomor_order).filter(
@@ -182,7 +181,6 @@ def cek_waktu_pembayaran_dan_wib(db: Session) -> HasilCek:
     ]
     baris = db.query(Penjualan.id, Penjualan.nomor_order, Penjualan.jenis, Penjualan.waktu, Penjualan.tanggal_wib).all()
     tanggal_salah = [int(p.id) for p in baris if p.tanggal_wib != waktu.tanggal_wib(p.waktu)]
-    # Pada baris penjualan (bukan pembatalan), waktu kejadian harus sama dengan waktu verifikasi pembayaran.
     jual = {int(p.nomor_order): p.waktu for p in baris if p.jenis == "penjualan"}
     dibayar = {
         int(o.id): o.dibayar_pada for o in db.query(Order.id, Order.dibayar_pada).filter(Order.status_pembayaran == "dikonfirmasi").all()
@@ -240,8 +238,6 @@ def cek_stok_dan_mutasi(db: Session) -> HasilCek:
         ident for ident, stok in varian_aktif.items()
         if ident not in terbaru or terbaru[ident][1] != stok
     ]
-    # Varian yang sudah dihapus tetap punya jejak. Mutasi terakhirnya harus menyatakan varian_dihapus dan saldo nol;
-    # kalau tidak, penghapusan dapat menyembunyikan saldo stok yang belum pernah dikembalikan.
     saldo_varian_terhapus = [
         ident for ident, (jenis, stok) in terbaru.items()
         if ident not in varian_aktif and (jenis != "varian_dihapus" or stok != 0)
@@ -275,9 +271,6 @@ def cek_snapshot_dan_trigger(db: Session) -> HasilCek:
         if hari_terakhir is None:
             jika_dilewati.append("Pemeriksaan celah snapshot dilewati karena belum ada hari yang ditutup.")
         else:
-            # Snapshot menyimpan satu baris per varian, bukan satu baris penanda per tanggal. Katalog yang benar-benar
-            # kosong pada suatu hari memang tidak menghasilkan baris. Bentuk interval dari snapshot lama, saldo_awal
-            # P13, mutasi varian_dihapus, dan varian yang masih aktif supaya hari katalog-kosong tidak dianggap hilang.
             foto = db.query(SnapshotStok.tanggal_wib, SnapshotStok.produk_varian_id).all()
             foto_per_hari: dict[date, set[int]] = defaultdict(set)
             pertama_foto: dict[int, date] = {}
@@ -312,14 +305,10 @@ def cek_snapshot_dan_trigger(db: Session) -> HasilCek:
                     continue
                 mulai[ident] = tanggal_mulai
                 if ident in hapus_mutasi:
-                    # Foto hari D diambil sesudah hari D berakhir; jika varian dihapus pada tanggal WIB D, foto D
-                    # tidak semestinya memuatnya.
                     tanggal_akhir = hapus_mutasi[ident] - timedelta(days=1)
                 elif ident in aktif:
                     tanggal_akhir = hari_terakhir
                 else:
-                    # Varian yang dihapus sebelum P13 tidak punya mutasi penghapusan; baris snapshot terakhir adalah
-                    # bukti terakhir bahwa varian itu masih ada. Jangan mengarang umur aktif setelah tanggal tersebut.
                     tanggal_akhir = terakhir_foto.get(ident, tanggal_mulai - timedelta(days=1))
                 akhir[ident] = min(tanggal_akhir, hari_terakhir)
 
@@ -354,7 +343,6 @@ def cek_snapshot_dan_trigger(db: Session) -> HasilCek:
                     masalah.append(f"Snapshot stok tidak cocok dengan varian yang ada pada {len(celah)} tanggal: {tampilan}.")
 
             if min_hari is None and not semua_id:
-                # Belum pernah ada varian/snapshot dan katalog masih kosong: keadaan awal yang sah.
                 jika_dilewati.append("Belum ada varian dan belum ada foto snapshot; pemeriksaan celah belum memiliki riwayat.")
             if max_hari is not None and max_hari > hari_terakhir:
                 masalah.append(f"Snapshot terakhir {max_hari.isoformat()} lebih maju dari penanda tutup hari {hari_terakhir.isoformat()}.")

@@ -88,7 +88,7 @@ def laporan_lama():
 
 
 def test_laporan_penjualan_tanpa_pembatalan_sama_dengan_laporan_lama(klien, varian, admin, monkeypatch):
-    bekukan(monkeypatch, 2026, 11, 15, 3)  # 10.00 WIB, 15 Nov: semua pesanan di bulan yang sama dengan bulan-ini
+    bekukan(monkeypatch, 2026, 11, 15, 3)
     merah = produk_tambahan("Merah", "Beras Merah", harga=20000)
     original_5kg = varian_baru(varian["produk_id"], 5.0, 150000)
     pesanan_terverifikasi(klien, admin, varian["id"], 3, ongkir=15000)
@@ -96,7 +96,6 @@ def test_laporan_penjualan_tanpa_pembatalan_sama_dengan_laporan_lama(klien, vari
     setujui_alamat(klien, admin, o2["id"], 8000)
     assert bayar(klien, admin, o2["id"]).status_code == 200
     pesanan_terverifikasi(klien, admin, original_5kg, 1, ongkir=0)
-    # Pesanan yang TIDAK boleh terhitung: alamat saja, pembayaran ditolak, belum disentuh.
     belum_bayar = pesan(klien, varian["id"], 4)
     setujui_alamat(klien, admin, belum_bayar["id"], 5000)
     ditolak = pesan(klien, merah, 5)
@@ -118,18 +117,18 @@ def test_laporan_penjualan_mengikuti_buku_setelah_pembatalan(klien, varian, admi
     pesanan_terverifikasi(klien, admin, varian["id"], 2, ongkir=10000)
     okt_sebelum, okt_varian_sebelum = bulan(klien, admin, 2026, 10)
 
-    bekukan(monkeypatch, 2026, 11, 2, 18, 30)  # 3 Nov 01.30 WIB
+    bekukan(monkeypatch, 2026, 11, 2, 18, 30)
     assert batalkan(klien, admin, o1["id"]).status_code == 200
 
     okt, okt_varian = bulan(klien, admin, 2026, 10)
-    assert (tanpa_waktu(okt), okt_varian) == (tanpa_waktu(okt_sebelum), okt_varian_sebelum)  # bulan penjualan asal tidak berubah sedikit pun
-    assert okt_sebelum["berjalan"] is True and okt["berjalan"] is False  # hanya labelnya yang berganti: Oktober kini sudah selesai
+    assert (tanpa_waktu(okt), okt_varian) == (tanpa_waktu(okt_sebelum), okt_varian_sebelum)
+    assert okt_sebelum["berjalan"] is True and okt["berjalan"] is False
     assert okt["penjualan"] == 5 * 35000 == 175000 and okt["pembatalan"] == 0 and okt["bersih"] == 175000
     assert (okt["ongkir"], okt["total_diterima"]) == (25000, 200000)
     assert (okt["pesanan_terjual"], okt["pesanan_dibatalkan"], okt["pcs_bersih"]) == (2, 0, 5)
     assert okt["rata_rata_per_pesanan"] == 87500
 
-    nov, nov_varian = bulan(klien, admin, 2026, 11)  # koreksi jatuh di bulan pembatalan
+    nov, nov_varian = bulan(klien, admin, 2026, 11)
     assert (nov["penjualan"], nov["pembatalan"], nov["bersih"]) == (0, -105000, -105000)
     assert (nov["ongkir"], nov["total_diterima"]) == (-15000, -120000)
     assert (nov["pesanan_terjual"], nov["pesanan_dibatalkan"], nov["pcs_bersih"]) == (0, 1, -3)
@@ -137,8 +136,8 @@ def test_laporan_penjualan_mengikuti_buku_setelah_pembatalan(klien, varian, admi
     (baris,) = nov_varian
     assert (baris["terjual_pcs"], baris["pembatalan_pcs"], baris["terjual_bersih_pcs"]) == (0, -3, -3)
     assert (baris["penjualan"], baris["pembatalan"], baris["penjualan_bersih"]) == (0, -105000, -105000)
-    assert baris["kontribusi_persen"] is None  # total penjualan bersih <= 0: tidak ada dasar persentase
-    assert (baris["total_terjual"], baris["total_pendapatan"]) == (-3, -105000)  # field lama = angka bersih dari buku
+    assert baris["kontribusi_persen"] is None
+    assert (baris["total_terjual"], baris["total_pendapatan"]) == (-3, -105000)
 
     (gabungan,) = per_varian(klien, admin, dari="2026-10-01", sampai="2026-11-30")
     assert (gabungan["terjual_pcs"], gabungan["pembatalan_pcs"], gabungan["terjual_bersih_pcs"]) == (5, -3, 2)
@@ -152,7 +151,7 @@ def test_angka_laporan_tidak_membaca_tabel_orders(klien, varian, admin, monkeypa
     bekukan(monkeypatch, 2026, 11, 10, 3)
     pesanan_terverifikasi(klien, admin, varian["id"], 3, ongkir=15000)
     sebelum = (ringkasan(klien, admin), per_varian(klien, admin))
-    with SessionLocal() as db:  # rusak-rusakan tabel pesanan lewat SQL mentah: buku tidak ikut berubah
+    with SessionLocal() as db:
         db.execute(text("UPDATE order_items SET jumlah = 99, harga_saat_itu = 1"))
         db.execute(text("UPDATE orders SET total = 7, ongkir = 999, status_pembayaran = 'menunggu', status_konfirmasi = 'ditolak'"))
         db.commit()
@@ -161,9 +160,9 @@ def test_angka_laporan_tidak_membaca_tabel_orders(klien, varian, admin, monkeypa
 
 
 def test_batas_bulan_31_okt_2359_wib_masuk_oktober_dan_1_nov_0000_wib_masuk_november(klien, varian, admin, monkeypatch):
-    bekukan(monkeypatch, 2026, 10, 31, 16, 59, 59)  # 23.59.59 WIB, 31 Okt
+    bekukan(monkeypatch, 2026, 10, 31, 16, 59, 59)
     pesanan_terverifikasi(klien, admin, varian["id"], 1, ongkir=0)
-    bekukan(monkeypatch, 2026, 10, 31, 17, 0, 0)  # 00.00.00 WIB, 1 Nov
+    bekukan(monkeypatch, 2026, 10, 31, 17, 0, 0)
     pesanan_terverifikasi(klien, admin, varian["id"], 2, ongkir=0)
     assert [b["tanggal_wib"] for b in buku()] == [date(2026, 10, 31), date(2026, 11, 1)]
 
@@ -181,9 +180,9 @@ def test_batas_bulan_31_okt_2359_wib_masuk_oktober_dan_1_nov_0000_wib_masuk_nove
 @pytest.mark.parametrize(
     "dari, sampai, penjualan, pesanan",
     [
-        ("2026-11-01", "2026-11-01", 35000, 1),  # satu hari, ujung awal inklusif
-        ("2026-11-30", "2026-11-30", 35000, 1),  # satu hari, ujung akhir inklusif
-        ("2026-11-01", "2026-11-15", 70000, 2),  # kedua ujung inklusif
+        ("2026-11-01", "2026-11-01", 35000, 1),
+        ("2026-11-30", "2026-11-30", 35000, 1),
+        ("2026-11-01", "2026-11-15", 70000, 2),
         ("2026-11-15", "2026-11-30", 70000, 2),
         ("2026-11-02", "2026-11-14", 0, 0),
         ("2026-10-01", "2026-12-31", 105000, 3),
@@ -191,7 +190,7 @@ def test_batas_bulan_31_okt_2359_wib_masuk_oktober_dan_1_nov_0000_wib_masuk_nove
 )
 def test_filter_periode_inklusif_dan_dari_setelah_sampai_422(klien, varian, admin, monkeypatch, dari, sampai, penjualan, pesanan):
     for hari in (1, 15, 30):
-        bekukan(monkeypatch, 2026, 11, hari, 3)  # 10.00 WIB
+        bekukan(monkeypatch, 2026, 11, hari, 3)
         pesanan_terverifikasi(klien, admin, varian["id"], 1, ongkir=0)
 
     r = ringkasan(klien, admin, dari=dari, sampai=sampai)
@@ -208,13 +207,13 @@ def test_filter_periode_inklusif_dan_dari_setelah_sampai_422(klien, varian, admi
     "param",
     [
         dict(dari="2026-11-30", sampai="2026-11-01"),
-        dict(dari="2026-01-01", sampai="2027-01-02"),  # 367 hari (maksimum 366)
+        dict(dari="2026-01-01", sampai="2027-01-02"),
         dict(dari="2026-11-01"),
         dict(sampai="2026-11-01"),
         dict(periode="bulan-ini", dari="2026-11-01", sampai="2026-11-05"),
         dict(periode="kemarin"),
         dict(dari="bukan-tanggal", sampai="2026-11-01"),
-        dict(dari="1999-12-31", sampai="2000-01-02"),  # di luar 2000-2100
+        dict(dari="1999-12-31", sampai="2000-01-02"),
         dict(dari="2100-12-30", sampai="2101-01-01"),
     ],
 )
@@ -225,7 +224,7 @@ def test_rentang_tidak_sah_ditolak_422(klien, admin, jalur, param):
 
 def test_rentang_maksimum_366_hari_diterima_dan_tanpa_parameter_memakai_bulan_ini(klien, varian, admin, monkeypatch):
     bekukan(monkeypatch, 2026, 11, 21, 3)
-    assert ringkasan(klien, admin, dari="2026-01-01", sampai="2027-01-01")["sampai"] == "2027-01-01"  # tepat 366 hari
+    assert ringkasan(klien, admin, dari="2026-01-01", sampai="2027-01-01")["sampai"] == "2027-01-01"
     assert ringkasan(klien, admin, dari="2024-02-29", sampai="2024-02-29")["dari"] == "2024-02-29"
     r = ringkasan(klien, admin)
     assert (r["periode"], r["dari"], r["sampai"]) == ("bulan-ini", "2026-11-01", "2026-11-21")
@@ -236,24 +235,23 @@ def test_rentang_maksimum_366_hari_diterima_dan_tanpa_parameter_memakai_bulan_in
 @pytest.mark.parametrize(
     "utc, hari_ini, diperbarui",
     [
-        ((2026, 11, 20, 16, 59, 59), "2026-11-20", "2026-11-20T23:59:59+07:00"),  # 23.59.59 WIB masih 20 Nov
-        ((2026, 11, 20, 17, 0, 0), "2026-11-21", "2026-11-21T00:00:00+07:00"),  # 00.00.00 WIB sudah 21 Nov
-        ((2026, 11, 20, 23, 0, 0), "2026-11-21", "2026-11-21T06:00:00+07:00"),  # 06.00 WIB masih 21 Nov
+        ((2026, 11, 20, 16, 59, 59), "2026-11-20", "2026-11-20T23:59:59+07:00"),
+        ((2026, 11, 20, 17, 0, 0), "2026-11-21", "2026-11-21T00:00:00+07:00"),
+        ((2026, 11, 20, 23, 0, 0), "2026-11-21", "2026-11-21T06:00:00+07:00"),
     ],
 )
 def test_preset_periode_dihitung_server_dalam_wib_melewati_tengah_malam(klien, varian, admin, monkeypatch, utc, hari_ini, diperbarui):
     bekukan(monkeypatch, *utc)
     pesanan_terverifikasi(klien, admin, varian["id"], 2, ongkir=0)
-    # Klien tidak mengirim tanggal apa pun: "hari ini" murni keputusan server.
     r = ringkasan(klien, admin, periode="hari-ini")
     assert (r["periode"], r["dari"], r["sampai"], r["berjalan"]) == ("hari-ini", hari_ini, hari_ini, True)
-    assert r["penjualan"] == 70000 and r["pesanan_terjual"] == 1  # penjualan tadi tepat jatuh di "hari ini"
+    assert r["penjualan"] == 70000 and r["pesanan_terjual"] == 1
     assert r["diperbarui_pada"] == diperbarui
     assert per_varian(klien, admin, periode="hari-ini")[0]["terjual_pcs"] == 2
 
 
 def test_semua_preset_pada_dini_hari_wib_lintas_bulan_dan_lintas_tahun(klien, varian, admin, monkeypatch):
-    bekukan(monkeypatch, 2026, 11, 30, 17, 30)  # 1 Des 2026 00.30 WIB (di UTC masih 30 Nov)
+    bekukan(monkeypatch, 2026, 11, 30, 17, 30)
     harapan = {
         "hari-ini": ("2026-12-01", "2026-12-01", True),
         "7-hari": ("2026-11-25", "2026-12-01", True),
@@ -266,7 +264,7 @@ def test_semua_preset_pada_dini_hari_wib_lintas_bulan_dan_lintas_tahun(klien, va
         assert (r["periode"], r["dari"], r["sampai"], r["berjalan"]) == (nama, dari, sampai, berjalan), nama
     assert ringkasan(klien, admin)["periode"] == "bulan-ini"
 
-    bekukan(monkeypatch, 2026, 12, 31, 17, 0)  # 1 Jan 2027 00.00 WIB
+    bekukan(monkeypatch, 2026, 12, 31, 17, 0)
     assert [ringkasan(klien, admin, periode=p)["dari"] for p in ("hari-ini", "bulan-ini", "bulan-lalu", "tahun-ini")] == [
         "2027-01-01", "2027-01-01", "2026-12-01", "2027-01-01",
     ]
@@ -280,7 +278,7 @@ def test_ongkir_dan_total_diterima_terpisah_dan_ambil_sendiri_nol(klien, varian,
     ambil = pesan(klien, varian["id"], 1, metode="ambil")
     setujui_alamat(klien, admin, ambil["id"])
     assert bayar(klien, admin, ambil["id"]).status_code == 200
-    campur = pesan_banyak(klien, [(varian["id"], 1), (merah, 1)])  # DUA item: ongkir tidak boleh terhitung dua kali
+    campur = pesan_banyak(klien, [(varian["id"], 1), (merah, 1)])
     setujui_alamat(klien, admin, campur["id"], 8000)
     assert bayar(klien, admin, campur["id"]).status_code == 200
 
@@ -288,14 +286,14 @@ def test_ongkir_dan_total_diterima_terpisah_dan_ambil_sendiri_nol(klien, varian,
     assert r["penjualan"] == 105000 + 35000 + 55000 == 195000
     assert (r["ongkir"], r["bersih"], r["total_diterima"]) == (23000, 195000, 218000)
     assert r["pesanan_terjual"] == 3 and r["rata_rata_per_pesanan"] == 65000
-    assert {b["nomor_order"]: b["ongkir"] for b in buku()} == {kirim["id"]: 15000, ambil["id"]: 0, campur["id"]: 8000}  # ambil sendiri: 0
-    assert sum(b["penjualan_bersih"] for b in per_varian(klien, admin)) == 195000  # laporan per varian juga tanpa ongkir
+    assert {b["nomor_order"]: b["ongkir"] for b in buku()} == {kirim["id"]: 15000, ambil["id"]: 0, campur["id"]: 8000}
+    assert sum(b["penjualan_bersih"] for b in per_varian(klien, admin)) == 195000
 
-    bekukan(monkeypatch, 2026, 11, 11, 3)  # pembatalan membawa ongkirnya sebagai angka negatif
+    bekukan(monkeypatch, 2026, 11, 11, 3)
     assert batalkan(klien, admin, kirim["id"]).status_code == 200
     r = ringkasan(klien, admin, periode="bulan-ini")
     assert (r["penjualan"], r["pembatalan"], r["bersih"]) == (195000, -105000, 90000)
-    assert (r["ongkir"], r["total_diterima"]) == (8000, 98000)  # 15.000 + 0 + 8.000 - 15.000
+    assert (r["ongkir"], r["total_diterima"]) == (8000, 98000)
     assert (r["pesanan_terjual"], r["pesanan_dibatalkan"]) == (3, 1)
 
 
@@ -308,36 +306,35 @@ def test_varian_diganti_nama_tetap_satu_baris_dengan_nama_terbaru(klien, varian,
     bekukan(monkeypatch, 2026, 11, 10, 3)
     o2 = pesanan_terverifikasi(klien, admin, varian["id"], 1, ongkir=0)
     assert {i["nama_produk"] for b in buku() for i in b["items"]} == {"Original", "Original Premium"}
-    with SessionLocal() as db:  # diganti lagi SESUDAH penjualan terakhir: nama di tabel (terbaru) berbeda dari salinan terakhir di buku
+    with SessionLocal() as db:
         db.get(Produk, varian["produk_id"]).nama = "Beras Original 2026"
         db.commit()
 
-    (baris,) = per_varian(klien, admin, periode="bulan-ini")  # tetap SATU baris (dikelompokkan menurut id varian, bukan nama)
+    (baris,) = per_varian(klien, admin, periode="bulan-ini")
     assert baris["produk_varian_id"] == varian["id"] and baris["nama_produk"] == "Beras Original 2026"
     assert (baris["terjual_pcs"], baris["penjualan"]) == (3, 105000)
 
-    # Varian dihapus (setelah penjualannya dibatalkan dan pesanannya dihapus): nama dari salinan TERAKHIR di buku.
     bekukan(monkeypatch, 2026, 11, 12, 3)
     for o in (o1, o2):
         assert batalkan(klien, admin, o["id"]).status_code == 200
         assert klien.delete(f"/order/{o['id']}", headers=admin).status_code == 200
     assert klien.delete(f"/produk-varian/{varian['id']}", headers=admin).status_code == 200
     (baris,) = per_varian(klien, admin, periode="bulan-ini")
-    assert (baris["nama_produk"], baris["berat"]) == ("Original Premium", 1.0)  # salinan terakhir di buku, bukan "Original" (salinan pertama)
+    assert (baris["nama_produk"], baris["berat"]) == ("Original Premium", 1.0)
     assert (baris["terjual_pcs"], baris["pembatalan_pcs"], baris["terjual_bersih_pcs"]) == (3, -3, 0)
 
 
 def test_data_isi_ulang_menandai_bulan_sebagai_perkiraan(klien, varian, admin, monkeypatch):
     item = lambda jumlah: [(varian["id"], "Original", 1.0, 35000, jumlah)]  # noqa: E731
-    sisipkan(101, "penjualan", date(2026, 9, 10), item(2), catatan="isi ulang")  # hasil isi ulang migrasi tahap 1
+    sisipkan(101, "penjualan", date(2026, 9, 10), item(2), catatan="isi ulang")
     sisipkan(102, "penjualan", date(2026, 10, 5), item(3))
 
     assert bulan(klien, admin, 2026, 9)[0]["perkiraan"] is True
     assert bulan(klien, admin, 2026, 10)[0]["perkiraan"] is False
     assert ringkasan(klien, admin, dari="2026-09-01", sampai="2026-10-31")["perkiraan"] is True
-    assert ringkasan(klien, admin, dari="2026-09-11", sampai="2026-09-30")["perkiraan"] is False  # rentang di luar tanggal baris itu
+    assert ringkasan(klien, admin, dari="2026-09-11", sampai="2026-09-30")["perkiraan"] is False
 
-    bekukan(monkeypatch, 2026, 10, 20, 3)  # bulan-ini (Okt, pasti) dibanding 1-20 Sep (memuat isi ulang)
+    bekukan(monkeypatch, 2026, 10, 20, 3)
     r = ringkasan(klien, admin, periode="bulan-ini")
     assert r["perkiraan"] is False and r["pembanding"]["perkiraan"] is True
     assert (r["pembanding"]["dari"], r["pembanding"]["sampai"]) == ("2026-09-01", "2026-09-20")
@@ -346,20 +343,19 @@ def test_data_isi_ulang_menandai_bulan_sebagai_perkiraan(klien, varian, admin, m
 def test_perubahan_persen_dengan_pembanding_nol_menjadi_kosong(klien, varian, admin, monkeypatch):
     bekukan(monkeypatch, 2026, 10, 20, 3)
     item = lambda harga, jumlah: [(varian["id"], "Original", 1.0, harga, jumlah)]  # noqa: E731
-    sisipkan(1, "penjualan", date(2026, 10, 5), item(50000, 3))  # Okt 1-20: Rp150.000
+    sisipkan(1, "penjualan", date(2026, 10, 5), item(50000, 3))
 
     r = ringkasan(klien, admin, periode="bulan-ini")
-    assert (r["bandingkan"], r["pembanding"]["nilai"], r["pembanding"]["perubahan_persen"]) == ("tanggal-sama-bulan-lalu", 0, None)  # "—", bukan 0 atau tak hingga
+    assert (r["bandingkan"], r["pembanding"]["nilai"], r["pembanding"]["perubahan_persen"]) == ("tanggal-sama-bulan-lalu", 0, None)
 
-    sisipkan(2, "penjualan", date(2026, 9, 8), item(50000, 2))  # 1-20 Sep: Rp100.000 -> naik 50%
+    sisipkan(2, "penjualan", date(2026, 9, 8), item(50000, 2))
     r = ringkasan(klien, admin, periode="bulan-ini")
     assert (r["pembanding"]["nilai"], r["pembanding"]["perubahan_persen"]) == (100000, 50.0)
-    sisipkan(3, "penjualan", date(2026, 9, 25), item(50000, 4))  # 25 Sep di luar 1-20 Sep: tidak ikut pembanding
+    sisipkan(3, "penjualan", date(2026, 9, 25), item(50000, 4))
     assert ringkasan(klien, admin, periode="bulan-ini")["pembanding"]["nilai"] == 100000
 
-    # Pembanding NEGATIF (Agustus hanya berisi pembatalan) dibagi nilai mutlaknya: (150.000 - (-100.000)) / 100.000 = +250%.
-    sisipkan(4, "pembatalan", date(2026, 8, 3), item(50000, -2))  # 1-20 Agu: -Rp100.000
-    sisipkan(5, "penjualan", date(2026, 9, 15), item(50000, 1))  # 1-20 Sep menjadi Rp100.000 + Rp50.000
+    sisipkan(4, "pembatalan", date(2026, 8, 3), item(50000, -2))
+    sisipkan(5, "penjualan", date(2026, 9, 15), item(50000, 1))
     bekukan(monkeypatch, 2026, 9, 20, 3)
     r = ringkasan(klien, admin, periode="bulan-ini")
     assert (r["bersih"], r["pembanding"]["nilai"], r["pembanding"]["perubahan_persen"]) == (150000, -100000, 250.0)
@@ -368,14 +364,14 @@ def test_perubahan_persen_dengan_pembanding_nol_menjadi_kosong(klien, varian, ad
 @pytest.mark.parametrize(
     "sekarang, pembanding, harapan",
     [
-        (449, 400, 12.3),  # 12,25 persis -> naik ke 12,3 (setengah menjauhi nol; round() Python akan memberi 12,2)
-        (351, 400, -12.3),  # -12,25 -> -12,3 (menjauhi nol, simetris)
+        (449, 400, 12.3),
+        (351, 400, -12.3),
         (4, 3, 33.3),
         (3, 3, 0.0),
         (0, 5, -100.0),
         (10, 0, None),
         (0, 0, None),
-        (50000, -100000, 150.0),  # pembanding negatif: dibagi nilai mutlaknya
+        (50000, -100000, 150.0),
         (-50000, -100000, 50.0),
     ],
 )
@@ -384,12 +380,12 @@ def test_pembulatan_perubahan_persen_satu_desimal_setengah_menjauhi_nol(sekarang
 
 
 def test_pembulatan_kontribusi_persen_dan_rata_rata():
-    assert laporan_buku.kontribusi_persen(1, 16) == 6.3  # 6,25
+    assert laporan_buku.kontribusi_persen(1, 16) == 6.3
     assert laporan_buku.kontribusi_persen(1, 8) == 12.5
     assert laporan_buku.kontribusi_persen(105000, 145000) == 72.4
-    assert laporan_buku.kontribusi_persen(5, 0) is None and laporan_buku.kontribusi_persen(5, -10) is None  # total <= 0
-    assert laporan_buku.kontribusi_persen(-10, 100) == -10.0  # kontribusi varian bersih negatif tetap dilaporkan apa adanya
-    assert laporan_buku.rata_rata_bulat(45001, 2) == 22501  # 22.500,5 -> naik
+    assert laporan_buku.kontribusi_persen(5, 0) is None and laporan_buku.kontribusi_persen(5, -10) is None
+    assert laporan_buku.kontribusi_persen(-10, 100) == -10.0
+    assert laporan_buku.rata_rata_bulat(45001, 2) == 22501
     assert laporan_buku.rata_rata_bulat(100, 3) == 33
     assert laporan_buku.rata_rata_bulat(0, 0) is None
 
@@ -397,14 +393,14 @@ def test_pembulatan_kontribusi_persen_dan_rata_rata():
 def test_kontribusi_urutan_baris_dan_rata_rata_per_pesanan(klien, varian, admin, monkeypatch):
     bekukan(monkeypatch, 2026, 11, 10, 3)
     merah = produk_tambahan("Beras Merah", "Beras Merah", harga=20000)
-    pesanan_terverifikasi(klien, admin, varian["id"], 3, ongkir=0)  # Original: 105.000
-    pesanan_terverifikasi(klien, admin, merah, 2, ongkir=0)  # Beras Merah: 40.000
+    pesanan_terverifikasi(klien, admin, varian["id"], 3, ongkir=0)
+    pesanan_terverifikasi(klien, admin, merah, 2, ongkir=0)
     baris = per_varian(klien, admin)
     assert [b["nama_produk"] for b in baris] == ["Beras Merah", "Original"]
     assert [b["kontribusi_persen"] for b in baris] == [27.6, 72.4]
-    assert ringkasan(klien, admin)["rata_rata_per_pesanan"] == 72500  # 145.000 / 2
+    assert ringkasan(klien, admin)["rata_rata_per_pesanan"] == 72500
 
-    bekukan(monkeypatch, 2026, 11, 11, 3)  # hari berikutnya: belum ada pesanan
+    bekukan(monkeypatch, 2026, 11, 11, 3)
     ringkas_kosong = ringkasan(klien, admin, periode="hari-ini")
     assert ringkas_kosong["rata_rata_per_pesanan"] is None and ringkas_kosong["pesanan_terjual"] == 0
 
@@ -412,8 +408,8 @@ def test_kontribusi_urutan_baris_dan_rata_rata_per_pesanan(klien, varian, admin,
 def test_rata_rata_per_pesanan_dibulatkan_ke_rupiah_bulat(klien, varian, admin, monkeypatch):
     bekukan(monkeypatch, 2026, 11, 10, 3)
     murah = produk_tambahan("Murah", None, harga=10001)
-    pesanan_terverifikasi(klien, admin, varian["id"], 1, ongkir=0)  # 35.000
-    pesanan_terverifikasi(klien, admin, murah, 1, ongkir=0)  # 10.001 -> total 45.001 / 2 = 22.500,5
+    pesanan_terverifikasi(klien, admin, varian["id"], 1, ongkir=0)
+    pesanan_terverifikasi(klien, admin, murah, 1, ongkir=0)
     assert ringkasan(klien, admin)["rata_rata_per_pesanan"] == 22501
 
 
@@ -421,33 +417,33 @@ def test_rata_rata_per_pesanan_dibulatkan_ke_rupiah_bulat(klien, varian, admin, 
     "nama, hari_ini, dari, sampai",
     [
         ("hari-ini", date(2026, 11, 21), date(2026, 11, 21), date(2026, 11, 21)),
-        ("7-hari", date(2026, 11, 21), date(2026, 11, 15), date(2026, 11, 21)),  # hari ini + 6 hari sebelumnya = 7 hari
-        ("7-hari", date(2026, 3, 3), date(2026, 2, 25), date(2026, 3, 3)),  # lintas bulan
-        ("bulan-ini", date(2026, 11, 21), date(2026, 11, 1), date(2026, 11, 21)),  # sampai HARI INI, bukan akhir bulan
+        ("7-hari", date(2026, 11, 21), date(2026, 11, 15), date(2026, 11, 21)),
+        ("7-hari", date(2026, 3, 3), date(2026, 2, 25), date(2026, 3, 3)),
+        ("bulan-ini", date(2026, 11, 21), date(2026, 11, 1), date(2026, 11, 21)),
         ("bulan-lalu", date(2026, 11, 21), date(2026, 10, 1), date(2026, 10, 31)),
-        ("bulan-lalu", date(2027, 1, 15), date(2026, 12, 1), date(2026, 12, 31)),  # lintas tahun
-        ("bulan-lalu", date(2028, 3, 10), date(2028, 2, 1), date(2028, 2, 29)),  # kabisat
+        ("bulan-lalu", date(2027, 1, 15), date(2026, 12, 1), date(2026, 12, 31)),
+        ("bulan-lalu", date(2028, 3, 10), date(2028, 2, 1), date(2028, 2, 29)),
         ("tahun-ini", date(2026, 11, 21), date(2026, 1, 1), date(2026, 11, 21)),
     ],
 )
 def test_rentang_preset(nama, hari_ini, dari, sampai):
     r = waktu.rentang_preset(nama, hari_ini)
     assert (r.nama, r.dari, r.sampai) == (nama, dari, sampai)
-    assert r.sampai_berikutnya == sampai + timedelta(days=1)  # batas eksklusif untuk `<`
+    assert r.sampai_berikutnya == sampai + timedelta(days=1)
 
 
 @pytest.mark.parametrize(
     "nama, hari_ini, cara, dari, sampai",
     [
         ("bulan-ini", date(2026, 11, 21), "tanggal-sama-bulan-lalu", date(2026, 10, 1), date(2026, 10, 21)),
-        ("bulan-ini", date(2026, 3, 31), "tanggal-sama-bulan-lalu", date(2026, 2, 1), date(2026, 2, 28)),  # Februari lebih pendek: dipotong
+        ("bulan-ini", date(2026, 3, 31), "tanggal-sama-bulan-lalu", date(2026, 2, 1), date(2026, 2, 28)),
         ("bulan-ini", date(2026, 10, 31), "tanggal-sama-bulan-lalu", date(2026, 9, 1), date(2026, 9, 30)),
-        ("bulan-ini", date(2026, 1, 15), "tanggal-sama-bulan-lalu", date(2025, 12, 1), date(2025, 12, 15)),  # lintas tahun
+        ("bulan-ini", date(2026, 1, 15), "tanggal-sama-bulan-lalu", date(2025, 12, 1), date(2025, 12, 15)),
         ("7-hari", date(2026, 11, 21), "periode-sebelumnya", date(2026, 11, 8), date(2026, 11, 14)),
         ("hari-ini", date(2026, 11, 21), "periode-sebelumnya", date(2026, 11, 20), date(2026, 11, 20)),
         ("bulan-lalu", date(2026, 11, 21), "bulan-sebelumnya", date(2026, 9, 1), date(2026, 9, 30)),
         ("tahun-ini", date(2026, 11, 21), "tanggal-sama-tahun-lalu", date(2025, 1, 1), date(2025, 11, 21)),
-        ("tahun-ini", date(2028, 2, 29), "tanggal-sama-tahun-lalu", date(2027, 1, 1), date(2027, 2, 28)),  # 29 Feb -> 28 Feb
+        ("tahun-ini", date(2028, 2, 29), "tanggal-sama-tahun-lalu", date(2027, 1, 1), date(2027, 2, 28)),
     ],
 )
 def test_rentang_pembanding_preset(nama, hari_ini, cara, dari, sampai):
@@ -456,12 +452,12 @@ def test_rentang_pembanding_preset(nama, hari_ini, cara, dari, sampai):
 
 
 def test_rentang_pembanding_kustom_sama_panjang_tepat_sebelumnya():
-    r = waktu.rentang_kustom(date(2026, 11, 10), date(2026, 11, 19))  # 10 hari
+    r = waktu.rentang_kustom(date(2026, 11, 10), date(2026, 11, 19))
     cara, banding = waktu.rentang_pembanding(r)
     assert (cara, banding.dari, banding.sampai) == ("periode-sebelumnya", date(2026, 10, 31), date(2026, 11, 9))
     assert banding.jumlah_hari == r.jumlah_hari == 10
-    r = waktu.rentang_kustom(date(2026, 11, 1), date(2026, 11, 30))  # kustom yang kebetulan satu bulan penuh: tetap mengikuti aturan kustom
-    assert waktu.rentang_pembanding(r)[1].dari == date(2026, 10, 2)  # 30 hari: 2 Okt - 31 Okt
+    r = waktu.rentang_kustom(date(2026, 11, 1), date(2026, 11, 30))
+    assert waktu.rentang_pembanding(r)[1].dari == date(2026, 10, 2)
     with pytest.raises(ValueError):
         waktu.rentang_kustom(date(2026, 11, 2), date(2026, 11, 1))
     with pytest.raises(ValueError):
@@ -499,11 +495,11 @@ def test_laporan_tidak_memuat_data_pribadi_pembeli_dan_kuncinya_sesuai_kontrak(k
         "/laporan/stok-rendah",
         "/laporan/penjualan?periode=7-hari",
         "/laporan/ringkasan?dari=2026-11-01&sampai=2026-11-30",
-        "/laporan/ringkasan?dari=2026-11-30&sampai=2026-11-01",  # parameter salah pun: login diperiksa lebih dulu (401, bukan 422)
+        "/laporan/ringkasan?dari=2026-11-30&sampai=2026-11-01",
         "/laporan/penjualan?periode=ngawur",
     ],
 )
 def test_semua_endpoint_laporan_wajib_login_401(klien, admin, jalur):
     assert klien.get(jalur).status_code == 401
     assert klien.get(jalur, headers={"Authorization": "Bearer token-palsu"}).status_code == 401
-    assert klien.get(jalur, headers=admin).status_code in (200, 422)  # sanity: dengan login, jalurnya ada
+    assert klien.get(jalur, headers=admin).status_code in (200, 422)

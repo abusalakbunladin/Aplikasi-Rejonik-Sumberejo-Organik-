@@ -45,12 +45,12 @@ def test_ringkasan_kosong_semua_tahap_nol(klien, header_admin):
 
 def test_ringkasan_menghitung_setiap_tahap_dari_dua_kolom_status(klien, header_admin):
     _buat_pesanan([
-        ("menunggu", "menunggu"), ("menunggu", "menunggu"), ("menunggu", "menunggu"),  # menunggu_alamat x3
-        ("dikonfirmasi", "menunggu"), ("dikonfirmasi", "menunggu"),                      # menunggu_pembayaran x2
-        ("dikonfirmasi", "dikonfirmasi"),                                                # dikonfirmasi x1
-        ("ditolak", "ditolak"), ("dikonfirmasi", "ditolak"),                             # ditolak x2 (alamat / pembayaran)
-        ("dibatalkan", "menunggu"),                                                      # dibatalkan x1
-        ("kedaluwarsa", "menunggu"), ("kedaluwarsa", "menunggu"),                        # kedaluwarsa x2
+        ("menunggu", "menunggu"), ("menunggu", "menunggu"), ("menunggu", "menunggu"),
+        ("dikonfirmasi", "menunggu"), ("dikonfirmasi", "menunggu"),
+        ("dikonfirmasi", "dikonfirmasi"),
+        ("ditolak", "ditolak"), ("dikonfirmasi", "ditolak"),
+        ("dibatalkan", "menunggu"),
+        ("kedaluwarsa", "menunggu"), ("kedaluwarsa", "menunggu"),
     ])
     r = klien.get("/order/ringkasan", headers=header_admin)
     assert r.status_code == 200, r.text
@@ -88,6 +88,5 @@ def test_ringkasan_tidak_bentrok_dengan_rute_lain_dan_tidak_di_cache(klien, head
     r = klien.get("/order/ringkasan", headers=header_admin)
     assert r.status_code == 200
     assert r.headers.get("cache-control") == "no-store"
-    # Rute lama tetap bekerja seperti sebelumnya.
     assert klien.get("/order", headers=header_admin).status_code == 200
     assert klien.get("/order/perlu-diingatkan", headers=header_admin).status_code == 200

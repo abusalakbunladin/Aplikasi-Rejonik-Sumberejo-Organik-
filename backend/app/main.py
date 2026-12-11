@@ -24,9 +24,6 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Jangan layani endpoint dengan skema lama: model ORM akan menghasilkan 500 berulang (mis. kolom
-    # orders.status_pembayaran belum ada). Migrasi tetap dijalankan lewat manage.py agar database lama
-    # dicadangkan lebih dulu; pemeriksaan ini hanya memberi pesan yang tegas dan menghentikan startup.
     from app.bootstrap import kolom_yang_kurang
 
     kurang = await asyncio.to_thread(kolom_yang_kurang)
@@ -67,7 +64,6 @@ async def validation_error_handler(request: Request, exc: RequestValidationError
     return JSONResponse(status_code=422, content={"detail": errors})
 
 
-# Berkas SVG hanya aman dimuat lewat <img>; bila dibuka langsung, skrip di dalamnya tidak boleh jalan.
 _CSP_GAMBAR = "default-src 'none'; style-src 'unsafe-inline'; sandbox"
 
 
@@ -76,7 +72,6 @@ async def tambah_header(request: Request, call_next):
     response = await call_next(request)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
-    # Kebijakan asal perujuk tetap ketat tanpa perlu mengirim identitas situs ke penyedia verifikasi eksternal.
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
 
@@ -85,7 +80,6 @@ async def tambah_header(request: Request, call_next):
         response.headers.setdefault("Cache-Control", "public, max-age=604800")
         response.headers.setdefault("Content-Security-Policy", _CSP_GAMBAR)
     elif path.startswith("/api/"):
-        # Jawaban API (konten, stok, pesanan) harus selalu segar setelah admin mengubah sesuatu.
         response.headers.setdefault("Cache-Control", "no-store")
     return response
 
@@ -99,10 +93,10 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
-    expose_headers=["X-Total-Count"],  # jumlah total hasil di GET /api/order; tanpa ini browser lintas origin tidak bisa membacanya
+    expose_headers=["X-Total-Count"],
 )
 app.add_middleware(GZipMiddleware, minimum_size=1024)
-app.add_middleware(AlamatApiLama)  # paling luar: alamat API lama (tanpa /api) ditulis ulang sebelum yang lain berjalan
+app.add_middleware(AlamatApiLama)
 
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -127,11 +121,9 @@ async def _tolak_akses_file_dokumen_melalui_uploads(nama_file: str):
     raise HTTPException(status_code=404, detail="Dokumen tidak tersedia melalui jalur unggah gambar")
 
 
-# Harus didaftarkan sebelum StaticFiles: dokumen hanya boleh diunduh melalui /api/dokumen/{id}/unduh.
 app.add_api_route("/api/uploads/dokumen", _tolak_akses_dokumen_melalui_uploads, methods=["GET", "HEAD"], include_in_schema=False)
 app.add_api_route("/api/uploads/dokumen/{nama_file:path}", _tolak_akses_file_dokumen_melalui_uploads, methods=["GET", "HEAD"], include_in_schema=False)
 app.mount("/api/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
-
 
 
 def _alihkan(tujuan: str):
@@ -140,10 +132,8 @@ def _alihkan(tujuan: str):
     return handler
 
 
-# Dokumentasi API pindah ke /api/docs. Alamat lamanya diarahkan ke sana (hanya bila dokumentasi memang aktif).
 if not _produksi and api_lama.aktif():
     for _lama, _baru in (("/docs", "/api/docs"), ("/redoc", "/api/redoc"), ("/openapi.json", "/api/openapi.json")):
         app.add_api_route(_lama, _alihkan(_baru), methods=["GET"], include_in_schema=False)
 
-# Harus paling akhir: menangkap semua alamat lain dan menyerahkannya ke React Router.
 pasang_frontend(app)

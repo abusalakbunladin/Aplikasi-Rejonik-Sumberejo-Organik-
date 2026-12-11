@@ -34,7 +34,6 @@ logger = logging.getLogger(__name__)
 TOLERANSI = 1e-6
 RENDEMEN_MIN = 0.45
 RENDEMEN_MAX = 0.80
-# Selisih pembulatan float pada pembagian (mis. 1.12 / 1.4 = 0.8000000000000002): batas 45% dan 80% bersifat inklusif.
 TOLERANSI_RENDEMEN = 1e-9
 
 
@@ -120,8 +119,6 @@ def delete_penerimaan(
     """Admin: hapus satu catatan penerimaan bahan baku beserta catatan penggilingannya. Ditolak bila hasil gilingnya
     sudah (sebagian) dikemas, sebab beras yang sudah masuk kemasan tidak boleh kehilangan asal-usulnya: hapus dulu
     data pengemasannya. Stok kemasan tidak berubah di sini (stok hanya berubah lewat pengemasan, order, dan penyesuaian)."""
-    # Semua kunci diambil sebelum pembacaan biasa pertama (snapshot MySQL baru terbentuk di sana), urutannya penerimaan
-    # lalu produk, sama dengan jalur penggilingan. Pengemasan yang sedang berjalan menunggu di kunci produk.
     penerimaan = db.query(PenerimaanBahanBaku).filter(PenerimaanBahanBaku.id == penerimaan_id).with_for_update().first()
     if not penerimaan:
         raise HTTPException(status_code=404, detail="Penerimaan tidak ditemukan")
@@ -226,8 +223,6 @@ def delete_penggilingan(
     """Admin: hapus satu catatan penggilingan. Bahan baku yang digiling kembali menjadi belum digiling di
     penerimaannya, dan hasil giling produk berkurang. Ditolak bila hasil itu sudah (sebagian) dikemas: hapus dulu
     data pengemasannya."""
-    # Id penerimaan dibaca dulu di luar kunci, lalu rollback membuang snapshot transaksi (MySQL REPEATABLE READ) supaya
-    # hitungan sisa di bawah membaca data terbaru. Urutan kunci: penerimaan, produk, baru baris penggilingan.
     penerimaan_id = db.query(Penggilingan.penerimaan_id).filter(Penggilingan.id == penggilingan_id).scalar()
     db.rollback()
     if penerimaan_id is None:
@@ -336,7 +331,7 @@ def create_pengemasan(
 
     kemasan = Pengemasan(produk_varian_id=data.produk_varian_id, jumlah_pcs=data.jumlah_pcs)
     db.add(kemasan)
-    db.flush()  # id pengemasan menjadi rujukan mutasi stok
+    db.flush()
     mutasi_stok.ubah_stok(
         db, varian.id, int(data.jumlah_pcs), "pengemasan",
         rujukan_jenis="pengemasan", rujukan_id=kemasan.id, oleh=current_user,
@@ -361,7 +356,6 @@ def _analisis_pengemasan_terpilih(db: Session, ids: list[int]):
 
 def _hapus_pengemasan_massal(db: Session, ids: list[int], paksa_selisih_stok: bool, current_user: str):
     ids = sorted(set(ids))
-    # Baca relasi awal, lalu buang snapshot MySQL sebelum mengunci varian agar hitungan yang dipakai terbaru.
     awal = db.query(Pengemasan.id, Pengemasan.produk_varian_id).filter(Pengemasan.id.in_(ids)).all()
     db.rollback()
     if len(awal) != len(ids):
@@ -375,8 +369,6 @@ def _hapus_pengemasan_massal(db: Session, ids: list[int], paksa_selisih_stok: bo
     if len(varian_map) != len(varian_ids):
         raise HTTPException(status_code=404, detail="Varian untuk sebagian catatan pengemasan tidak ditemukan")
 
-    # Pcs di pesanan MENUNGGU sudah ditahan dari stok tersedia. Jika stok tidak cukup, admin harus menyelesaikan
-    # pesanan itu dahulu; mode selisih tidak boleh mengambil stok yang sedang ditahan.
     pending = dict(
         db.query(OrderItem.produk_varian_id, func.coalesce(func.sum(OrderItem.jumlah), 0))
         .join(Order, Order.id == OrderItem.order_id)

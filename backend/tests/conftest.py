@@ -15,7 +15,6 @@ from types import SimpleNamespace
 import pytest
 from sqlalchemy.engine import make_url
 
-# backend/.env sungguhan (kunci rahasia dan konfigurasi lokal) tidak boleh memengaruhi tes.
 os.environ["REJONIK_TANPA_DOTENV"] = "1"
 
 PETUNJUK_DATABASE_UJI = (
@@ -60,7 +59,6 @@ os.environ["CAPTCHA_AKTIF"] = "false"
 os.environ["APP_ENV"] = "development"
 for nama in ("MEDIA_BASE_URL", "ORDER_KEDALUWARSA_JAM", "ORDER_KEDALUWARSA_PEMBAYARAN_JAM", "ORDER_PENGINGAT_PEMBAYARAN_JAM", "RATE_LIMIT_ORDER_MAKS", "RATE_LIMIT_LOGIN_MAKS", "RATE_LIMIT_LACAK_MAKS", "RATE_LIMIT_CEK_MAKS", "RATE_LIMIT_KONTAK_MAKS", "RATE_LIMIT_CAPTCHA_MAKS", "CAPTCHA_BERLAKU_DETIK", "CAPTCHA_MIN_DETIK", "FRONTEND_DIST", "ISI_AWAL", "API_LAMA_AKTIF", "COOKIE_SECURE", "COOKIE_SAMESITE", "CADANGAN_DIR", "RETENSI_BULAN", "RETENSI_KEPUTUSAN_PEMILIK", "RETENSI_KONSULTAN_TERVERIFIKASI", "RETENSI_KONSULTAN_REFERENSI"):
     os.environ.pop(nama, None)
-# Tes seed memakai produk contoh seperti dulu. Perilaku bawaan (mati) diuji di test_perbaikan_lanjutan.py.
 os.environ["ISI_PRODUK_CONTOH"] = "true"
 
 from fastapi.testclient import TestClient  # noqa: E402
@@ -168,8 +166,6 @@ def _masuk(klien, username, sandi, peran):
         db.commit()
     r = klien.post("/login", data={"username": username, "password": sandi})
     assert r.status_code == 200, r.text
-    # Login juga memasang cookie sesi di klien ini. Kosongkan: tes memakai header Authorization secara eksplisit, jadi
-    # tes "tanpa login -> 401" tidak boleh diam-diam terautentikasi oleh cookie. Alur cookie diuji terpisah.
     klien.cookies.clear()
     return {"Authorization": f"Bearer {r.json()['access_token']}"}
 

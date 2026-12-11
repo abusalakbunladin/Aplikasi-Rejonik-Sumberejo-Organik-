@@ -28,7 +28,6 @@ router = APIRouter(prefix="/order", tags=["Order"])
 
 logger = logging.getLogger(__name__)
 
-# Pesanan yang sudah batal (stok dikembalikan): tidak perlu tautan WhatsApp lagi.
 STATUS_BATAL = ("ditolak", "kedaluwarsa", "dibatalkan")
 
 
@@ -71,8 +70,6 @@ def _varian_awalan_telepon(kanonik: str) -> tuple[str, str, str]:
 
 
 def _telepon_sama(pertama: str | None, kedua: str) -> bool:
-    # Nomor kanonik panjangnya paling banyak 12 digit; padding menyamakan panjang perbandingan,
-    # termasuk saat nomor pada pesanan sudah dianonimkan (None).
     return hmac.compare_digest((pertama or "").ljust(12, "\0"), kedua.ljust(12, "\0"))
 
 
@@ -170,7 +167,7 @@ def _buat_pesan_pengingat(order: Order, batas_bayar) -> str:
 
 
 TahapDaftar = Literal["menunggu_alamat", "menunggu_pembayaran", "dikonfirmasi", "ditolak", "dibatalkan", "kedaluwarsa"]
-_MAKS_ANGKA_NOMOR_PESANAN = 10  # nomor pesanan lebih panjang dari ini pasti bukan nomor pesanan (mencegah angka raksasa ke SQL)
+_MAKS_ANGKA_NOMOR_PESANAN = 10
 
 
 def _kondisi_tahap(tahap: str):
@@ -205,10 +202,10 @@ def _kondisi_cari(cari: str):
     kata = cari.strip().lower()
     if not kata:
         return None
-    syarat = [Order.nama_pembeli.icontains(kata, autoescape=True)]  # % dan _ dianggap huruf biasa, bukan wildcard
+    syarat = [Order.nama_pembeli.icontains(kata, autoescape=True)]
     kandidat_id = kata[1:] if kata.startswith("#") else kata
     if (kandidat_id.isascii() and kandidat_id.isdigit() and len(kandidat_id) <= _MAKS_ANGKA_NOMOR_PESANAN
-            and str(int(kandidat_id)) == kandidat_id):  # "007" bukan nomor pesanan 7
+            and str(int(kandidat_id)) == kandidat_id):
         syarat.append(Order.id == int(kandidat_id))
     angka = "".join(ch for ch in kata if ch in "0123456789")
     if angka:
@@ -262,7 +259,7 @@ def list_orders(
     daftar = query.all()
 
     if limit is None and not offset:
-        total = len(daftar)  # tidak dipotong: jumlahnya sudah diketahui, tanpa query tambahan
+        total = len(daftar)
     else:
         total = db.query(func.count(Order.id)).filter(*kondisi).scalar() or 0
     response.headers["X-Total-Count"] = str(total)
@@ -323,11 +320,9 @@ def cek_pesanan(data: OrderCekRequest, db: Session = Depends(get_db)):
     """
     pesan_tidak_ditemukan = "Pesanan tidak ditemukan. Periksa kembali nomor telepon / WhatsApp Anda."
     telepon = _telepon_kanonik(data.no_telepon)
-    # Validator schema sudah memastikan format. Cabang ini tetap fail-closed bila data dipanggil langsung.
     if not telepon:
         raise HTTPException(status_code=404, detail=pesan_tidak_ditemukan)
 
-    # Tanpa nomor pesanan sebagai faktor kedua, jumlah pencarian per nomor dibatasi (berhasil atau tidak).
     tunggu = batasi_cek_telepon.periksa(telepon)
     if tunggu is not None:
         raise HTTPException(
@@ -393,7 +388,7 @@ def daftar_perlu_diingatkan(db: Session = Depends(get_db), current_user=Depends(
     daftar = []
     for m in terlewat:
         order = pesanan.get(m.id)
-        if order is None:  # dihapus di sela dua kueri
+        if order is None:
             continue
         ditinjau = m.disetujui_pada is None
         acuan = m.dibuat_pada if ditinjau else m.disetujui_pada
@@ -546,7 +541,6 @@ def konfirmasi_pembayaran_order(
     if not order:
         raise HTTPException(status_code=404, detail="Pesanan tidak ditemukan")
     if order.status_konfirmasi == "kedaluwarsa":
-        # Bisa terjadi sungguhan: pesanan menunggu pembayaran dikedaluwarsakan otomatis selagi admin membuka kartunya.
         raise HTTPException(
             status_code=409,
             detail=f"Pesanan #{order_id} sudah kedaluwarsa karena melewati batas waktu dan stoknya sudah dikembalikan, jadi pembayarannya "
@@ -564,7 +558,6 @@ def konfirmasi_pembayaran_order(
     if data.status_pembayaran == "dikonfirmasi":
         order.dibayar_pada = saat
         buku_penjualan.catat_penjualan(db, order, saat, current_user)
-    # `saat` yang sama dengan baris buku: untuk penjualan terverifikasi waktu riwayat = waktu di buku.
     riwayat.catat_status(db, order.id, dari_tahap, tahap_order(order.status_konfirmasi, order.status_pembayaran), current_user, saat=saat)
     try:
         db.commit()
@@ -619,8 +612,6 @@ def batalkan_penjualan(
         db.rollback()
         logger.error("Batalkan penjualan pesanan #%s dihentikan: %s", order_id, e)
         raise HTTPException(status_code=409, detail=str(e))
-    # Log aktivitas ditulis dalam transaksi yang SAMA: pembatalan yang gagal tidak meninggalkan log. Ringkasannya hanya angka dan
-    # kode baku; `alasan` bebas (bisa memuat nama atau nomor telepon yang diketik admin) sengaja tidak ikut.
     log_aktivitas.catat(
         db, current_user, log_aktivitas.AKSI_BATALKAN_PENJUALAN, f"pesanan:{order_id}",
         f"Penjualan pesanan #{order_id} dibatalkan: {-sum(i.jumlah for i in pembatalan.items)} pcs, "
@@ -660,22 +651,19 @@ def _hapus_satu(db: Session, order_id: int, oleh: str) -> tuple[str, str | None,
         db.rollback()
         return "tidak_ditemukan", None, False
 
-    status_sebelumnya = order.status_konfirmasi  # dibaca sesudah baris pesanan terkunci: tidak balapan dengan konfirmasi/kedaluwarsa
+    status_sebelumnya = order.status_konfirmasi
     pembayaran_sebelumnya = order.status_pembayaran
     if tahap_order(status_sebelumnya, pembayaran_sebelumnya) == DIKONFIRMASI:
         db.rollback()
         return "dilewati", status_sebelumnya, False
 
     stok_dikembalikan = False
-    # Stok ditahan sejak pesanan dibuat. Kembalikan hanya bila pembayaran belum disahkan
-    # dan belum pernah ditolak/dibatalkan/kedaluwarsa (status-status itu sudah mengembalikan stok).
     if pembayaran_sebelumnya == "menunggu" and status_sebelumnya in ("menunggu", "dikonfirmasi"):
         _ubah_stok_order(db, order, "pesanan_dihapus", oleh)
         stok_dikembalikan = True
 
-    # Jejak tahap terakhirnya (dari tahap sebelumnya ke `dihapus`) ditulis di transaksi yang sama dengan penghapusannya.
     riwayat.catat_status(db, order.id, tahap_order(status_sebelumnya, pembayaran_sebelumnya), riwayat.TAHAP_DIHAPUS, oleh)
-    db.delete(order)  # item pesanan ikut terhapus (cascade)
+    db.delete(order)
     db.commit()
     return "dihapus", status_sebelumnya, stok_dikembalikan
 

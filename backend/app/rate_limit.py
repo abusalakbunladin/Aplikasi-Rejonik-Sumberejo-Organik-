@@ -47,13 +47,9 @@ def _angka_env(nama: str, bawaan: int) -> int:
 
 batasi_order = BatasPermintaan(maks=_angka_env("RATE_LIMIT_ORDER_MAKS", 10), detik=60)
 batasi_login = BatasPermintaan(maks=_angka_env("RATE_LIMIT_LOGIN_MAKS", 10), detik=60)
-# Pelacakan status pesanan (publik, dipanggil halaman /pesan tiap 8 detik): batas lebih longgar.
 batasi_lacak = BatasPermintaan(maks=_angka_env("RATE_LIMIT_LACAK_MAKS", 60), detik=60)
-# Pencarian riwayat pesanan: satu IP mendapat paling banyak 10 percobaan per menit.
 batasi_cek = BatasPermintaan(maks=_angka_env("RATE_LIMIT_CEK_MAKS", 10), detik=60)
-# Formulir Kontak (publik): jatah kecil karena tiap pesan harus dibaca manusia.
 batasi_kontak = BatasPermintaan(maks=_angka_env("RATE_LIMIT_KONTAK_MAKS", 5), detik=60)
-# Pembuatan gambar CAPTCHA publik; nginx juga membatasi jalur ini pada lapisan depan.
 batasi_captcha = BatasPermintaan(maks=_angka_env("RATE_LIMIT_CAPTCHA_MAKS", 30), detik=60)
 
 
@@ -115,6 +111,4 @@ class BatasGagalTelepon:
             self._catatan.pop(kunci, None)
 
 
-# Cek Pesanan hanya memakai nomor telepon, jadi tidak ada "kegagalan" untuk dihitung: SETIAP pencarian per nomor
-# kanonik dihitung (berhasil atau tidak) dan tidak direset oleh pencarian yang berhasil.
 batasi_cek_telepon = BatasGagalTelepon(maks=_angka_env("RATE_LIMIT_CEK_TELEPON_MAKS", 10), detik=15 * 60)

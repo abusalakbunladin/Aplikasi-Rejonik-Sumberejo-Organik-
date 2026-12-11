@@ -109,7 +109,6 @@ def batal_pembeli(klien, order):
     assert r.status_code == 200, r.text
 
 
-# Tiga langkah awal yang sama di banyak skenario: pesanan dibuat pembeli, alamat disetujui, pembayaran diverifikasi.
 def _awal(n):
     return (n, None, "menunggu_alamat", "pembeli")
 
@@ -122,9 +121,6 @@ def _lunas(n):
     return (n, "menunggu_pembayaran", "dikonfirmasi", "admin")
 
 
-# ---------------------------------------------------------------- 1. setiap titik tulis meninggalkan tepat satu baris
-# Tiap skenario menjalankan satu jalur di aplikasi dan mengembalikan (riwayat_harga, riwayat_status) yang diharapkan UTUH:
-# membandingkan seluruh isi tabel membuktikan "tepat satu baris", tidak kurang dan tidak lebih.
 def _skenario_pesanan_dibuat(k):
     o = pesan(k.klien, k.v["id"], 2)
     return [], [_awal(o["id"])]
@@ -193,7 +189,7 @@ def _skenario_dihapus_massal(k):
     assert r.status_code == 200 and r.json()["terhapus"] == 2, r.text
     return [], [
         _awal(a["id"]), _awal(b["id"]), _setuju(b["id"]),
-        (a["id"], "menunggu_alamat", "dihapus", "admin"),  # hapus massal memproses menurut urutan nomor
+        (a["id"], "menunggu_alamat", "dihapus", "admin"),
         (b["id"], "menunggu_pembayaran", "dihapus", "admin"),
     ]
 
@@ -209,7 +205,7 @@ def _skenario_dihapus_bersama_hapus_varian_massal(k):
     o2 = pesan(k.klien, k.v["id"], 1, items=[{"produk_varian_id": k.v["id"], "jumlah": 1}, {"produk_varian_id": w, "jumlah": 1}])
     k.klien_500.post("/produk-varian/hapus-massal", json={"ids": [k.v["id"]], "hapus_pesanan": True}, headers=k.admin)
     with SessionLocal() as db:
-        assert db.get(ProdukVarian, k.v["id"]) is None  # penghapusannya benar-benar terjadi
+        assert db.get(ProdukVarian, k.v["id"]) is None
         assert db.get(Order, o1["id"]) is None
         sisa = db.get(Order, o2["id"])
         assert sisa is not None and [i.produk_varian_id for i in sisa.items] == [w]
@@ -224,7 +220,6 @@ def _skenario_varian_dibuat(k):
 
 def _skenario_harga_diubah(k):
     assert put_varian(k.klien, k.admin, k.v, 38000).status_code == 200
-    # Varian dari fixture dibuat langsung lewat ORM (data "lama"): riwayatnya dimulai dari perubahan pertama, tanpa baris karangan.
     return [(k.v["id"], 35000, 38000, "admin")], []
 
 
@@ -298,17 +293,16 @@ def test_riwayat_harga_bertahan_setelah_varian_dihapus(klien, varian, admin):
     assert klien.delete(f"/produk-varian/{baru}", headers=admin).status_code == 200
     with SessionLocal() as db:
         assert db.get(ProdukVarian, baru) is None
-    # produk_varian_id bukan foreign key: kedua baris tetap ada walau variannya sudah dihapus.
     assert semua_harga() == [(baru, None, 90000, "admin"), (baru, 90000, 95000, "admin")]
 
 
 def test_tidak_ada_baris_riwayat_harga_bila_harga_tidak_berubah(klien, varian, admin):
-    assert put_varian(klien, admin, varian, 35000, stok_baru=7).status_code == 200  # harga sama (stok diabaikan oleh PUT)
+    assert put_varian(klien, admin, varian, 35000, stok_baru=7).status_code == 200
     assert put_varian(klien, admin, varian, 35000).status_code == 200
     assert semua_harga() == []
     assert put_varian(klien, admin, varian, 36000).status_code == 200
     assert semua_harga() == [(varian["id"], 35000, 36000, "admin")]
-    assert put_varian(klien, admin, varian, 36000).status_code == 200  # kirim ulang harga baru yang sama
+    assert put_varian(klien, admin, varian, 36000).status_code == 200
     assert semua_harga() == [(varian["id"], 35000, 36000, "admin")]
 
 
@@ -316,13 +310,12 @@ def test_catat_harga_tidak_membuat_baris_untuk_harga_sama():
     with SessionLocal() as db:
         assert riwayat.catat_harga(db, 1, 500, 500, "admin") is None
         assert not db.new
-        assert riwayat.catat_harga(db, 1, None, 500, "admin") is not None  # varian baru (lama NULL) selalu dicatat
+        assert riwayat.catat_harga(db, 1, None, 500, "admin") is not None
         assert len(db.new) == 1
         db.rollback()
 
 
 def test_permintaan_yang_ditolak_tidak_menulis_riwayat(klien, varian, admin):
-    # Validasi gagal: stok tidak cukup, jumlah di luar batas, pesanan tidak ada.
     assert klien.post("/order", json=badan(varian["id"], 999)).status_code == 400
     assert klien.post("/order", json=badan(varian["id"], 0)).status_code == 422
     assert semua_status() == []
@@ -332,7 +325,6 @@ def test_permintaan_yang_ditolak_tidak_menulis_riwayat(klien, varian, admin):
     setujui_alamat(klien, admin, o["id"], 1000)
     dasar = semua_status()
     assert len(dasar) == 2
-    # Mengulang langkah yang sama, memverifikasi sebelum waktunya, atau menyentuh pesanan yang tidak ada.
     assert klien.patch(f"/order/{o['id']}/konfirmasi", json={"status_konfirmasi": "dikonfirmasi", "ongkir": 1}, headers=admin).status_code == 400
     assert klien.patch("/order/999999/konfirmasi", json={"status_konfirmasi": "ditolak", "ongkir": 0}, headers=admin).status_code == 404
     assert bayar(klien, admin, 999999).status_code == 404
@@ -342,7 +334,6 @@ def test_permintaan_yang_ditolak_tidak_menulis_riwayat(klien, varian, admin):
     assert klien.post(f"/order/lacak/{o['id']}/batal", headers={"X-Token-Lacak": o["token_lacak"]}).status_code == 409
     assert semua_status() == dasar
 
-    # Penjualan terverifikasi: verifikasi ulang, hapus (409), dan batalkan dua kali tidak menambah baris.
     assert bayar(klien, admin, o["id"]).status_code == 200
     dasar = semua_status()
     assert len(dasar) == 3
@@ -359,7 +350,7 @@ def test_permintaan_yang_ditolak_tidak_menulis_riwayat(klien, varian, admin):
 def test_kedaluwarsa_dua_kali_hanya_satu_baris_riwayat(klien, varian):
     o = pesan(klien, varian["id"])
     assert batalkan_order_kedaluwarsa(jam=-0.01) == 1
-    assert batalkan_order_kedaluwarsa(jam=-0.01) == 0  # idempoten: tidak ada baris ganda
+    assert batalkan_order_kedaluwarsa(jam=-0.01) == 0
     assert jejak(o["id"]) == [(None, "menunggu_alamat", "pembeli"), ("menunggu_alamat", "kedaluwarsa", "sistem")]
 
 
@@ -377,13 +368,10 @@ def test_dua_proses_kedaluwarsa_serentak_menulis_satu_baris_per_pesanan(klien, v
     assert sum(hasil) == 6
     for n in nomor:
         assert jejak(n) == [(None, "menunggu_alamat", "pembeli"), ("menunggu_alamat", "kedaluwarsa", "sistem")]
-    assert stok(varian["id"]) == 50  # stok dikembalikan tepat sekali per pesanan
+    assert stok(varian["id"]) == 50
 
 
 def test_oleh_adalah_username_admin_sungguhan_pembeli_atau_sistem(klien, varian, admin, buat_akun):
-    # Sejak P16 "Batalkan penjualan" hanya untuk pemilik, jadi admin kedua ("budi") yang membatalkan di sini berperan pemilik juga
-    # (satu akun biasa tidak boleh membatalkan; lihat test_peran_dan_log.py). Yang dibuktikan tes ini tetap sama: kolom `oleh` berisi
-    # username akun yang sungguh bertindak, bukan teks tetap "admin".
     budi = buat_akun("budi", "pemilik")
     o = pesan(klien, varian["id"])
     setujui_alamat(klien, budi, o["id"], 1000)
@@ -409,7 +397,7 @@ def test_waktu_riwayat_memakai_waktu_sekarang_utc_dan_sama_dengan_baris_buku(kli
     o = pesan(klien, varian["id"], 2)
     bekukan(monkeypatch, 2026, 11, 12, 5, 0, 0)
     setujui_alamat(klien, admin, o["id"], 5000)
-    bekukan(monkeypatch, 2026, 11, 12, 16, 59, 59)  # 23.59.59 WIB: tidak dibulatkan ke hari berikutnya
+    bekukan(monkeypatch, 2026, 11, 12, 16, 59, 59)
     assert bayar(klien, admin, o["id"]).status_code == 200
     bekukan(monkeypatch, 2026, 11, 13, 6, 0, 0)
     assert batalkan(klien, admin, o["id"]).status_code == 200
@@ -421,7 +409,6 @@ def test_waktu_riwayat_memakai_waktu_sekarang_utc_dan_sama_dengan_baris_buku(kli
     assert waktu_status == [
         datetime(2026, 11, 10, 3, 0, 0), datetime(2026, 11, 12, 5, 0, 0), datetime(2026, 11, 12, 16, 59, 59), datetime(2026, 11, 13, 6, 0, 0)
     ]
-    # Untuk kejadian yang juga masuk buku, waktu riwayat = waktu baris buku (satu `saat` yang sama).
     penjualan, pembatalan = buku()
     assert waktu_status[2] == penjualan["waktu"] and waktu_status[3] == pembatalan["waktu"]
     with SessionLocal() as db:
@@ -447,7 +434,7 @@ def test_waktu_riwayat_sama_persis_dengan_buku_walau_jam_terus_berjalan(klien, v
         waktu_status = [r.waktu for r in db.query(RiwayatStatusOrder).order_by(RiwayatStatusOrder.id)]
         dibayar_pada = db.get(Order, o["id"]).dibayar_pada
     penjualan, pembatalan = buku()
-    assert len(waktu_status) == 4 and len(set(waktu_status)) == 4  # jamnya memang berjalan: empat waktu berbeda
+    assert len(waktu_status) == 4 and len(set(waktu_status)) == 4
     assert waktu_status[2] == penjualan["waktu"] == dibayar_pada
     assert waktu_status[3] == pembatalan["waktu"]
 
@@ -491,9 +478,6 @@ def _keadaan() -> dict:
         )
 
 
-# Tiap fungsi menyiapkan keadaan (dengan penulisan riwayat yang normal) dan mengembalikan `aksi`: melakukan perubahan yang
-# diuji dan mengembalikan True bila perubahannya benar-benar terjadi. Dinilai dari keadaan database, bukan kode status,
-# karena hapus varian massal menjawab 500 setelah commit (masalah lama di luar P2).
 def _gagal_pesanan_dibuat(k):
     return lambda: k.klien_500.post("/order", json=badan(k.v["id"], 2)).status_code == 200
 
@@ -571,7 +555,6 @@ def _gagal_harga_diubah(k):
     return lambda: k.klien_500.put(f"/produk-varian/{k.v['id']}", json={"produk_id": k.v["produk_id"], "berat": 1.0, "harga": 38000, "stok": 50}, headers=k.admin).status_code == 200
 
 
-# (fungsi, penulis riwayat yang dirusak)
 GAGAL = [
     (_gagal_pesanan_dibuat, "catat_status"),
     (_gagal_alamat_disetujui, "catat_status"),
@@ -595,13 +578,11 @@ def test_kegagalan_penulisan_riwayat_membatalkan_seluruh_perubahan(klien, klien_
     aksi = siapkan(k)
     sebelum = _keadaan()
 
-    # Penulisan riwayat gagal di database saat commit: perubahannya (status, stok, harga, buku, penghapusan) tidak boleh bertahan.
     with monkeypatch.context() as m:
         m.setattr(riwayat, penulis, _rusak_status if penulis == "catat_status" else _rusak_harga)
         assert aksi() is False
     assert _keadaan() == sebelum
 
-    # Kontrol: tanpa kerusakan, aksi yang sama berhasil. Tanpa ini tes bisa lulus karena aksinya memang tidak pernah bisa jalan.
     assert aksi() is True
     assert _keadaan() != sebelum
 
@@ -630,7 +611,6 @@ def test_riwayat_tanpa_data_pembeli_dan_bukan_foreign_key(klien, varian, admin):
     assert {c.name for c in RiwayatStatusOrder.__table__.columns} == {"id", "nomor_order", "dari_tahap", "ke_tahap", "waktu", "oleh"}
     assert not RiwayatHarga.__table__.foreign_keys and not RiwayatStatusOrder.__table__.foreign_keys
 
-    # Isi sungguhan: pesanan dengan nama, telepon, dan alamat dilalui seluruh alurnya; tidak satu pun muncul di riwayat.
     o = pesanan_terverifikasi(klien, admin, varian["id"], 1)
     assert batalkan(klien, admin, o["id"]).status_code == 200
     assert klien.delete(f"/order/{o['id']}", headers=admin).status_code == 200
@@ -643,10 +623,9 @@ def test_migrasi_p2_naik_turun_naik_aman_diulang_dan_tanpa_riwayat_karangan(db_s
     from alembic.script import ScriptDirectory
 
     skrip = ScriptDirectory.from_config(bootstrap._konfigurasi_alembic())
-    assert skrip.get_revision(REVISI_P2).down_revision == REVISI_P1  # satu berkas, tepat di atas migrasi P1
+    assert skrip.get_revision(REVISI_P2).down_revision == REVISI_P1
     assert len(skrip.get_heads()) == 1
 
-    # Database dengan data lama (skema P1): pesanan di berbagai tahap dan varian bertarif.
     _alembic(db_sementara, "upgrade", REVISI_P1)
     _isi_data_lama(db_sementara)
 
@@ -665,28 +644,26 @@ def test_migrasi_p2_naik_turun_naik_aman_diulang_dan_tanpa_riwayat_karangan(db_s
     assert {("riwayat_status_order", c) for c in ("id", "nomor_order", "dari_tahap", "ke_tahap", "waktu", "oleh")} <= kolom
     assert {"ix_riwayat_harga_varian_waktu", "ix_riwayat_status_order_nomor_order_waktu"} <= _nama_indeks(db_sementara)
     assert "No new upgrade operations detected" in _alembic(db_sementara, "check")
-    # Riwayat dimulai hari migrasi: TIDAK ada baris karangan untuk pesanan dan harga yang sudah ada, dan data lama utuh.
     assert hitung("riwayat_harga") == 0 and hitung("riwayat_status_order") == 0
     assert {t: hitung(t) for t in lama} == lama
 
     with db_sementara.engine.begin() as k:
         k.execute(text("INSERT INTO riwayat_harga(produk_varian_id, harga_lama, harga_baru, waktu, oleh) VALUES (1, NULL, 10000, '2026-11-21 03:00:00', 'admin')"))
-    _alembic(db_sementara, "downgrade", REVISI_P1)  # downgrade() berfungsi: hanya kedua tabel riwayat yang hilang
+    _alembic(db_sementara, "downgrade", REVISI_P1)
     assert _versi(db_sementara) == REVISI_P1
     kolom, tabel = _kolom_dan_tabel(db_sementara)
     assert not ({"riwayat_harga", "riwayat_status_order"} & tabel) and {"penjualan", "penjualan_item", "orders"} <= tabel
     assert not ({"ix_riwayat_harga_varian_waktu", "ix_riwayat_status_order_nomor_order_waktu"} & _nama_indeks(db_sementara))
     assert {t: hitung(t) for t in lama} == lama
 
-    # Simulasi migrasi yang pernah terhenti di tengah (DDL MySQL tidak di-rollback): satu tabel sudah ada, tanpa indeksnya.
     with db_sementara.engine.begin() as k:
         k.execute(text(
             "CREATE TABLE riwayat_harga (id INT NOT NULL AUTO_INCREMENT, produk_varian_id INT NOT NULL, harga_lama INT NULL, "
             "harga_baru INT NOT NULL, waktu DATETIME NOT NULL, oleh VARCHAR(50) NOT NULL, PRIMARY KEY (id))"
         ))
-    _alembic(db_sementara, "upgrade", "head")  # naik lagi tanpa galat "already exists"
+    _alembic(db_sementara, "upgrade", "head")
     assert _versi(db_sementara) == _kepala_skrip()
     assert {"riwayat_harga", "riwayat_status_order"} <= _kolom_dan_tabel(db_sementara)[1]
     assert {"ix_riwayat_harga_varian_waktu", "ix_riwayat_status_order_nomor_order_waktu"} <= _nama_indeks(db_sementara)
     assert "No new upgrade operations detected" in _alembic(db_sementara, "check")
-    assert hitung("riwayat_harga") == 0 and hitung("riwayat_status_order") == 0  # naik-turun-naik tidak mengarang apa pun
+    assert hitung("riwayat_harga") == 0 and hitung("riwayat_status_order") == 0

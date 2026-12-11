@@ -17,9 +17,6 @@ logger = logging.getLogger(__name__)
 def _jam_kedaluwarsa() -> float:
     return _baca_jam("ORDER_KEDALUWARSA_JAM", 24.0)
 
-# Pesanan yang alamatnya sudah disetujui tetapi belum dibayar (tahap `menunggu_pembayaran`) menahan stok. Batasnya terpisah
-# dari ORDER_KEDALUWARSA_JAM (yang hanya untuk tahap `menunggu_alamat`) dan dihitung sejak ALAMAT DISETUJUI, bukan sejak
-# pesanan dibuat. Pengingat WhatsApp untuk admin muncul lebih dulu, setelah ORDER_PENGINGAT_PEMBAYARAN_JAM.
 JAM_KEDALUWARSA_PEMBAYARAN_BAWAAN = 48.0
 JAM_PENGINGAT_PEMBAYARAN_BAWAAN = 24.0
 
@@ -54,7 +51,6 @@ def jam_pengingat_pembayaran() -> float:
 
 def batalkan_order_kedaluwarsa(jam: float | None = None) -> int:
     jam = _jam_kedaluwarsa() if jam is None else jam
-    # Lewat modul `waktu` (bukan datetime.now langsung) supaya tes bisa membekukan waktu; hasilnya UTC naif tanpa mikrodetik.
     batas = waktu.sekarang_utc() - timedelta(hours=jam)
     dibatalkan = 0
 
@@ -82,8 +78,6 @@ def batalkan_order_kedaluwarsa(jam: float | None = None) -> int:
                 )
 
             order.status_konfirmasi = "kedaluwarsa"
-            # Tindakan otomatis: oleh = "sistem". Satu baris per pesanan, di transaksi yang sama dengan perubahannya; pesanan
-            # yang sudah diproses eksekusi lain terlewati oleh pemeriksaan status di atas, jadi tidak ada baris ganda.
             riwayat.catat_status(db, order.id, dari_tahap, KEDALUWARSA, riwayat.OLEH_SISTEM)
             db.commit()
             dibatalkan += 1
@@ -179,12 +173,12 @@ def batalkan_pembayaran_kedaluwarsa(jam: float | None = None) -> int:
 
     with SessionLocal() as db:
         ids = [m.id for m in daftar_menunggu_pembayaran(db) if m.disetujui_pada is not None and m.disetujui_pada < batas]
-        db.rollback()  # akhiri transaksi pembacaan: pembacaan terkunci di bawah harus melihat keadaan terbaru
+        db.rollback()
         for order_id in ids:
             try:
                 order = db.query(Order).populate_existing().filter(Order.id == order_id).with_for_update().first()
                 if order is None or order.status_konfirmasi != "dikonfirmasi" or order.status_pembayaran != "menunggu":
-                    db.rollback()  # sudah dibayar, ditolak, dibatalkan, dikedaluwarsakan eksekusi lain, atau dihapus
+                    db.rollback()
                     continue
 
                 dari_tahap = tahap_order(order.status_konfirmasi, order.status_pembayaran)
@@ -202,8 +196,6 @@ def batalkan_pembayaran_kedaluwarsa(jam: float | None = None) -> int:
                 db.commit()
                 dikedaluwarsakan += 1
             except Exception:
-                # Satu pesanan gagal (mis. deadlock): transaksinya batal utuh (stok tidak berubah), pesanan lain tetap diproses,
-                # dan pesanan ini dicoba lagi pada putaran berikutnya.
                 db.rollback()
                 logger.exception("Gagal mengedaluwarsakan pesanan #%s yang menunggu pembayaran; dicoba lagi putaran berikutnya", order_id)
 

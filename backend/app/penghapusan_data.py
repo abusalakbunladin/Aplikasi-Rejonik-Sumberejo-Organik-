@@ -115,12 +115,10 @@ def _anonimkan_order(order: Order) -> bool:
     ))
     order.nama_pembeli = NAMA_ANONIM
     order.no_telepon = None
-    # Kecamatan adalah lokasi yang lebih rinci daripada kota/provinsi; hapus demi minimisasi.
     order.kecamatan = None
     order.kode_pos = None
     order.nama_jalan = None
     order.detail_lainnya = None
-    # `kota`, `provinsi`, nomor pesanan, tanggal, nilai, dan item dipertahankan untuk rekonsiliasi usaha.
     return berubah
 
 
@@ -161,7 +159,6 @@ def anonimisasi(
     pesan_aktif = [p for p in pesan if p.nama != NAMA_KONTAK_ANONIM or p.kontak != KONTAK_ANONIM or p.pesan != PESAN_ANONIM or p.subjek is not None]
     if target_pesan_ids is not None and sorted(set(target_pesan_ids)) != [p.id for p in pesan_aktif]:
         raise ValueError("Daftar pesan kontak berubah sejak pratinjau. Muat ulang pratinjau sebelum melanjutkan.")
-    # Cari isi pesan terkait sebelum perubahan. Tidak menyalin data pribadi ke tabel audit atau log.
     jumlah_pesanan = sum(1 for p in pesanan if _anonimkan_order(p))
     jumlah_pesan = sum(1 for p in pesan_aktif if _anonimkan_pesan(p))
 
@@ -217,8 +214,6 @@ def terapkan_penghapusan_tercatat(db: Session) -> dict:
         if not isinstance(ids, list):
             ids = []
         pesanan = db.query(Order).filter(Order.id.in_(ids)).order_by(Order.id).all() if ids else []
-        # Gunakan ID pesan yang ikut dicatat. Menyimpan ID (bukan telepon/isi) membuat replay dapat membersihkan
-        # pesan kontak walaupun pesanan dan pesan berasal dari hasil restore yang terpisah.
         try:
             pesan_ids = json.loads(audit.pesan_kontak_yang_terdampak or "[]")
         except (TypeError, ValueError):

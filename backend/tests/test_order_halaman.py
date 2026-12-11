@@ -18,7 +18,7 @@ from app.main import origins
 from app.models import Order, OrderItem, PERAN_PEMILIK, User
 from app.security import create_access_token, get_password_hash
 
-STATUS_KONFIRMASI = ["menunggu", "dikonfirmasi", "ditolak", "dibatalkan", "kedaluwarsa", "aneh"]  # "aneh" = nilai tak dikenal
+STATUS_KONFIRMASI = ["menunggu", "dikonfirmasi", "ditolak", "dibatalkan", "kedaluwarsa", "aneh"]
 STATUS_PEMBAYARAN = ["menunggu", "dikonfirmasi", "ditolak", "aneh"]
 TAB = ["menunggu_alamat", "menunggu_pembayaran", "dikonfirmasi", "dibatalkan", "kedaluwarsa"]
 
@@ -77,7 +77,6 @@ def test_tanpa_parameter_perilaku_lama_semua_pesanan_terbaru_dulu(klien, header_
 
 
 def test_tab_memberi_pesanan_yang_sama_dengan_aturan_frontend(klien, header_admin):
-    # Semua kombinasi status (termasuk nilai tak dikenal) sehingga SQL-nya terbukti sejalan dengan `tahap_order`.
     for konfirmasi, pembayaran in itertools.product(STATUS_KONFIRMASI, STATUS_PEMBAYARAN):
         _buat_pesanan(konfirmasi=konfirmasi, pembayaran=pembayaran)
     semua = _ambil(klien, header_admin).json()
@@ -90,7 +89,6 @@ def test_tab_memberi_pesanan_yang_sama_dengan_aturan_frontend(klien, header_admi
         assert _id(r) == diharapkan, tab
         assert r.headers["X-Total-Count"] == str(len(diharapkan)), tab
 
-    # `ditolak` sendiri (tanpa digabung ke Dibatalkan) juga bisa diminta.
     ditolak = sorted((o["id"] for o in semua if o["tahap"] == "ditolak"), reverse=True)
     assert ditolak and _id(_ambil(klien, header_admin, tahap="ditolak")) == ditolak
 
@@ -111,7 +109,7 @@ def test_hitungan_tab_di_ringkasan_sama_dengan_total_daftar(klien, header_admin)
         _buat_pesanan(konfirmasi=konfirmasi, pembayaran=pembayaran)
     per_tahap = klien.get("/order/ringkasan", headers=header_admin).json()["per_tahap"]
     for tab in TAB:
-        hitung_tab = per_tahap[tab] + (per_tahap["ditolak"] if tab == "dibatalkan" else 0)  # persis `jumlah(k)` di frontend
+        hitung_tab = per_tahap[tab] + (per_tahap["ditolak"] if tab == "dibatalkan" else 0)
         assert int(_ambil(klien, header_admin, tahap=tab).headers["X-Total-Count"]) == hitung_tab, tab
 
 
@@ -150,29 +148,28 @@ def test_cari_nama_tanpa_membedakan_huruf_dan_wildcard_dianggap_biasa(klien, hea
     c, = _buat_pesanan(nama="Tono_Wibowo")
     assert _id(_ambil(klien, header_admin, cari="bUDI")) == [a]
     assert _id(_ambil(klien, header_admin, cari="  santoso  ")) == [a]
-    assert _id(_ambil(klien, header_admin, cari="100%")) == [b]          # % bukan wildcard
+    assert _id(_ambil(klien, header_admin, cari="100%")) == [b]
     assert _id(_ambil(klien, header_admin, cari="%")) == [b]
-    assert _id(_ambil(klien, header_admin, cari="_")) == [c]             # _ bukan wildcard
-    assert _id(_ambil(klien, header_admin, cari="###")) == []            # tanpa angka dan tanpa nama yang cocok
+    assert _id(_ambil(klien, header_admin, cari="_")) == [c]
+    assert _id(_ambil(klien, header_admin, cari="###")) == []
     assert len(_id(_ambil(klien, header_admin, cari="   "))) == 3
 
 
 def test_cari_nomor_pesanan_harus_persis_dengan_atau_tanpa_tanda_pagar(klien, header_admin):
-    # Telepon bawaan hanya berisi angka 0, 2, 8 supaya pencarian angka lain tidak ikut cocok lewat nomor telepon.
     for nomor in (1, 7, 11):
         _buat_pesanan(nomor=nomor)
-    assert _id(_ambil(klien, header_admin, cari="1")) == [1]             # persis: 11 tidak ikut
+    assert _id(_ambil(klien, header_admin, cari="1")) == [1]
     assert _id(_ambil(klien, header_admin, cari="#11")) == [11]
     assert _id(_ambil(klien, header_admin, cari="7")) == [7]
-    assert _id(_ambil(klien, header_admin, cari="#007")) == []           # "007" bukan nomor pesanan 7
-    assert _id(_ambil(klien, header_admin, cari="#99999999999999")) == []  # angka sangat panjang tidak membuat galat
+    assert _id(_ambil(klien, header_admin, cari="#007")) == []
+    assert _id(_ambil(klien, header_admin, cari="#99999999999999")) == []
 
 
 def test_cari_nomor_telepon_dibandingkan_angkanya_saja(klien, header_admin):
     a, = _buat_pesanan(nama="Satu", telepon="+6281234567890")
     b, = _buat_pesanan(nama="Dua", telepon="081355555555")
     assert _id(_ambil(klien, header_admin, cari="2345")) == [a]
-    assert _id(_ambil(klien, header_admin, cari="0813-5555")) == [b]     # tanda hubung di pencarian diabaikan
+    assert _id(_ambil(klien, header_admin, cari="0813-5555")) == [b]
     assert _id(_ambil(klien, header_admin, cari="+62 812")) == [a]
 
 

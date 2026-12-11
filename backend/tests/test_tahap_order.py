@@ -63,16 +63,14 @@ def test_alur_tiga_tahap_sampai_dikonfirmasi(klien, varian, admin, metode, ongki
     assert o["tahap"] == "menunggu_alamat"
     assert stok(varian["id"]) == awal - 2
 
-    # Admin menyetujui alamat / pengambilan: pindah ke Menunggu Pembayaran, BELUM terjual.
     r = setujui(klien, admin, o["id"], ongkir)
     assert r.status_code == 200 and r.json()["tahap"] == "menunggu_pembayaran"
     assert tahap_di_admin(klien, admin, o["id"]) == "menunggu_pembayaran"
     assert total_terjual(klien, admin) == 0
-    assert stok(varian["id"]) == awal - 2  # stok tetap ditahan selama menunggu pembayaran
+    assert stok(varian["id"]) == awal - 2
     lacak = klien.get(f"/order/lacak/{o['id']}", headers={"X-Token-Lacak": o["token_lacak"]}).json()
     assert lacak["tahap"] == "menunggu_pembayaran"
 
-    # Admin memverifikasi bukti pembayaran: baru Dikonfirmasi dan masuk laporan.
     r = pembayaran(klien, admin, o["id"], "dikonfirmasi")
     assert r.status_code == 200 and r.json()["tahap"] == "dikonfirmasi"
     assert total_terjual(klien, admin) == 2

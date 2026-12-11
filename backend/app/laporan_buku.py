@@ -35,7 +35,6 @@ from app import waktu
 from app.buku_penjualan import JENIS_PEMBATALAN, JENIS_PENJUALAN
 from app.models import Penjualan, PenjualanItem, Produk, ProdukVarian
 
-# Catatan yang diberikan migrasi a9d3f5b7c1e8 pada baris buku hasil isi ulang pesanan lama (waktu verifikasinya tidak tercatat).
 CATATAN_ISI_ULANG = "isi ulang"
 
 
@@ -171,7 +170,7 @@ def _nama_varian(db: Session, ids: list[int]) -> dict[int, tuple[str, float]]:
             .filter(PenjualanItem.produk_varian_id.in_(hilang))
             .order_by(PenjualanItem.id)
         ):
-            nama[vid] = (produk, float(berat))  # urut naik: yang terakhir menimpa, jadi salinan terbaru yang dipakai
+            nama[vid] = (produk, float(berat))
     return nama
 
 
@@ -214,7 +213,6 @@ def penjualan_per_varian(db: Session, rentang: waktu.Rentang) -> list[dict]:
     total = sum(b["penjualan_bersih"] for b in baris)
     for b in baris:
         b["kontribusi_persen"] = kontribusi_persen(b["penjualan_bersih"], total)
-        # Field LAMA yang masih dibaca Dashboard dan halaman Laporan lama sampai P11; isinya kini dari buku (angka bersih).
         b["total_terjual"] = b["terjual_bersih_pcs"]
         b["total_pendapatan"] = b["penjualan_bersih"]
     baris.sort(key=lambda b: (b["nama_produk"].casefold(), b["berat"], b["produk_varian_id"]))

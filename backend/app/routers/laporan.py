@@ -14,14 +14,11 @@ from app.schemas import LaporanPenjualanItem, LaporanRingkasan, LaporanStokRenda
 
 router = APIRouter(prefix="/laporan", tags=["Laporan"])
 
-# Angka uang laporan dibaca dari BUKU penjualan (app/laporan_buku.py), bukan dari tabel orders.
-
 
 def periode_laporan(
     periode: str | None = Query(None, description="Preset: " + ", ".join(waktu.PRESET_PERIODE) + f". Bawaan: {waktu.PERIODE_BAWAAN}."),
     dari: date | None = Query(None, description="Tanggal WIB (YYYY-MM-DD), inklusif. Wajib bersama `sampai`."),
     sampai: date | None = Query(None, description="Tanggal WIB (YYYY-MM-DD), inklusif. Wajib bersama `dari`."),
-    # Login diperiksa SEBELUM parameter: permintaan tanpa login selalu 401, bukan 422.
     current_user: str = Depends(get_current_user),
 ) -> laporan_buku.Konteks:
     """Periode dari `periode` ATAU `dari` + `sampai` (tanpa keduanya: bulan-ini). Jam server dibaca SEKALI, dan "hari ini"
