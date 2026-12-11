@@ -9,7 +9,46 @@ import KatalogGeser from "./components/katalog-geser.jsx";
 import { useKonten, useProduk, rupiah, latar } from "../lib/konten.js";
 import { gulirKeElemenJikaPerlu } from "../lib/gulir.js";
 import { useMedia } from "../lib/useMedia.js";
-import GambarProduk from "./components/GambarProduk.jsx";
+
+function GambarProduk({ src, cadangan, alt, className = "" }) {
+  const [tahap, setTahap] = useState(0);
+  const sumberUtama = src || cadangan || null;
+  const adaCadanganBerbeda = Boolean(src && cadangan && src !== cadangan);
+  const sumber =
+    tahap === 0
+      ? sumberUtama
+      : tahap === 1 && adaCadanganBerbeda
+        ? cadangan
+        : null;
+  const saatGagal = () => setTahap((sebelumnya) => Math.min(sebelumnya + 1, 2));
+
+  if (!sumber) {
+    return (
+      <div
+        className={`flex items-center justify-center bg-slate-100 px-4 text-center text-xs font-medium text-slate-500 ${className}`}
+        role="img"
+        aria-label={
+          alt ? `Gambar ${alt} tidak tersedia` : "Gambar produk tidak tersedia"
+        }
+      >
+        Gambar produk tidak tersedia
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={sumber}
+      alt={alt || "Foto produk"}
+      loading="lazy"
+      decoding="async"
+      width="640"
+      height="400"
+      onError={saatGagal}
+      className={className}
+    />
+  );
+}
 
 export default function Product() {
   return (
@@ -226,12 +265,12 @@ function Guide() {
               <div className={`${guideWrapper}`}>
                 <div className={`${guideCard}`}>
                   <div className="flex items-center gap-5">
-                    <div className="flex h-15 w-15 items-center justify-center rounded-full bg-side select-none">
-                      <span className="text-3xl font-bold text-white">1</span>
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-side select-none md:h-15 md:w-15">
+                      <span className="text-2xl font-bold text-white">1</span>
                     </div>
 
                     <div className="flex max-w-lg flex-col select-none">
-                      <div className="text-xl font-extrabold text-quaternary">
+                      <div className="text-lg font-extrabold text-quaternary">
                         <h4>{satu("panduan").judul}</h4>
                       </div>
 
@@ -254,12 +293,12 @@ function Guide() {
               <div className={`${guideWrapper}`}>
                 <div className={`${guideCard}`}>
                   <div className="flex items-center gap-5">
-                    <div className="flex h-15 w-15 items-center justify-center rounded-full bg-side select-none">
-                      <span className="text-3xl font-bold text-white">2</span>
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-side select-none md:h-15 md:w-15">
+                      <span className="text-2xl font-bold text-white">2</span>
                     </div>
 
                     <div className="flex max-w-lg flex-col select-none">
-                      <div className="text-xl font-extrabold text-quaternary">
+                      <div className="text-lg font-extrabold text-quaternary">
                         <h4>{satu("panduan", 1).judul}</h4>
                       </div>
 
@@ -282,8 +321,8 @@ function Guide() {
               <div className={`${guideWrapper}`}>
                 <div className={`${guideCard}`}>
                   <div className="flex items-center gap-5">
-                    <div className="flex h-15 w-15 items-center justify-center rounded-full bg-side select-none">
-                      <span className="text-3xl font-bold text-white">3</span>
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-side select-none md:h-15 md:w-15">
+                      <span className="text-2xl font-bold text-white">3</span>
                     </div>
 
                     <div className="flex max-w-lg flex-col select-none">
@@ -310,12 +349,12 @@ function Guide() {
               <div className={`${guideWrapper}`}>
                 <div className={`${guideCard}`}>
                   <div className="flex items-center gap-5">
-                    <div className="flex h-15 w-15 items-center justify-center rounded-full bg-side select-none">
-                      <span className="text-3xl font-bold text-white">4</span>
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-side select-none md:h-15 md:w-15">
+                      <span className="text-2xl font-bold text-white">4</span>
                     </div>
 
                     <div className="flex max-w-lg flex-col select-none">
-                      <div className="text-xl font-extrabold text-quaternary">
+                      <div className="text-lg font-extrabold text-quaternary">
                         <h4>{satu("panduan", 3).judul}</h4>
                       </div>
 
@@ -409,7 +448,7 @@ function Catalogue() {
                     <div key={p.id} className="relative h-fit w-fit max-w-xs">
                       <div className="h-full w-80 rounded-sm border-2 border-accentThrd bg-tertiary p-4">
                         <div className="flex flex-1 flex-col items-center gap-5">
-                          <div className="relative aspect-16/10 w-full overflow-hidden rounded-sm outline-2 outline-accentThrd">
+                          <div className="relative aspect-16/10 w-full overflow-hidden rounded-sm bg-slate-100 outline-2 outline-accentThrd">
                             <GambarProduk
                               key={`${p.id}-${p.gambar_url || ""}-${fotoCadangan || ""}`}
                               src={p.gambar_url}
@@ -438,7 +477,7 @@ function Catalogue() {
                             <div className="w-full space-y-2">
                               <h3
                                 title={p.nama}
-                                className="wrap-break-words w-full text-xl leading-7 font-bold text-primary"
+                                className="wrap-break-words w-full text-lg leading-7 font-bold text-primary"
                               >
                                 {p.nama}
                               </h3>

@@ -4,7 +4,6 @@ import { animate } from "animejs";
 import Navbar from "./components/navbar.jsx";
 import Footer from "./components/footer.jsx";
 import Order from "./components/order-section.jsx";
-import GambarKonten from "./components/GambarKonten.jsx";
 import { useKonten, latar } from "../lib/konten.js";
 
 export default function About() {
@@ -194,7 +193,7 @@ function Value() {
                           />
                         </svg>
 
-                        <div className="max-w-md text-sm">
+                        <div className="max-w-md text-xs">
                           <p className="font-medium text-quaternary">
                             <span className="font-bold">
                               {satu("nilai_poin").judul}
@@ -222,7 +221,7 @@ function Value() {
                           />
                         </svg>
 
-                        <div className="max-w-md text-sm">
+                        <div className="max-w-md text-xs">
                           <p className="font-medium text-quaternary">
                             <span className="font-bold">
                               {satu("nilai_poin", 1).judul}
@@ -250,7 +249,7 @@ function Value() {
                           />
                         </svg>
 
-                        <div className="max-w-md text-sm">
+                        <div className="max-w-md text-xs">
                           <p className="font-medium text-quaternary">
                             <span className="font-bold">
                               {satu("nilai_poin", 2).judul}
@@ -271,10 +270,10 @@ function Value() {
               <div className="flex flex-row items-center justify-between gap-10">
                 <div className="relative h-fit w-fit select-none">
                   <div className="flex h-100 w-100 overflow-hidden rounded-sm">
-                    <GambarKonten
+                    <img
                       src={satu("nilai").gambar_url}
                       alt={satu("nilai").gambar_alt}
-                      className="h-full w-full object-cover"
+                      className="object-cover"
                     />
                   </div>
 
@@ -428,13 +427,10 @@ function Story() {
                       </h2>
                     </div>
 
-                    <div className="h-50 w-full overflow-hidden rounded-md bg-white">
-                      <GambarKonten
-                        src={satu("kisah").gambar_url}
-                        alt={satu("kisah").gambar_alt}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
+                    <div
+                      className="h-50 w-full overflow-hidden rounded-md bg-cover bg-center"
+                      style={latar(satu("kisah").gambar_url)}
+                    />
 
                     <div className="flex flex-col items-center justify-center gap-5 text-justify text-sm font-medium text-quaternary select-none">
                       <p className="w-full lg:max-w-md">
@@ -467,13 +463,10 @@ function Story() {
                       </h2>
                     </div>
 
-                    <div className="h-50 w-full overflow-hidden rounded-md bg-white">
-                      <GambarKonten
-                        src={satu("kisah", 1).gambar_url}
-                        alt={satu("kisah", 1).gambar_alt}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
+                    <div
+                      className="h-50 w-full overflow-hidden rounded-md bg-cover bg-center"
+                      style={latar(satu("kisah", 1).gambar_url)}
+                    />
 
                     <div className="flex flex-col items-center justify-center gap-5 text-justify text-sm font-medium text-quaternary select-none">
                       <p className="w-full lg:max-w-md">
@@ -493,10 +486,10 @@ function Story() {
             <div className="hidden flex-col items-center justify-center gap-7 lg:flex">
               <div className="flex flex-row-reverse items-center justify-between gap-20">
                 <div className="flex h-100 w-100 overflow-hidden rounded-sm">
-                  <GambarKonten
+                  <img
                     src={satu("kisah").gambar_url}
                     alt={satu("kisah").gambar_alt}
-                    className="h-full w-full object-cover"
+                    className="object-cover"
                   />
                 </div>
 
@@ -526,10 +519,10 @@ function Story() {
 
               <div className="flex flex-row items-center justify-between gap-20">
                 <div className="flex h-100 w-100 overflow-hidden rounded-sm">
-                  <GambarKonten
+                  <img
                     src={satu("kisah", 1).gambar_url}
                     alt={satu("kisah", 1).gambar_alt}
-                    className="h-full w-full object-cover"
+                    className="object-cover"
                   />
                 </div>
 
