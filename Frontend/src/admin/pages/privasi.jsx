@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import * as api from "../api.js";
 import { useAuth } from "../useAuth.js";
 import { Button, Field, Input, Notice, Select } from "../components/ui.jsx";
+import { PROVINSI } from "../../pages/pemesanan/util.js";
+import { KOTA_PER_PROVINSI } from "../../pages/pemesanan/wilayah.js";
+import { daftarKecamatan } from "../../pages/pemesanan/daftarKecamatan.js";
 
 const ALASAN = [
   ["permintaan_subjek", "Permintaan pemilik data"],
@@ -99,6 +102,15 @@ function PengaturAkun() {
   }, [pencarian, halaman, status, batas, muatUlang]);
 
   const jumlahHalaman = Math.max(1, Math.ceil(total / batas));
+  const daftarKotaEdit = KOTA_PER_PROVINSI[form.provinsi] || [];
+  let daftarKecamatanEdit = [];
+  if (form.provinsi && daftarKotaEdit.includes(form.kota)) {
+    try {
+      daftarKecamatanEdit = daftarKecamatan(form.provinsi, form.kota);
+    } catch {
+      daftarKecamatanEdit = [];
+    }
+  }
 
   function bukaEdit(pelanggan) {
     setEdit(pelanggan);
@@ -110,6 +122,28 @@ function PengaturAkun() {
   async function simpan(e) {
     e.preventDefault();
     if (!edit) return;
+    if (form.provinsi && !PROVINSI.includes(form.provinsi)) {
+      setGalat("Pilih provinsi yang tersedia di daftar.");
+      return;
+    }
+    if (form.kota && !daftarKotaEdit.includes(form.kota)) {
+      setGalat("Pilih kabupaten/kota yang sesuai dengan provinsi.");
+      return;
+    }
+    if (form.kecamatan && !daftarKecamatanEdit.includes(form.kecamatan)) {
+      setGalat("Pilih kecamatan yang sesuai dengan kabupaten/kota.");
+      return;
+    }
+    const bagianAlamat = [form.provinsi, form.kota, form.kecamatan, form.kode_pos, form.nama_jalan, form.detail_lainnya]
+      .map((bagian) => String(bagian || "").trim());
+    if (bagianAlamat.some(Boolean) && !bagianAlamat.slice(0, 5).every(Boolean)) {
+      setGalat("Alamat harus lengkap atau dikosongkan seluruhnya.");
+      return;
+    }
+    if (form.kode_pos && !/^\d{5}$/.test(form.kode_pos.trim())) {
+      setGalat("Kode pos harus terdiri dari 5 angka.");
+      return;
+    }
     setSimpanSibuk(true); setGalat(""); setPesan("");
     try {
       await api.updateAkunPelanggan(edit.id, form);
@@ -244,14 +278,90 @@ function PengaturAkun() {
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Nama"><Input required maxLength={60} value={form.nama} onChange={(e) => setForm({ ...form, nama: e.target.value })} /></Field>
                 <Field label="Nomor WhatsApp"><Input required type="tel" maxLength={25} value={form.no_telepon} onChange={(e) => setForm({ ...form, no_telepon: e.target.value })} /></Field>
-                <Field label="Provinsi"><Input maxLength={100} value={form.provinsi} onChange={(e) => setForm({ ...form, provinsi: e.target.value })} /></Field>
-                <Field label="Kabupaten / kota"><Input maxLength={100} value={form.kota} onChange={(e) => setForm({ ...form, kota: e.target.value })} /></Field>
-                <Field label="Kecamatan"><Input maxLength={100} value={form.kecamatan} onChange={(e) => setForm({ ...form, kecamatan: e.target.value })} /></Field>
+                <Field label="Provinsi">
+                  <Select
+                    value={form.provinsi}
+                    onChange={(e) => setForm((sebelumnya) => ({
+                      ...sebelumnya,
+                      provinsi: e.target.value,
+                      kota: "",
+                      kecamatan: "",
+                    }))}
+                    aria-label="Pilih provinsi pembeli"
+                  >
+                    <option value="">Pilih provinsi</option>
+                    {form.provinsi && !PROVINSI.includes(form.provinsi) && (
+                      <option value={form.provinsi} disabled>
+                        Data lama di luar daftar: {form.provinsi}
+                      </option>
+                    )}
+                    {PROVINSI.map((provinsi) => <option key={provinsi} value={provinsi}>{provinsi}</option>)}
+                  </Select>
+                </Field>
+                <Field label="Kabupaten / kota">
+                  <Select
+                    value={form.kota}
+                    onChange={(e) => setForm((sebelumnya) => ({
+                      ...sebelumnya,
+                      kota: e.target.value,
+                      kecamatan: "",
+                    }))}
+                    disabled={!PROVINSI.includes(form.provinsi)}
+                    aria-label="Pilih kabupaten atau kota pembeli"
+                  >
+                    <option value="">Pilih kabupaten / kota</option>
+                    {form.kota && !daftarKotaEdit.includes(form.kota) && (
+                      <option value={form.kota} disabled>
+                        Data lama di luar daftar: {form.kota}
+                      </option>
+                    )}
+                    {daftarKotaEdit.map((kota) => <option key={kota} value={kota}>{kota}</option>)}
+                  </Select>
+                </Field>
+                <Field label="Kecamatan">
+                  <Select
+                    value={form.kecamatan}
+                    onChange={(e) => setForm({ ...form, kecamatan: e.target.value })}
+                    disabled={!daftarKecamatanEdit.length}
+                    aria-label="Pilih kecamatan pembeli"
+                  >
+                    <option value="">Pilih kecamatan</option>
+                    {form.kecamatan && !daftarKecamatanEdit.includes(form.kecamatan) && (
+                      <option value={form.kecamatan} disabled>
+                        Data lama di luar daftar: {form.kecamatan}
+                      </option>
+                    )}
+                    {daftarKecamatanEdit.map((kecamatan) => <option key={kecamatan} value={kecamatan}>{kecamatan}</option>)}
+                  </Select>
+                </Field>
                 <Field label="Kode pos"><Input inputMode="numeric" maxLength={5} value={form.kode_pos} onChange={(e) => setForm({ ...form, kode_pos: e.target.value })} /></Field>
                 <Field label="Nama jalan"><Input maxLength={255} value={form.nama_jalan} onChange={(e) => setForm({ ...form, nama_jalan: e.target.value })} /></Field>
                 <Field label="Detail alamat"><Input maxLength={255} value={form.detail_lainnya} onChange={(e) => setForm({ ...form, detail_lainnya: e.target.value })} /></Field>
+                {(form.provinsi && !PROVINSI.includes(form.provinsi) || form.kota && !daftarKotaEdit.includes(form.kota) || form.kecamatan && !daftarKecamatanEdit.includes(form.kecamatan)) && (
+                  <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900 sm:col-span-2">
+                    Ada data wilayah lama yang tidak cocok dengan daftar resmi. Pilih wilayah yang benar sebelum menyimpan, atau kosongkan seluruh alamat.
+                  </p>
+                )}
               </div>
-              <p className="text-xs text-quaternary">Alamat harus lengkap atau dikosongkan seluruhnya. Data alamat pesanan lama tidak diubah dari formulir ini.</p>
+              <div className="flex flex-col gap-2 border-t border-quaternary/10 pt-3 text-xs text-quaternary sm:flex-row sm:items-center sm:justify-between">
+                <p>Alamat harus lengkap atau dikosongkan seluruhnya. Data alamat pesanan lama tidak diubah dari formulir ini.</p>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="min-h-9 shrink-0 px-3 py-1.5"
+                  onClick={() => setForm((sebelumnya) => ({
+                    ...sebelumnya,
+                    provinsi: "",
+                    kota: "",
+                    kecamatan: "",
+                    kode_pos: "",
+                    nama_jalan: "",
+                    detail_lainnya: "",
+                  }))}
+                >
+                  Kosongkan seluruh alamat
+                </Button>
+              </div>
               <div className="flex justify-end gap-2 border-t border-quaternary/10 pt-4"><Button type="button" variant="ghost" onClick={() => setEdit(null)}>Batal</Button><Button type="submit" disabled={simpanSibuk}>{simpanSibuk ? "Menyimpan…" : "Simpan perubahan"}</Button></div>
             </form>
           </section>

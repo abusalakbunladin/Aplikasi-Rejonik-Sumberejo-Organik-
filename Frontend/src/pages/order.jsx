@@ -11,7 +11,7 @@ import LangkahProduk from "./pemesanan/LangkahProduk.jsx";
 import LangkahData from "./pemesanan/LangkahData.jsx";
 import LangkahKonfirmasi from "./pemesanan/LangkahKonfirmasi.jsx";
 import LangkahSelesai from "./pemesanan/LangkahSelesai.jsx";
-import { FORM_KOSONG, bacaTersimpan, bacaTokenPesanan, formDariOrder, hapusPesanan, idPesananValid, nomorPesanan, simpanPesanan, tandaiTab, tokenDariHash } from "./pemesanan/util.js";
+import { FORM_KOSONG, MAKS_JUMLAH, bacaTersimpan, bacaTokenPesanan, formDariOrder, hapusPesanan, idPesananValid, nomorPesanan, simpanPesanan, tandaiTab, tokenDariHash } from "./pemesanan/util.js";
 import { gulirKeAtas } from "../lib/gulir.js";
 import { mulaiPollingTerlihat } from "../lib/polling.js";
 import HeaderNomorPesanan from "./pemesanan/HeaderNomorPesanan.jsx";
@@ -319,8 +319,21 @@ export default function Pesan() {
   }, [order, cart, varianMap]);
   const subtotal = baris.reduce((s, b) => s + b.qty * b.harga, 0);
 
-  const tambah = (id, qty) =>
-    setCart((c) => (c.some((x) => x.id === id) ? c.map((x) => (x.id === id ? { ...x, qty: x.qty + qty } : x)) : [...c, { id, qty }]));
+  const tambah = (id, perubahan) => {
+    const stok = Number(varianMap[id]?.stok ?? 0);
+    const batas = Math.max(0, Math.min(stok, MAKS_JUMLAH));
+    const delta = Math.trunc(Number(perubahan) || 0);
+    setCart((sebelumnya) => {
+      const item = sebelumnya.find((baris) => baris.id === id);
+      if (!item) {
+        const qty = Math.min(batas, Math.max(0, delta));
+        return qty > 0 ? [...sebelumnya, { id, qty }] : sebelumnya;
+      }
+      const qty = Math.max(0, Math.min(batas, item.qty + delta));
+      if (qty === 0) return sebelumnya.filter((baris) => baris.id !== id);
+      return sebelumnya.map((baris) => baris.id === id ? { ...baris, qty } : baris);
+    });
+  };
   const hapus = (id) => setCart((c) => c.filter((x) => x.id !== id));
   const ubahForm = (k, v) => {
     setForm((f) => ({ ...f, [k]: v }));

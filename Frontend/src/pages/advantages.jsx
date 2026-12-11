@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import GambarKonten from "./components/GambarKonten.jsx";
 import { useMedia } from "../lib/useMedia.js";
 import { animate, stagger } from "animejs";
 import Navbar from "./components/navbar.jsx";
@@ -129,7 +128,7 @@ function Hero() {
 
             <div className="flex items-center justify-center gap-4 select-none">
               <div className="relative hidden h-50 w-50 items-center rounded-full lg:flex">
-                <GambarKonten
+                <img
                   src={satu("hero").gambar2_url}
                   alt={satu("hero").gambar2_alt}
                   width="170"
@@ -141,7 +140,7 @@ function Hero() {
               </div>
 
               <div className="flex flex-col items-center justify-center gap-2">
-                <div className="flex flex-col items-center justify-center overflow-hidden text-5xl font-extrabold text-white lg:text-6xl xl:text-7xl">
+                <div className="flex flex-col items-center justify-center overflow-hidden text-4xl font-extrabold text-white lg:text-6xl xl:text-7xl">
                   <span className="h-title block">{satu("hero").judul}</span>
                   <span className="h-title mb-2 block">
                     {satu("hero").data.judul_baris2}
@@ -153,7 +152,7 @@ function Hero() {
               </div>
 
               <div className="relative hidden h-50 w-50 items-center rounded-full lg:flex">
-                <GambarKonten
+                <img
                   src={satu("hero").gambar2_url}
                   alt={satu("hero").gambar2_alt}
                   width="170"
@@ -212,7 +211,7 @@ function Content() {
   const { satu } = useKonten("keunggulan");
   const advanCard =
     "h-fit w-full max-w-2xl rounded-sm border-2 border-accentThrd bg-tertiary p-5 ";
-  const advanWrapper = "relative h-fit w-full max-w-2xl";
+  const advanWrapper = "relative w-fit h-fit";
 
   return (
     <div className="advantages">
@@ -247,10 +246,13 @@ function Content() {
               <div className={`${advanWrapper}`}>
                 <div className={`${advanCard}`}>
                   <div className="flex flex-col items-center justify-center gap-5 md:flex-row">
-                    <GambarKonten src={satu("keunggulan").gambar2_url} alt={satu("keunggulan").gambar2_alt} className="h-50 w-full rounded-sm bg-side object-cover md:w-50" />
+                    <div
+                      className="h-50 w-full rounded-sm bg-cover bg-center md:w-50"
+                      style={latar(satu("keunggulan").gambar2_url)}
+                    />
 
-                    <div className="flex min-w-0 flex-1 flex-col gap-5">
-                      <div className="flex w-fit max-w-full flex-col items-center justify-center gap-1">
+                    <div className="flex flex-col gap-5">
+                      <div className="flex w-fit flex-col items-center justify-center gap-1">
                         <h2 className="text-2xl font-bold text-quaternary select-none">
                           {satu("keunggulan").judul}
                         </h2>
@@ -258,8 +260,8 @@ function Content() {
                         <div className="h-1 w-full rounded-full bg-side" />
                       </div>
 
-                      <div className="w-full max-w-full break-words text-xs font-medium text-slate-500 md:max-w-sm">
-                        <p className="min-h-10">{satu("keunggulan").deskripsi}</p>
+                      <div className="max-w-full text-xs font-medium text-slate-500 md:max-w-sm">
+                        <p>{satu("keunggulan").deskripsi}</p>
                       </div>
                     </div>
                   </div>
@@ -271,10 +273,13 @@ function Content() {
               <div className={`${advanWrapper}`}>
                 <div className={`${advanCard}`}>
                   <div className="flex flex-col items-center justify-center gap-5 md:flex-row">
-                    <GambarKonten src={satu("keunggulan", 1).gambar2_url} alt={satu("keunggulan", 1).gambar2_alt} className="h-50 w-full rounded-sm bg-side object-cover md:w-50" />
+                    <div
+                      className="h-50 w-full rounded-sm bg-cover bg-center md:w-50"
+                      style={latar(satu("keunggulan", 1).gambar2_url)}
+                    />
 
-                    <div className="flex min-w-0 flex-1 flex-col gap-5">
-                      <div className="flex w-fit max-w-full flex-col items-center justify-center gap-1">
+                    <div className="flex flex-col gap-5">
+                      <div className="flex w-fit flex-col items-center justify-center gap-1">
                         <h2 className="text-2xl font-bold text-quaternary select-none">
                           {satu("keunggulan", 1).judul}
                         </h2>
@@ -282,8 +287,8 @@ function Content() {
                         <div className="h-1 w-full rounded-full bg-side" />
                       </div>
 
-                      <div className="w-full max-w-full break-words text-xs font-medium text-slate-500 md:max-w-sm">
-                        <p className="min-h-10">{satu("keunggulan", 1).deskripsi}</p>
+                      <div className="max-w-full text-xs font-medium text-slate-500 md:max-w-sm">
+                        <p>{satu("keunggulan", 1).deskripsi}</p>
                       </div>
                     </div>
                   </div>
@@ -295,10 +300,13 @@ function Content() {
               <div className={`${advanWrapper}`}>
                 <div className={`${advanCard}`}>
                   <div className="flex flex-col items-center justify-center gap-5 md:flex-row">
-                    <GambarKonten src={satu("keunggulan", 2).gambar2_url} alt={satu("keunggulan", 2).gambar2_alt} className="h-50 w-full rounded-sm bg-side object-cover md:w-50" />
+                    <div
+                      className="h-50 w-full rounded-sm bg-cover bg-center md:w-50"
+                      style={latar(satu("keunggulan", 2).gambar2_url)}
+                    />
 
-                    <div className="flex min-w-0 flex-1 flex-col gap-5">
-                      <div className="flex w-fit max-w-full flex-col items-center justify-center gap-1">
+                    <div className="flex flex-col gap-5">
+                      <div className="flex w-fit flex-col items-center justify-center gap-1">
                         <h2 className="text-2xl font-bold text-quaternary select-none">
                           {satu("keunggulan", 2).judul}
                         </h2>
@@ -306,8 +314,8 @@ function Content() {
                         <div className="h-1 w-full rounded-full bg-side" />
                       </div>
 
-                      <div className="w-full max-w-full break-words text-xs font-medium text-slate-500 md:max-w-sm">
-                        <p className="min-h-10">{satu("keunggulan", 2).deskripsi}</p>
+                      <div className="max-w-full text-xs font-medium text-slate-500 md:max-w-sm">
+                        <p>{satu("keunggulan", 2).deskripsi}</p>
                       </div>
                     </div>
                   </div>
@@ -319,10 +327,13 @@ function Content() {
               <div className={`${advanWrapper}`}>
                 <div className={`${advanCard}`}>
                   <div className="flex flex-col items-center justify-center gap-5 md:flex-row">
-                    <GambarKonten src={satu("keunggulan", 3).gambar2_url} alt={satu("keunggulan", 3).gambar2_alt} className="h-50 w-full rounded-sm bg-side object-cover md:w-50" />
+                    <div
+                      className="h-50 w-full rounded-sm bg-cover bg-center md:w-50"
+                      style={latar(satu("keunggulan", 3).gambar2_url)}
+                    />
 
-                    <div className="flex min-w-0 flex-1 flex-col gap-5">
-                      <div className="flex w-fit max-w-full flex-col items-center justify-center gap-1">
+                    <div className="flex flex-col gap-5">
+                      <div className="flex w-fit flex-col items-center justify-center gap-1">
                         <h2 className="text-2xl font-bold text-quaternary select-none">
                           {satu("keunggulan", 3).judul}
                         </h2>
@@ -330,8 +341,8 @@ function Content() {
                         <div className="h-1 w-full rounded-full bg-side" />
                       </div>
 
-                      <div className="w-full max-w-full break-words text-xs font-medium text-slate-500 md:max-w-sm">
-                        <p className="min-h-10">{satu("keunggulan", 3).deskripsi}</p>
+                      <div className="max-w-full text-xs font-medium text-slate-500 md:max-w-sm">
+                        <p>{satu("keunggulan", 3).deskripsi}</p>
                       </div>
                     </div>
                   </div>
@@ -343,10 +354,13 @@ function Content() {
               <div className={`${advanWrapper}`}>
                 <div className={`${advanCard}`}>
                   <div className="flex flex-col items-center justify-center gap-5 md:flex-row">
-                    <GambarKonten src={satu("keunggulan", 4).gambar2_url} alt={satu("keunggulan", 4).gambar2_alt} className="h-50 w-full rounded-sm bg-side object-cover md:w-50" />
+                    <div
+                      className="h-50 w-full rounded-sm bg-cover bg-center md:w-50"
+                      style={latar(satu("keunggulan", 4).gambar2_url)}
+                    />
 
-                    <div className="flex min-w-0 flex-1 flex-col gap-5">
-                      <div className="flex w-fit max-w-full flex-col items-center justify-center gap-1">
+                    <div className="flex flex-col gap-5">
+                      <div className="flex w-fit flex-col items-center justify-center gap-1">
                         <h2 className="text-2xl font-bold text-quaternary select-none">
                           {satu("keunggulan", 4).judul}
                         </h2>
@@ -354,8 +368,8 @@ function Content() {
                         <div className="h-1 w-full rounded-full bg-side" />
                       </div>
 
-                      <div className="w-full max-w-full break-words text-xs font-medium text-slate-500 md:max-w-sm">
-                        <p className="min-h-10">{satu("keunggulan", 4).deskripsi}</p>
+                      <div className="max-w-full text-xs font-medium text-slate-500 md:max-w-sm">
+                        <p>{satu("keunggulan", 4).deskripsi}</p>
                       </div>
                     </div>
                   </div>
@@ -367,10 +381,13 @@ function Content() {
               <div className={`${advanWrapper}`}>
                 <div className={`${advanCard}`}>
                   <div className="flex flex-col items-center justify-center gap-5 md:flex-row">
-                    <GambarKonten src={satu("keunggulan", 5).gambar2_url} alt={satu("keunggulan", 5).gambar2_alt} className="h-50 w-full rounded-sm bg-side object-cover md:w-50" />
+                    <div
+                      className="h-50 w-full rounded-sm bg-cover bg-center md:w-50"
+                      style={latar(satu("keunggulan", 5).gambar2_url)}
+                    />
 
-                    <div className="flex min-w-0 flex-1 flex-col gap-5">
-                      <div className="flex w-fit max-w-full flex-col items-center justify-center gap-1">
+                    <div className="flex flex-col gap-5">
+                      <div className="flex w-fit flex-col items-center justify-center gap-1">
                         <h2 className="text-2xl font-bold text-quaternary select-none">
                           {satu("keunggulan", 5).judul}
                         </h2>
@@ -378,8 +395,8 @@ function Content() {
                         <div className="h-1 w-full rounded-full bg-side" />
                       </div>
 
-                      <div className="w-full max-w-full break-words text-xs font-medium text-slate-500 md:max-w-sm">
-                        <p className="min-h-10">{satu("keunggulan", 5).deskripsi}</p>
+                      <div className="max-w-full text-xs font-medium text-slate-500 md:max-w-sm">
+                        <p>{satu("keunggulan", 5).deskripsi}</p>
                       </div>
                     </div>
                   </div>
@@ -394,7 +411,7 @@ function Content() {
         <div className="hidden flex-col xl:flex">
           <div className="relative flex flex-row-reverse items-center justify-between overflow-hidden bg-linear-to-l from-secondary/50 from-20% to-white/0 to-50% p-10 px-20">
             <div className="absolute left-1/2 -z-1 flex h-80 w-80 -translate-x-1/2 scale-150 items-center justify-center rounded-full bg-side opacity-40 select-none">
-              <GambarKonten
+              <img
                 src={satu("keunggulan").gambar_url}
                 alt={satu("keunggulan").gambar_alt}
                 width="220"
@@ -402,14 +419,14 @@ function Content() {
             </div>
 
             <div className="flex h-120 w-120 overflow-hidden rounded-md bg-side select-none">
-              <GambarKonten
+              <img
                 src={satu("keunggulan").gambar2_url}
                 alt={satu("keunggulan").gambar2_alt}
-                className="h-full w-full object-cover"
+                className="object-cover"
               />
             </div>
 
-            <div className="flex w-full min-w-0 max-w-2xl flex-col gap-10">
+            <div className="flex flex-col gap-10">
               <div className="flex w-fit flex-col gap-2 select-none">
                 <h2 className="text-5xl font-extrabold text-accentThrd">
                   {satu("keunggulan").judul}
@@ -418,9 +435,9 @@ function Content() {
                 <div className="h-1 w-full rounded-full bg-linear-to-r from-primary from-30% to-side to-40%" />
               </div>
 
-              <div className="relative h-fit w-full max-w-2xl">
-                <div className="relative z-1 min-h-24 w-full max-w-xl translate-x-3 -translate-y-3 break-words rounded-sm bg-tertiary p-3 outline-2 outline-accentThrd 2xl:max-w-2xl">
-                  <p className="min-h-16 break-words text-sm leading-6 text-quaternary">
+              <div className="relative h-fit w-fit">
+                <div className="relative z-1 max-w-xl translate-x-3 -translate-y-3 rounded-sm bg-tertiary p-3 outline-2 outline-accentThrd 2xl:max-w-2xl">
+                  <p className="text-sm leading-6 text-quaternary">
                     {satu("keunggulan").deskripsi}
                   </p>
                 </div>
@@ -432,7 +449,7 @@ function Content() {
 
           <div className="relative flex flex-row items-center justify-between overflow-hidden bg-linear-to-r from-secondary/50 from-20% to-white/0 to-50% p-10 px-20">
             <div className="absolute left-1/2 -z-1 flex h-80 w-80 -translate-x-1/2 scale-150 items-center justify-center rounded-full bg-side opacity-40 select-none">
-              <GambarKonten
+              <img
                 src={satu("keunggulan", 1).gambar_url}
                 alt={satu("keunggulan", 1).gambar_alt}
                 width="220"
@@ -440,14 +457,14 @@ function Content() {
             </div>
 
             <div className="flex h-120 w-120 overflow-hidden rounded-md bg-side select-none">
-              <GambarKonten
+              <img
                 src={satu("keunggulan", 1).gambar2_url}
                 alt={satu("keunggulan", 1).gambar2_alt}
-                className="h-full w-full object-cover"
+                className="object-cover"
               />
             </div>
 
-            <div className="flex w-full min-w-0 max-w-2xl flex-col items-end gap-10">
+            <div className="flex flex-col items-end gap-10">
               <div className="flex w-fit flex-col gap-2 select-none">
                 <h2 className="text-5xl font-extrabold text-accentThrd">
                   {satu("keunggulan", 1).judul}
@@ -456,9 +473,9 @@ function Content() {
                 <div className="h-1 w-full rounded-full bg-linear-to-l from-primary from-30% to-side to-40%" />
               </div>
 
-              <div className="relative h-fit w-full max-w-2xl">
-                <div className="relative z-1 min-h-24 w-full max-w-xl translate-x-3 -translate-y-3 break-words rounded-sm bg-tertiary p-3 outline-2 outline-accentThrd 2xl:max-w-2xl">
-                  <p className="min-h-16 break-words text-sm leading-6 text-quaternary">
+              <div className="relative h-fit w-fit">
+                <div className="relative z-1 max-w-xl translate-x-3 -translate-y-3 rounded-sm bg-tertiary p-3 outline-2 outline-accentThrd 2xl:max-w-2xl">
+                  <p className="text-sm leading-6 text-quaternary">
                     {satu("keunggulan", 1).deskripsi}
                   </p>
                 </div>
@@ -470,7 +487,7 @@ function Content() {
 
           <div className="relative flex flex-row-reverse items-center justify-between overflow-hidden bg-linear-to-l from-secondary/50 from-20% to-white/0 to-50% p-10 px-20">
             <div className="absolute left-1/2 -z-1 flex h-80 w-80 -translate-x-1/2 scale-150 items-center justify-center rounded-full bg-side opacity-40 select-none">
-              <GambarKonten
+              <img
                 src={satu("keunggulan", 2).gambar_url}
                 alt={satu("keunggulan", 2).gambar_alt}
                 width="220"
@@ -478,14 +495,14 @@ function Content() {
             </div>
 
             <div className="flex h-120 w-120 items-center justify-center overflow-hidden rounded-md bg-side select-none">
-              <GambarKonten
+              <img
                 src={satu("keunggulan", 2).gambar2_url}
                 alt={satu("keunggulan", 2).gambar2_alt}
-                className="h-full w-full object-cover"
+                className="object-cover"
               />
             </div>
 
-            <div className="flex w-full min-w-0 max-w-2xl flex-col gap-10">
+            <div className="flex flex-col gap-10">
               <div className="flex w-fit flex-col gap-2 select-none">
                 <h2 className="text-5xl font-extrabold text-accentThrd">
                   {satu("keunggulan", 2).judul}
@@ -494,9 +511,9 @@ function Content() {
                 <div className="h-1 w-full rounded-full bg-linear-to-r from-primary from-30% to-side to-40%" />
               </div>
 
-              <div className="relative h-fit w-full max-w-2xl">
-                <div className="relative z-1 min-h-24 w-full max-w-xl translate-x-3 -translate-y-3 break-words rounded-sm bg-tertiary p-3 outline-2 outline-accentThrd 2xl:max-w-2xl">
-                  <p className="min-h-16 break-words text-sm leading-6 text-quaternary">
+              <div className="relative h-fit w-fit">
+                <div className="relative z-1 max-w-xl translate-x-3 -translate-y-3 rounded-sm bg-tertiary p-3 outline-2 outline-accentThrd 2xl:max-w-2xl">
+                  <p className="text-sm leading-6 text-quaternary">
                     {satu("keunggulan", 2).deskripsi}
                   </p>
                 </div>
@@ -508,7 +525,7 @@ function Content() {
 
           <div className="relative flex flex-row items-center justify-between overflow-hidden bg-linear-to-r from-secondary/50 from-20% to-white/0 to-50% p-10 px-20">
             <div className="absolute left-1/2 -z-1 flex h-80 w-80 -translate-x-1/2 scale-150 items-center justify-center rounded-full bg-side opacity-40 select-none">
-              <GambarKonten
+              <img
                 src={satu("keunggulan", 3).gambar_url}
                 alt={satu("keunggulan", 3).gambar_alt}
                 width="220"
@@ -516,14 +533,14 @@ function Content() {
             </div>
 
             <div className="flex h-120 w-120 overflow-hidden rounded-md bg-side select-none">
-              <GambarKonten
+              <img
                 src={satu("keunggulan", 3).gambar2_url}
                 alt={satu("keunggulan", 3).gambar2_alt}
-                className="h-full w-full object-cover"
+                className="object-cover"
               />
             </div>
 
-            <div className="flex w-full min-w-0 max-w-2xl flex-col items-end gap-10">
+            <div className="flex flex-col items-end gap-10">
               <div className="flex w-fit flex-col gap-2 select-none">
                 <h2 className="text-5xl font-extrabold text-accentThrd">
                   {satu("keunggulan", 3).judul}
@@ -532,9 +549,9 @@ function Content() {
                 <div className="h-1 w-full rounded-full bg-linear-to-l from-primary from-30% to-side to-40%" />
               </div>
 
-              <div className="relative h-fit w-full max-w-2xl">
-                <div className="relative z-1 min-h-24 w-full max-w-xl translate-x-3 -translate-y-3 break-words rounded-sm bg-tertiary p-3 outline-2 outline-accentThrd 2xl:max-w-2xl">
-                  <p className="min-h-16 break-words text-sm leading-6 text-quaternary">
+              <div className="relative h-fit w-fit">
+                <div className="relative z-1 max-w-xl translate-x-3 -translate-y-3 rounded-sm bg-tertiary p-3 outline-2 outline-accentThrd 2xl:max-w-2xl">
+                  <p className="text-sm leading-6 text-quaternary">
                     {satu("keunggulan", 3).deskripsi}
                   </p>
                 </div>
@@ -546,7 +563,7 @@ function Content() {
 
           <div className="relative flex flex-row-reverse items-center justify-between overflow-hidden bg-linear-to-l from-secondary/50 from-20% to-white/0 to-50% p-10 px-20">
             <div className="absolute left-1/2 -z-1 flex h-80 w-80 -translate-x-1/2 scale-150 items-center justify-center rounded-full bg-side opacity-40 select-none">
-              <GambarKonten
+              <img
                 src={satu("keunggulan", 4).gambar_url}
                 alt={satu("keunggulan", 4).gambar_alt}
                 width="220"
@@ -554,14 +571,14 @@ function Content() {
             </div>
 
             <div className="flex h-120 w-120 overflow-hidden rounded-md bg-side select-none">
-              <GambarKonten
+              <img
                 src={satu("keunggulan", 4).gambar2_url}
                 alt={satu("keunggulan", 4).gambar2_alt}
-                className="h-full w-full object-cover"
+                className="object-cover"
               />
             </div>
 
-            <div className="flex w-full min-w-0 max-w-2xl flex-col gap-10">
+            <div className="flex flex-col gap-10">
               <div className="flex w-fit flex-col gap-2 select-none">
                 <h2 className="text-5xl font-extrabold text-accentThrd">
                   {satu("keunggulan", 4).judul}
@@ -570,9 +587,9 @@ function Content() {
                 <div className="h-1 w-full rounded-full bg-linear-to-r from-primary from-30% to-side to-40%" />
               </div>
 
-              <div className="relative h-fit w-full max-w-2xl">
-                <div className="relative z-1 min-h-24 w-full max-w-xl translate-x-3 -translate-y-3 break-words rounded-sm bg-tertiary p-3 outline-2 outline-accentThrd 2xl:max-w-2xl">
-                  <p className="min-h-16 break-words text-sm leading-6 text-quaternary">
+              <div className="relative h-fit w-fit">
+                <div className="relative z-1 max-w-xl translate-x-3 -translate-y-3 rounded-sm bg-tertiary p-3 outline-2 outline-accentThrd 2xl:max-w-2xl">
+                  <p className="text-sm leading-6 text-quaternary">
                     {satu("keunggulan", 4).deskripsi}
                   </p>
                 </div>
@@ -584,7 +601,7 @@ function Content() {
 
           <div className="relative flex flex-row items-center justify-between overflow-hidden bg-linear-to-r from-secondary/50 from-20% to-white/0 to-50% p-10 px-20">
             <div className="absolute left-1/2 -z-1 flex h-80 w-80 -translate-x-1/2 scale-150 items-center justify-center rounded-full bg-side opacity-40 select-none">
-              <GambarKonten
+              <img
                 src={satu("keunggulan", 5).gambar_url}
                 alt={satu("keunggulan", 5).gambar_alt}
                 width="220"
@@ -592,14 +609,14 @@ function Content() {
             </div>
 
             <div className="flex h-120 w-120 overflow-hidden rounded-md bg-side select-none">
-              <GambarKonten
+              <img
                 src={satu("keunggulan", 5).gambar2_url}
                 alt={satu("keunggulan", 5).gambar2_alt}
-                className="h-full w-full object-cover"
+                className="object-cover"
               />
             </div>
 
-            <div className="flex w-full min-w-0 max-w-2xl flex-col items-end gap-10">
+            <div className="flex flex-col items-end gap-10">
               <div className="flex w-fit flex-col gap-2 select-none">
                 <h2 className="text-5xl font-extrabold text-accentThrd">
                   {satu("keunggulan", 5).judul}
@@ -608,9 +625,9 @@ function Content() {
                 <div className="h-1 w-full rounded-full bg-linear-to-l from-primary from-30% to-side to-40%" />
               </div>
 
-              <div className="relative h-fit w-full max-w-2xl">
-                <div className="relative z-1 min-h-24 w-full max-w-xl translate-x-3 -translate-y-3 break-words rounded-sm bg-tertiary p-3 outline-2 outline-accentThrd 2xl:max-w-2xl">
-                  <p className="min-h-16 break-words text-sm leading-6 text-quaternary">
+              <div className="relative h-fit w-fit">
+                <div className="relative z-1 max-w-xl translate-x-3 -translate-y-3 rounded-sm bg-tertiary p-3 outline-2 outline-accentThrd 2xl:max-w-2xl">
+                  <p className="text-sm leading-6 text-quaternary">
                     {satu("keunggulan", 5).deskripsi}
                   </p>
                 </div>

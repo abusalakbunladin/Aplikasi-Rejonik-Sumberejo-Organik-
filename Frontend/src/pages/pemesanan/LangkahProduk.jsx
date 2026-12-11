@@ -567,7 +567,7 @@ export default function LangkahProduk({
             )}
             {cart.map((c) => {
               const v = varianMap[c.id];
-              const maxStokVarian = v?.stok ?? 0;
+              const maxStokVarian = Math.max(0, Math.min(v?.stok ?? 0, MAKS_JUMLAH));
               return (
                 <div
                   key={c.id}
@@ -694,6 +694,11 @@ export default function LangkahProduk({
                           {rp(c.qty * (v?.harga ?? 0))}
                         </p>
                       </div>
+                      {c.qty >= MAKS_JUMLAH && (
+                        <p role="status" className="mt-2 text-xs font-medium text-quaternary">
+                          Batas pembelian 1.000 kemasan per varian sudah tercapai.
+                        </p>
+                      )}
                     </div>
 
                     <motion.button
