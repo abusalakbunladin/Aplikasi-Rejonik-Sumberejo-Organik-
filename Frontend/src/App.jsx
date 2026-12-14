@@ -21,7 +21,6 @@ const Certificate = lazy(() => import("./pages/certificate.jsx"));
 const Contact = lazy(() => import("./pages/contact.jsx"));
 const FAQ = lazy(() => import("./pages/faq.jsx"));
 const Pesan = lazy(() => import("./pages/order.jsx"));
-const KebijakanPrivasi = lazy(() => import("./pages/privacy.jsx"));
 const MasukPelanggan = lazy(() => import("./pages/masuk.jsx"));
 const AkunPelanggan = lazy(() => import("./pages/akun.jsx"));
 
@@ -43,6 +42,7 @@ const Konten = lazy(() => import("./admin/pages/konten.jsx"));
 const PesanMasuk = lazy(() => import("./admin/pages/pesanMasuk.jsx"));
 const Laporan = lazy(() => import("./admin/pages/laporan.jsx"));
 const PenangananPembeliAdmin = lazy(() => import("./admin/pages/privasi.jsx"));
+const ResetPasswordAdmin = lazy(() => import("./admin/pages/resetPassword.jsx"));
 
 const Memuat = () => (
   <div
@@ -98,10 +98,6 @@ export default function App() {
                 <Route path="/cek-pesanan" element={<Navigate to="/akun" replace />} />
                 <Route path="/pesan" element={<GerbangPelanggan><Pesan /></GerbangPelanggan>} />
                 <Route path="/pesan/:id" element={<GerbangPelanggan><Pesan /></GerbangPelanggan>} />
-                <Route
-                  path="/kebijakan-privasi"
-                  element={<KebijakanPrivasi />}
-                />
               </Route>
 
               <Route element={<AreaAdmin />}>
@@ -122,6 +118,7 @@ export default function App() {
                 <Route path="pesan-masuk" element={<PesanMasuk />} />
                 <Route path="laporan" element={<Laporan />} />
                 <Route path="penanganan-pembeli" element={<PenangananPembeliAdmin />} />
+                <Route path="reset-kata-sandi" element={<ResetPasswordAdmin />} />
                 <Route path="penanganan-user" element={<Navigate to="/admin/penanganan-pembeli" replace />} />
                 <Route path="privasi" element={<Navigate to="/admin/penanganan-pembeli" replace />} />
                 </Route>

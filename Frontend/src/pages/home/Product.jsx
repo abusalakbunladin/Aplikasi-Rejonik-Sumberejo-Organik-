@@ -46,7 +46,6 @@ export default function Product() {
       hentikanPolling();
     };
   }, []);
-  const fotoCadangan = satu("produk_bawaan", 0, "umum").gambar_url;
   // Nama produk memakai satu warna tema (hijau tua = primary) di semua kartu, sama dengan halaman Produk.
   // HP/tablet (< lg): kartu jadi bagian carousel (KatalogGeser varian "beranda"); lebarnya diatur `.katalog-kartu-beranda`
   // (lebih sempit dari layar agar kartu berikutnya mengintip), `max-lg:w-full` membuat kartu mengisi pembungkusnya,
@@ -269,9 +268,8 @@ export default function Product() {
                       <div key={p.id} className={`procard ${proWrapper}`}>
                         <div id={`pro${i + 1}`} className={`${proCard}`}>
                           <GambarProduk
-                            key={`${p.id}-${p.gambar_url || ""}-${fotoCadangan || ""}`}
+                            key={`${p.id}-${p.gambar_url || ""}`}
                             src={p.gambar_url}
-                            cadangan={fotoCadangan}
                             alt={p.gambar_alt || p.nama}
                             className="mb-3 aspect-16/10 w-full rounded-sm object-cover outline-2 outline-accentThrd select-none lg:mb-5 lg:aspect-auto lg:h-56 lg:w-56 xl:h-70 xl:w-70"
                           />

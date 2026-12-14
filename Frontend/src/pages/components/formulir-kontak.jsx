@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import { Link } from "react-router-dom";
 import { api } from "../../lib/api.js";
 import { ambilKonfigurasi } from "../../lib/konfigurasi.js";
 import { headerCaptcha, pesanGalatCaptcha } from "../../lib/captcha.js";
@@ -181,16 +180,7 @@ export default function FormulirKontak() {
       </div>
 
       <p className="text-xs leading-5 text-quaternary">
-        Informasi pada formulir ini digunakan untuk menanggapi pesan Anda. Baca{" "}
-        <Link
-          to="/kebijakan-privasi"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-semibold underline"
-        >
-          Kebijakan Privasi
-        </Link>
-        .
+        Informasi pada formulir ini digunakan untuk menanggapi pesan Anda.
       </p>
       {!captcha.siap && (
         <div className="space-y-2" role="alert">

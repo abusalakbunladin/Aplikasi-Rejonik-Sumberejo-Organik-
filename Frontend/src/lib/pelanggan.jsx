@@ -50,6 +50,17 @@ export function PelangganProvider({ children }) {
     return data;
   }, []);
 
+  const mintaResetKataSandi = useCallback(async (no_telepon, headers) => {
+    return api("/pelanggan/lupa-password", { method: "POST", body: { no_telepon }, headers });
+  }, []);
+
+  const resetKataSandi = useCallback(async (body, headers) => {
+    const data = await api("/pelanggan/reset-password", { method: "POST", body, headers });
+    setPelanggan(null);
+    setStatus("keluar");
+    return data;
+  }, []);
+
   const perbaruiProfil = useCallback(async (body) => {
     const data = await api("/pelanggan/profil", { method: "PATCH", body });
     setPelanggan(data);
@@ -63,7 +74,7 @@ export function PelangganProvider({ children }) {
     await api("/pelanggan/keluar", { method: "POST" }).catch(() => {});
   }, []);
 
-  const nilai = useMemo(() => ({ status, pelanggan, masuk, daftar, keluar, muatSesi, perbaruiProfil }), [status, pelanggan, masuk, daftar, keluar, muatSesi, perbaruiProfil]);
+  const nilai = useMemo(() => ({ status, pelanggan, masuk, daftar, mintaResetKataSandi, resetKataSandi, keluar, muatSesi, perbaruiProfil }), [status, pelanggan, masuk, daftar, mintaResetKataSandi, resetKataSandi, keluar, muatSesi, perbaruiProfil]);
   return <PelangganContext.Provider value={nilai}>{children}</PelangganContext.Provider>;
 }
 

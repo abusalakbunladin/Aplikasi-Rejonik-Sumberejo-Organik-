@@ -314,6 +314,13 @@ export const setBatasStokVarian = (id, batas) =>
 
 // ---- Media (gambar yang diunggah admin) ----
 export const getMedia = () => request("/media");
+export const replaceMedia = (id, file) => {
+  const form = new FormData();
+  form.append("file", file);
+  return request(`/media/${id}/gambar`, { method: "PUT", body: form });
+};
+export const renameMedia = (id, namaAsli) =>
+  request(`/media/${id}/nama`, { method: "PATCH", body: { nama_asli: namaAsli } });
 export const uploadMedia = (file, altText) => {
   const form = new FormData();
   form.append("file", file);
@@ -406,3 +413,10 @@ export const pratinjauHapusDataPembeli = (data) =>
   request("/privasi/hapus-data-pembeli/pratinjau", { method: "POST", body: data });
 export const hapusDataPembeli = (data) =>
   request("/privasi/hapus-data-pembeli", { method: "POST", body: data });
+
+export const getPermintaanResetKataSandi = (status = "menunggu") =>
+  request(`/privasi/permintaan-reset-password?status=${encodeURIComponent(status)}`);
+export const terbitkanKodeResetKataSandi = (id) =>
+  request(`/privasi/permintaan-reset-password/${id}/terbitkan-kode`, { method: "POST" });
+export const tolakPermintaanResetKataSandi = (id) =>
+  request(`/privasi/permintaan-reset-password/${id}/tolak`, { method: "POST" });

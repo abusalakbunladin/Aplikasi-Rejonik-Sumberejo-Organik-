@@ -28,6 +28,13 @@ export default function Media() {
   const [pratinjauId, setPratinjauId] = useState(null);
   const [ukuranPiksel, setUkuranPiksel] = useState({});
   const inputBerkas = useRef(null);
+  const inputGantiBerkas = useRef(null);
+  const targetGantiRef = useRef(null);
+  const [aksiMediaId, setAksiMediaId] = useState(null);
+  const [ubahNamaId, setUbahNamaId] = useState(null);
+  const [namaEdit, setNamaEdit] = useState("");
+  const [errorAksi, setErrorAksi] = useState("");
+  const [suksesAksi, setSuksesAksi] = useState("");
   const totalUkuran = berkas.reduce((total, file) => total + file.size, 0);
 
   const muat = useCallback(async () => {
@@ -110,6 +117,68 @@ export default function Media() {
       await muat();
     } catch (err) {
       window.alert(err.message || "Gagal menghapus gambar.");
+    }
+  }
+
+  async function handleGantiBerkas(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    const id = targetGantiRef.current;
+    targetGantiRef.current = null;
+    if (!file || !id) return;
+    const media = daftar.find((item) => item.id === id);
+    if (!media) return;
+    if (file.size > MAKS_MB * 1048576) {
+      setErrorAksi(`File baru melebihi batas ${MAKS_MB} MB.`);
+      setSuksesAksi("");
+      return;
+    }
+    const jumlahDipakai = Number(media.jumlah_dipakai || 0);
+    const konfirmasi = jumlahDipakai > 0
+      ? `Ganti isi gambar “${media.nama_asli || `#${media.id}`}”? ${jumlahDipakai} penempatan yang sekarang memakai gambar ini akan otomatis menampilkan gambar baru.`
+      : `Ganti isi gambar “${media.nama_asli || `#${media.id}`}”? ID dan nama gambar akan tetap dipertahankan.`;
+    if (!window.confirm(konfirmasi)) return;
+
+    setAksiMediaId(id);
+    setErrorAksi("");
+    setSuksesAksi("");
+    try {
+      await api.replaceMedia(id, file);
+      setSuksesAksi(`Gambar “${media.nama_asli || `#${media.id}`}” berhasil diganti. Semua penempatannya tetap tertaut.`);
+      setUkuranPiksel((sebelumnya) => {
+        const berikutnya = { ...sebelumnya };
+        delete berikutnya[id];
+        return berikutnya;
+      });
+      await muat();
+    } catch (err) {
+      setErrorAksi(err.message || "Gambar gagal diganti.");
+    } finally {
+      setAksiMediaId(null);
+    }
+  }
+
+  async function handleUbahNama(event, media) {
+    event.preventDefault();
+    const nama = namaEdit.trim();
+    if (!nama) {
+      setErrorAksi("Nama gambar tidak boleh kosong.");
+      setSuksesAksi("");
+      return;
+    }
+
+    setAksiMediaId(media.id);
+    setErrorAksi("");
+    setSuksesAksi("");
+    try {
+      const hasil = await api.renameMedia(media.id, nama);
+      setUbahNamaId(null);
+      setSuksesAksi(`Nama gambar berhasil diubah menjadi “${hasil.nama_asli}”.`);
+      await muat();
+    } catch (err) {
+      setErrorAksi(err.message || "Nama gambar gagal diubah.");
+    } finally {
+      setAksiMediaId(null);
     }
   }
 
@@ -212,6 +281,18 @@ export default function Media() {
       {!loading && error && <p className="text-sm text-red-600">{error}</p>}
       {!loading && !error && daftar.length === 0 && <p className="text-sm text-quaternary/70">Belum ada gambar. Unggah gambar pertama di atas.</p>}
 
+      <input
+        ref={inputGantiBerkas}
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg"
+        className="sr-only"
+        tabIndex={-1}
+        aria-label="Pilih gambar pengganti"
+        onChange={handleGantiBerkas}
+      />
+      <Notice>{errorAksi}</Notice>
+      <Notice type="success">{suksesAksi}</Notice>
+
       <HapusSemuaButton rows={daftar} label="gambar media" onDelete={(m) => api.deleteMedia(m.id)} onDone={muat} warning="Gambar yang sedang dipakai konten atau produk tidak dapat dihapus." />
       <div className="grid content-start grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {daftar.map((m) => (
@@ -233,12 +314,29 @@ export default function Media() {
               <p>Diunggah: {formatTanggal(m.tanggal)}</p>
               {m.alt_text && <p className="line-clamp-2">Alt: {m.alt_text}</p>}
               {m.dipakai_di?.length > 0 && <div className="rounded-md bg-amber-50 p-2 text-amber-950"><p className="mb-1 font-semibold">Dipakai di:</p><ul className="list-inside list-disc space-y-0.5">{m.dipakai_di.slice(0, 4).map((tempat) => <li key={tempat} className="break-words">{tempat}</li>)}</ul>{m.dipakai_di.length > 4 && <p className="mt-1">+{m.dipakai_di.length - 4} lokasi lainnya</p>}</div>}
+              {ubahNamaId === m.id && (
+                <form onSubmit={(event) => void handleUbahNama(event, m)} className="space-y-2 rounded-lg border border-quaternary/15 bg-neutral-50 p-3">
+                  <label className="flex flex-col gap-1 font-semibold text-accentThrd">
+                    Nama gambar
+                    <Input autoFocus value={namaEdit} maxLength={245} disabled={aksiMediaId !== null} onChange={(event) => setNamaEdit(event.target.value)} />
+                  </label>
+                  <p className="text-[11px] leading-4 text-quaternary">Ekstensi file dipertahankan. Nama yang sudah dipakai otomatis diberi nomor, misalnya “foto (1).jpg”. Alamat dan penempatan foto tidak berubah.</p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="submit" disabled={aksiMediaId !== null}>{aksiMediaId === m.id ? "Menyimpan…" : "Simpan nama"}</Button>
+                    <Button type="button" variant="ghost" disabled={aksiMediaId !== null} onClick={() => { setUbahNamaId(null); setNamaEdit(""); }}>Batal</Button>
+                  </div>
+                </form>
+              )}
               <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-2">
                 <button type="button" onClick={() => setPratinjauId(m.id)} className="cursor-pointer font-semibold text-primary hover:underline">Pratinjau</button>
                 <button type="button" onClick={() => handleSalin(m)} className="cursor-pointer font-semibold text-secondary hover:underline">
                   {tersalin === m.id ? "Tersalin ✓" : "Salin alamat"}
                 </button>
-                <button type="button" onClick={() => handleHapus(m)} className="cursor-pointer font-semibold text-red-700 hover:underline">Hapus</button>
+                <button type="button" disabled={aksiMediaId !== null} onClick={() => { targetGantiRef.current = m.id; inputGantiBerkas.current?.click(); }} className="min-h-10 cursor-pointer font-semibold text-primary hover:underline disabled:cursor-wait disabled:opacity-50">
+                  {aksiMediaId === m.id ? "Memproses…" : "Ganti gambar"}
+                </button>
+                <button type="button" disabled={aksiMediaId !== null} onClick={() => { setUbahNamaId(m.id); setNamaEdit((m.nama_asli || "gambar").replace(/\.[^.]+$/, "")); setErrorAksi(""); setSuksesAksi(""); }} className="min-h-10 cursor-pointer font-semibold text-primary hover:underline disabled:cursor-wait disabled:opacity-50">Ubah nama</button>
+                <button type="button" disabled={aksiMediaId !== null} onClick={() => handleHapus(m)} className="cursor-pointer font-semibold text-red-700 hover:underline disabled:cursor-wait disabled:opacity-50">Hapus</button>
               </div>
             </div>
           </article>

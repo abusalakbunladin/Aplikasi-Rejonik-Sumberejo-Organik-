@@ -52,6 +52,10 @@ const NAV_GROUPS = [
     ownerOnly: true,
     items: [{ to: "/admin/penanganan-pembeli", label: "Pengatur Akun Pembeli" }],
   },
+  {
+    label: "Keamanan Akun",
+    items: [{ to: "/admin/reset-kata-sandi", label: "Permintaan Lupa Kata Sandi" }],
+  },
 ];
 
 function judulHalamanAktif(pathname) {
