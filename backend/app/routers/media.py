@@ -1,4 +1,6 @@
 import logging
+import os
+import re
 from collections import defaultdict
 
 from sqlalchemy import or_
@@ -8,12 +10,40 @@ from sqlalchemy.orm import Session
 
 from app.deps import get_db, get_current_user
 from app.models import Media, Produk, KontenSitus
-from app.schemas import MediaResponse
+from app.schemas import MediaNamaUpdate, MediaResponse
 from app.storage import simpan_gambar, hapus_file, maks_batch_mb
 
 router = APIRouter(prefix="/media", tags=["Media"])
 logger = logging.getLogger(__name__)
 MAKS_FILE_BATCH = 20
+EKSTENSI_MIME = {
+    "image/png": ".png",
+    "image/jpeg": ".jpg",
+    "image/webp": ".webp",
+    "image/svg+xml": ".svg",
+}
+
+
+def _nama_asli_unik(db: Session, nama: str | None, mime: str, kecuali_id: int | None = None) -> str:
+    """Bersihkan nama tampilan dan tambahkan (1), (2), dst. tanpa mengubah ekstensi format."""
+    ekstensi = EKSTENSI_MIME.get(mime, ".img")
+    nama = str(nama or "").replace("\\", "/").rsplit("/", 1)[-1]
+    nama = re.sub(r"[\x00-\x1f\x7f]", "", nama).strip(" .")
+    dasar = os.path.splitext(nama)[0].strip(" .") or "gambar"
+    dasar = dasar[: 255 - len(ekstensi)].rstrip(" .") or "gambar"
+
+    sudah_dipakai = {
+        str(nama_ada).casefold()
+        for media_id, nama_ada in db.query(Media.id, Media.nama_asli).filter(Media.nama_asli.isnot(None)).all()
+        if media_id != kecuali_id and nama_ada
+    }
+    kandidat = f"{dasar}{ekstensi}"
+    urutan = 1
+    while kandidat.casefold() in sudah_dipakai:
+        akhiran = f" ({urutan}){ekstensi}"
+        kandidat = f"{dasar[: 255 - len(akhiran)].rstrip(' .') or 'gambar'}{akhiran}"
+        urutan += 1
+    return kandidat
 
 
 def pastikan_media_ada(db: Session, media_id: int | None):
@@ -26,7 +56,7 @@ def _simpan_metadata(db: Session, file: UploadFile, alt_text: str | None):
     try:
         media = Media(
             nama_file=nama_file,
-            nama_asli=(file.filename or "")[:255] or None,
+            nama_asli=_nama_asli_unik(db, file.filename, mime),
             mime=mime,
             ukuran_byte=ukuran,
             alt_text=alt_text,
@@ -47,10 +77,12 @@ def list_media(db: Session = Depends(get_db), current_user: str = Depends(get_cu
     daftar = db.query(Media).order_by(Media.tanggal.desc(), Media.id.desc()).all()
     pemakaian: dict[int, set[str]] = defaultdict(set)
 
+    # Satu query untuk seluruh produk yang memiliki gambar. Satu produk dihitung satu kali.
     produk_bergambar = db.query(Produk.id, Produk.gambar_id, Produk.nama).filter(Produk.gambar_id.isnot(None)).all()
     for produk_id, gambar_id, nama in produk_bergambar:
         pemakaian[gambar_id].add(f"Produk: {nama} (#{produk_id})")
 
+    # Satu query untuk seluruh konten yang memakai salah satu dari dua kolom gambar.
     konten_bergambar = (
         db.query(KontenSitus.id, KontenSitus.gambar_id, KontenSitus.gambar2_id, KontenSitus.halaman, KontenSitus.bagian, KontenSitus.judul)
         .filter(or_(KontenSitus.gambar_id.isnot(None), KontenSitus.gambar2_id.isnot(None)))
@@ -85,6 +117,53 @@ def upload_media(
     return _simpan_metadata(db, file, alt_text)
 
 
+@router.put("/{media_id}/gambar", response_model=MediaResponse)
+def ganti_gambar_media(
+    media_id: int,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
+    """Ganti isi file pada identitas media yang sama agar semua relasi produk/konten tetap tertaut."""
+    media = db.query(Media).filter(Media.id == media_id).first()
+    if not media:
+        raise HTTPException(status_code=404, detail="Media tidak ditemukan")
+
+    nama_file_baru, mime_baru, ukuran_baru = simpan_gambar(file)
+    nama_file_lama = media.nama_file
+    try:
+        media.nama_file = nama_file_baru
+        media.mime = mime_baru
+        media.ukuran_byte = ukuran_baru
+        # ID, nama tampilan, teks alternatif, dan seluruh referensi produk/konten dipertahankan.
+        db.commit()
+    except Exception:
+        db.rollback()
+        hapus_file(nama_file_baru)
+        raise
+
+    db.refresh(media)
+    hapus_file(nama_file_lama)
+    return media
+
+
+@router.patch("/{media_id}/nama", response_model=MediaResponse)
+def ubah_nama_media(
+    media_id: int,
+    data: MediaNamaUpdate,
+    db: Session = Depends(get_db),
+    current_user: str = Depends(get_current_user),
+):
+    media = db.query(Media).filter(Media.id == media_id).first()
+    if not media:
+        raise HTTPException(status_code=404, detail="Media tidak ditemukan")
+
+    media.nama_asli = _nama_asli_unik(db, data.nama_asli, media.mime, kecuali_id=media.id)
+    db.commit()
+    db.refresh(media)
+    return media
+
+
 @router.post("/batch")
 def upload_media_batch(
     files: list[UploadFile] = File(...),
@@ -110,6 +189,7 @@ def upload_media_batch(
         try:
             media = _simpan_metadata(db, file, alt_text)
             if total_tersimpan + media.ukuran_byte > maks_total_bytes:
+                # Gambar tidak boleh tertinggal di database/disk bila batas total batch terlampaui.
                 nama_file_kelebihan = media.nama_file
                 db.delete(media)
                 db.commit()
@@ -119,7 +199,7 @@ def upload_media_batch(
                     detail=f"Total unggahan massal maksimal {maks_total_bytes / 1048576:g} MB.",
                 )
             total_tersimpan += media.ukuran_byte
-            hasil.append({"nama_asli": nama_asli, "status": "berhasil", "media": MediaResponse.model_validate(media).model_dump(mode="json")})
+            hasil.append({"nama_asli": media.nama_asli, "status": "berhasil", "media": MediaResponse.model_validate(media).model_dump(mode="json")})
         except HTTPException as err:
             hasil.append({"nama_asli": nama_asli, "status": "gagal", "pesan": err.detail})
         except Exception:

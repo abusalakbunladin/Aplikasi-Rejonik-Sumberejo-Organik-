@@ -1,5 +1,8 @@
 """Endpoint admin untuk anonimisasi data pembeli (P17). Nomor telepon dikirim melalui body POST, bukan query string."""
+import hashlib
 import re
+import secrets
+from datetime import timedelta
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -8,9 +11,9 @@ from sqlalchemy import func, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.deps import butuh_pemilik, get_db
-from app import log_aktivitas
-from app.models import Order, Pelanggan
+from app.deps import butuh_pemilik, get_current_user, get_db
+from app import log_aktivitas, waktu
+from app.models import Order, Pelanggan, PermintaanResetKataSandi
 from app.penghapusan_data import anonimisasi, buat_pratinjau, normalkan_telepon
 
 router = APIRouter(prefix="/privasi", tags=["Privasi"])
@@ -102,6 +105,104 @@ def _data_akun(pelanggan: Pelanggan, jumlah_pesanan: int = 0) -> dict:
         "nama_jalan": pelanggan.nama_jalan,
         "detail_lainnya": pelanggan.detail_lainnya,
     }
+
+
+@router.get("/permintaan-reset-password")
+def daftar_permintaan_reset_password(
+    status: Literal["semua", "menunggu", "disetujui", "ditolak", "selesai", "kedaluwarsa"] = "menunggu",
+    db: Session = Depends(get_db),
+    admin: str = Depends(get_current_user),
+):
+    """Daftar permintaan reset sandi. Dapat dibaca admin atau pemilik; tidak pernah memuat hash kode reset."""
+    query = db.query(PermintaanResetKataSandi, Pelanggan).join(
+        Pelanggan, Pelanggan.id == PermintaanResetKataSandi.pelanggan_id,
+    )
+    if status != "semua":
+        query = query.filter(PermintaanResetKataSandi.status == status)
+    baris = query.order_by(PermintaanResetKataSandi.diminta_pada.desc(), PermintaanResetKataSandi.id.desc()).limit(100).all()
+    return {
+        "items": [
+            {
+                "id": permintaan.id,
+                "status": permintaan.status,
+                "diminta_pada": waktu.iso_wib(permintaan.diminta_pada),
+                "ditinjau_pada": waktu.iso_wib(permintaan.ditinjau_pada) if permintaan.ditinjau_pada else None,
+                "ditinjau_oleh": permintaan.ditinjau_oleh,
+                "kode_kedaluwarsa": waktu.iso_wib(permintaan.kode_kedaluwarsa) if permintaan.kode_kedaluwarsa else None,
+                "pelanggan": {"id": pelanggan.id, "nama": pelanggan.nama, "no_telepon": pelanggan.no_telepon, "aktif": pelanggan.aktif},
+            }
+            for permintaan, pelanggan in baris
+        ]
+    }
+
+
+@router.post("/permintaan-reset-password/{permintaan_id}/terbitkan-kode")
+def terbitkan_kode_reset_password(
+    permintaan_id: int,
+    db: Session = Depends(get_db),
+    admin: str = Depends(get_current_user),
+):
+    """Setujui setelah admin memverifikasi pembeli secara manual dan terbitkan kode satu kali 30 menit."""
+    permintaan = db.query(PermintaanResetKataSandi).filter(
+        PermintaanResetKataSandi.id == permintaan_id,
+    ).with_for_update().first()
+    if permintaan is None:
+        raise HTTPException(status_code=404, detail="Permintaan reset tidak ditemukan")
+    if permintaan.status not in ("menunggu", "disetujui"):
+        raise HTTPException(status_code=409, detail="Permintaan ini sudah selesai atau ditolak")
+
+    pelanggan = db.query(Pelanggan).filter(Pelanggan.id == permintaan.pelanggan_id).with_for_update().first()
+    if pelanggan is None or not pelanggan.aktif:
+        raise HTTPException(status_code=409, detail="Akun pembeli tidak tersedia atau sedang nonaktif")
+
+    sekarang = waktu.sekarang_utc()
+    kode = secrets.token_urlsafe(24)
+    kedaluwarsa = sekarang + timedelta(minutes=30)
+    permintaan.status = "disetujui"
+    permintaan.ditinjau_pada = sekarang
+    permintaan.ditinjau_oleh = admin
+    permintaan.kode_hash = hashlib.sha256(kode.encode("utf-8")).hexdigest()
+    permintaan.kode_kedaluwarsa = kedaluwarsa
+    log_aktivitas.catat(
+        db, admin, log_aktivitas.AKSI_RESET_PASSWORD_PELANGGAN, f"permintaan-reset:{permintaan.id}",
+        f"Kode reset sandi diterbitkan untuk akun pembeli #{pelanggan.id}; berlaku 30 menit.", saat=sekarang,
+    )
+    db.commit()
+    return {
+        "id": permintaan.id,
+        "kode_reset": kode,
+        "kode_kedaluwarsa": waktu.iso_wib(kedaluwarsa),
+        "pelanggan": {"id": pelanggan.id, "nama": pelanggan.nama, "no_telepon": pelanggan.no_telepon},
+    }
+
+
+@router.post("/permintaan-reset-password/{permintaan_id}/tolak")
+def tolak_permintaan_reset_password(
+    permintaan_id: int,
+    db: Session = Depends(get_db),
+    admin: str = Depends(get_current_user),
+):
+    permintaan = db.query(PermintaanResetKataSandi).filter(
+        PermintaanResetKataSandi.id == permintaan_id,
+    ).with_for_update().first()
+    if permintaan is None:
+        raise HTTPException(status_code=404, detail="Permintaan reset tidak ditemukan")
+    if permintaan.status not in ("menunggu", "disetujui"):
+        raise HTTPException(status_code=409, detail="Permintaan ini sudah selesai atau ditolak")
+
+    sekarang = waktu.sekarang_utc()
+    pelanggan_id = permintaan.pelanggan_id
+    permintaan.status = "ditolak"
+    permintaan.ditinjau_pada = sekarang
+    permintaan.ditinjau_oleh = admin
+    permintaan.kode_hash = None
+    permintaan.kode_kedaluwarsa = None
+    log_aktivitas.catat(
+        db, admin, log_aktivitas.AKSI_RESET_PASSWORD_PELANGGAN, f"permintaan-reset:{permintaan.id}",
+        f"Permintaan reset sandi akun pembeli #{pelanggan_id} ditolak.", saat=sekarang,
+    )
+    db.commit()
+    return {"pesan": "Permintaan reset kata sandi ditolak."}
 
 
 @router.get("/pelanggan")
@@ -249,6 +350,7 @@ def hapus_akun_pelanggan(
             target_pesan_ids=data.pesan_kontak_terkonfirmasi,
             commit=False,
         )
+        # Lepaskan referensi akun, tetapi simpan nomor/tanggal/nilai/item pesanan untuk rekonsiliasi.
         db.query(Order).filter(Order.customer_id == pelanggan.id).update(
             {Order.customer_id: None}, synchronize_session=False,
         )
