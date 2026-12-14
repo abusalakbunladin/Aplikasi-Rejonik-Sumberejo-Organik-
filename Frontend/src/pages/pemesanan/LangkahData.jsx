@@ -1,5 +1,4 @@
 import { Children, isValidElement, useState, useRef, useEffect } from "react";
-import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "motion/react";
 import Ikon from "./ikon.jsx";
 import CaptchaSendiri from "./CaptchaSendiri.jsx";
@@ -581,17 +580,7 @@ export default function LangkahData({
               </Perhatian>
             )}
             <p className="text-center text-xs leading-5 text-quaternary">
-              Data nama, nomor telepon, dan alamat digunakan untuk memproses
-              pesanan. Baca{" "}
-              <Link
-                to="/kebijakan-privasi"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-semibold underline underline-offset-2"
-              >
-                Kebijakan Privasi
-              </Link>{" "}
-              sebelum melanjutkan.
+              Nama, nomor telepon, dan alamat digunakan untuk memproses pesanan dan pengiriman Anda.
             </p>
             {captcha?.aktif && !terkunci && (
               <CaptchaSendiri

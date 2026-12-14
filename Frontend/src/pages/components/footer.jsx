@@ -492,9 +492,6 @@ export default function Footer() {
               </Link>
               {satu("footer").data.hak_cipta_akhir}
             </p>
-            <p className="mt-3 text-xs text-white/75">
-              <Link to="/kebijakan-privasi" onClick={handleFootClick} className="underline underline-offset-4 hover:text-white">Kebijakan Privasi</Link>
-            </p>
           </div>
         </div>
       </footer>

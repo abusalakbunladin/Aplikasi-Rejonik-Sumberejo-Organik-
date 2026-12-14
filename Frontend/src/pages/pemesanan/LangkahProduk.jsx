@@ -4,31 +4,9 @@ import { motion } from "motion/react";
 import { PesanGalat } from "./ui.jsx";
 import { MAKS_JUMLAH, beratLabel, beratRingkas, rp, rpSpasi } from "./util.js";
 import { urlMedia } from "../../lib/apiBase.js";
-import {
-  daftarSumberGambar,
-  sumberGambarPadaTahap,
-} from "../../lib/mediaFallback.js";
-import { useKonten } from "../../lib/konten.js";
+import GambarProduk from "../components/GambarProduk.jsx";
 
 const kartu = "rounded-sm border-2 border-accentThrd bg-tertiary";
-
-function GambarProdukPesan({ sumber, alt }) {
-  const [tahap, setTahap] = useState(0);
-  const src = sumberGambarPadaTahap(sumber, tahap);
-  if (!src) return null;
-  return (
-    <img
-      src={src}
-      alt={alt}
-      width="280"
-      height="280"
-      loading="lazy"
-      decoding="async"
-      onError={() => setTahap((sebelumnya) => sebelumnya + 1)}
-      className="aspect-square max-h-60 w-full rounded-md object-cover xl:max-w-60"
-    />
-  );
-}
 
 function Pil({ aktif, habis, children, ...rest }) {
   return (
@@ -104,12 +82,7 @@ export default function LangkahProduk({
     daftarVarian.find((v) => v.stok > 0) ??
     daftarVarian[0];
 
-  // Urutan sumber gambar: foto produk dari backend -> foto cadangan (Konten Halaman > Umum > Foto cadangan produk).
-  const fotoCadangan = useKonten("umum").satu("produk_bawaan").gambar_url;
-  const sumberGambar = daftarSumberGambar(
-    urlMedia(produkAktif?.gambar_url),
-    fotoCadangan,
-  );
+  const fotoProduk = urlMedia(produkAktif?.gambar_url);
   const diKeranjang = cart.find((c) => c.id === varianAktif?.id)?.qty ?? 0;
   const sisa = varianAktif
     ? Math.max(0, Math.min(varianAktif.stok, MAKS_JUMLAH) - diKeranjang)
@@ -174,13 +147,16 @@ export default function LangkahProduk({
 
             <div className="flex flex-col gap-8 md:items-center xl:flex-row">
               <div className="flex w-full flex-col items-center space-y-4 xl:w-70">
-                <GambarProdukPesan
-                  key={`${produkAktif.id}-${sumberGambar.join("|")}`}
-                  sumber={sumberGambar}
+                <GambarProduk
+                  key={`${produkAktif.id}-${fotoProduk || ""}`}
+                  src={fotoProduk}
+                  width="280"
+                  height="280"
                   alt={
                     produkAktif.gambar_alt ||
                     `Beras organik ${produkAktif.nama}`
                   }
+                  className="aspect-square max-h-60 w-full rounded-md object-cover xl:max-w-60"
                 />
                 <div className="space-y-2 text-center xl:text-left">
                   <p className="text-3xl leading-tight font-bold text-quaternary sm:text-[34px]">

@@ -77,7 +77,7 @@ export default function Navbar() {
           open: { backgroundColor: "#FFF9E3", borderColor: "#4D2E00" },
           scrolled: { backgroundColor: "#FFF9E3", borderColor: "#4D2E00" },
         }}
-        className={`nav fixed z-1000 flex h-fit w-full items-center justify-center border-b-2 p-2 backdrop-blur-xl ${isOpen ? "" : "shadow-lg"} ${
+        className={`nav fixed z-1000 flex min-h-22 max-h-22 w-full items-center justify-center border-b-2 p-2 backdrop-blur-xl ${isOpen ? "" : "shadow-lg"} ${
           isLightBackGrnd
             ? "bg-[#FFF9E3]"
             : isWhiteBg
