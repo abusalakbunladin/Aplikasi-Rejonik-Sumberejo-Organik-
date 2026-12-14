@@ -4,6 +4,7 @@ from app.database import SessionLocal
 from app.models import PERAN_PEMILIK, User, Pelanggan
 from app.security import COOKIE_SESI, COOKIE_SESI_PELANGGAN, HEADER_CSRF, NILAI_CSRF, NILAI_CSRF_PELANGGAN, verify_token
 
+# auto_error=False: token boleh datang dari header Authorization (Postman, skrip) ATAU dari cookie sesi (panel admin).
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/login", auto_error=False)
 
 def get_db():
@@ -21,6 +22,8 @@ def get_current_user(request: Request, token: str | None = Depends(oauth2_scheme
     if not token:
         raise HTTPException(status_code=401, detail="Not authenticated", headers={"WWW-Authenticate": "Bearer"})
 
+    # Cookie dikirim peramban otomatis, termasuk dari situs lain. Perubahan data lewat cookie wajib membawa header
+    # khusus yang tidak bisa dipasang situs lain tanpa izin CORS (selain SameSite=Strict pada cookie-nya).
     if dari_cookie and request.method not in ("GET", "HEAD", "OPTIONS") and request.headers.get(HEADER_CSRF) != NILAI_CSRF:
         raise HTTPException(status_code=403, detail="Permintaan ditolak: header keamanan tidak ada")
 
@@ -58,7 +61,10 @@ def get_current_customer(request: Request) -> Pelanggan:
         raise HTTPException(status_code=401, detail="Sesi pelanggan tidak valid atau sudah berakhir") from None
     with SessionLocal() as db:
         customer = db.query(Pelanggan).filter(Pelanggan.id == customer_id).first()
-        if customer is None:
+        if customer is None or not customer.aktif:
+            raise HTTPException(status_code=401, detail="Sesi pelanggan tidak valid atau sudah berakhir")
+        versi_token = payload.get("versi_sesi", 0)
+        if type(versi_token) is not int or versi_token != customer.versi_sesi:
             raise HTTPException(status_code=401, detail="Sesi pelanggan tidak valid atau sudah berakhir")
         db.expunge(customer)
         return customer

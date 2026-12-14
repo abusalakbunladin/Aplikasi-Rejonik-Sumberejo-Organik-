@@ -14,6 +14,8 @@ def _sekarang():
     """
     return waktu.sekarang_utc()
 
+# Peran akun panel admin (P16). Pemilik boleh semuanya; admin tidak boleh tindakan yang dibatasi untuk pemilik (Batalkan penjualan,
+# ekspor, Tutup bulan, Hapus data pembeli, laba, dan membaca log aktivitas). Penegakannya di server: deps.butuh_pemilik.
 PERAN_PEMILIK = "pemilik"
 PERAN_ADMIN = "admin"
 PERAN_SAH = (PERAN_ADMIN, PERAN_PEMILIK)
@@ -43,12 +45,36 @@ class Pelanggan(Base):
     nama = Column(String(60), nullable=False)
     no_telepon = Column(String(20), unique=True, nullable=False, index=True)
     hashed_password = Column(String(255), nullable=False)
+    aktif = Column(Boolean, nullable=False, default=True, server_default="1")
+    versi_sesi = Column(Integer, nullable=False, default=0, server_default="0")
     provinsi = Column(String(100), nullable=True)
     kota = Column(String(100), nullable=True)
     kecamatan = Column(String(100), nullable=True)
     kode_pos = Column(String(10), nullable=True)
     nama_jalan = Column(String(255), nullable=True)
     detail_lainnya = Column(String(255), nullable=True)
+
+
+class PermintaanResetKataSandi(Base):
+    """Permintaan reset sandi pembeli yang harus diverifikasi admin sebelum kode sekali pakai diterbitkan."""
+    __tablename__ = "permintaan_reset_kata_sandi"
+    id = Column(Integer, primary_key=True)
+    pelanggan_id = Column(Integer, ForeignKey("pelanggan.id", ondelete="CASCADE"), nullable=False, index=True)
+    status = Column(String(16), nullable=False, default="menunggu", server_default="menunggu")
+    diminta_pada = Column(DateTime, nullable=False, default=_sekarang)
+    ditinjau_pada = Column(DateTime, nullable=True)
+    ditinjau_oleh = Column(String(50), nullable=True)
+    kode_hash = Column(String(64), nullable=True)
+    kode_kedaluwarsa = Column(DateTime, nullable=True)
+    selesai_pada = Column(DateTime, nullable=True)
+
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('menunggu', 'disetujui', 'ditolak', 'selesai', 'kedaluwarsa')",
+            name="ck_permintaan_reset_status",
+        ),
+        Index("ix_permintaan_reset_status_diminta", "status", "diminta_pada"),
+    )
 
 class Kategori(Base):
     __tablename__ = "kategori"
@@ -152,6 +178,7 @@ class CaptchaTerpakai(Base):
 
 
 class PesanKontak(Base):
+    """Pesan dari formulir Kontak di situs publik."""
     __tablename__ = "pesan_kontak"
     id = Column(Integer, primary_key=True, index=True)
     nama = Column(String(100), nullable=False)
@@ -189,6 +216,9 @@ class ProdukVarian(Base):
     berat = Column(Double, nullable=False)
     harga = Column(Integer, nullable=False)
     stok = Column(Integer, default=0)
+    # Batas stok menipis (pcs) khusus varian ini, diatur admin di Laporan > Stok (P10). NULL = pakai batas bawaan
+    # (baris `batas_stok_bawaan` di tabel pengaturan; lihat app/stok_laporan.py). Sengaja TIDAK ada di ProdukVarianResponse:
+    # daftar varian itu publik, dan kebijakan stok internal tidak boleh ikut terkirim ke pengunjung situs.
     batas_stok = Column(Integer, nullable=True)
 
     produk = relationship("Produk", back_populates="varian")
@@ -218,7 +248,7 @@ class PenerimaanBahanBaku(Base):
     @property
     def berat_sudah_digiling(self) -> float:
         return round(sum(g.berat_masuk_kg for g in self.penggilingan), 6)
-
+    
     @property
     def berat_sisa_kg(self) -> float:
         return round(self.berat_kg - self.berat_sudah_digiling, 6)
@@ -274,10 +304,13 @@ class Order(Base):
     total = Column(Integer, default=0)
 
     status_konfirmasi = Column(String(20), nullable=False, default="menunggu", server_default="menunggu")
+    # Tahap kedua: pembayaran baru dianggap penjualan setelah diverifikasi admin.
     status_pembayaran = Column(String(20), nullable=False, default="menunggu", server_default="menunggu")
 
     ongkir = Column(Integer, nullable=False, default=0, server_default="0")
     metode = Column(String(10), nullable=False, default="kirim", server_default="kirim")
+    # Waktu admin memverifikasi pembayaran (UTC naif). Kosong untuk pesanan yang belum/tidak pernah dibayar. Untuk
+    # pesanan lama yang diisi ulang oleh migrasi buku penjualan, nilainya = `tanggal` (waktu verifikasi aslinya tidak tercatat).
     dibayar_pada = Column(DateTime, nullable=True)
 
     items = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan", order_by="OrderItem.id")
@@ -325,21 +358,21 @@ class Penjualan(Base):
     """
     __tablename__ = "penjualan"
     id = Column(Integer, primary_key=True)
-    jenis = Column(String(12), nullable=False)
+    jenis = Column(String(12), nullable=False)  # "penjualan" | "pembatalan"
     nomor_order = Column(Integer, nullable=False)
-    waktu = Column(DateTime, nullable=False)
-    tanggal_wib = Column(Date, nullable=False)
+    waktu = Column(DateTime, nullable=False)  # UTC naif
+    tanggal_wib = Column(Date, nullable=False)  # tanggal WIB dari `waktu`, diisi saat tulis (kolom ini yang dikelompokkan)
     metode = Column(String(10), nullable=False)
     subtotal = Column(Integer, nullable=False)
     ongkir = Column(Integer, nullable=False, default=0, server_default="0")
-    alasan = Column(String(255), nullable=True)
+    alasan = Column(String(255), nullable=True)  # wajib untuk pembatalan (dijaga di endpoint)
     catatan = Column(String(255), nullable=True)
     dibuat_oleh = Column(String(50), nullable=True)
     provinsi = Column(String(100), nullable=True)
     kota = Column(String(100), nullable=True)
-    dipesan_pada = Column(DateTime, nullable=True)
-    alasan_kode = Column(String(30), nullable=True)
-    stok_dikembalikan = Column(Boolean, nullable=True)
+    dipesan_pada = Column(DateTime, nullable=True)  # salinan orders.tanggal, UTC naif
+    alasan_kode = Column(String(30), nullable=True)  # barang_rusak | salah_kirim | pembeli_membatalkan | pembayaran_bermasalah | lainnya
+    stok_dikembalikan = Column(Boolean, nullable=True)  # hanya bermakna pada pembatalan; NULL pada penjualan dan pembatalan lama tanpa catatan
 
     items = relationship("PenjualanItem", back_populates="penjualan", order_by="PenjualanItem.id")
 
@@ -378,14 +411,14 @@ class MutasiStok(Base):
     """
     __tablename__ = "mutasi_stok"
     id = Column(Integer, primary_key=True)
-    waktu = Column(DateTime, nullable=False)
+    waktu = Column(DateTime, nullable=False)  # UTC naif
     tanggal_wib = Column(Date, nullable=False)
-    produk_varian_id = Column(Integer, nullable=False)
+    produk_varian_id = Column(Integer, nullable=False)  # bukan foreign key
     jenis = Column(String(40), nullable=False)
-    jumlah = Column(Integer, nullable=False)
+    jumlah = Column(Integer, nullable=False)  # perubahan saldo; angka negatif tetap angka
     stok_sesudah = Column(Integer, nullable=False)
     rujukan_jenis = Column(String(40), nullable=True)
-    rujukan_id = Column(Integer, nullable=True)
+    rujukan_id = Column(Integer, nullable=True)  # bukan foreign key
     oleh = Column(String(50), nullable=False)
 
     __table_args__ = (
@@ -401,11 +434,11 @@ class RekapBulanan(Base):
     Tidak memiliki foreign key ke buku karena buku dan rekap sama-sama merupakan catatan permanen.
     """
     __tablename__ = "rekap_bulanan"
-    bulan = Column(String(7), primary_key=True)
+    bulan = Column(String(7), primary_key=True)  # YYYY-MM
     penjualan = Column(Integer, nullable=False)
-    pembatalan = Column(Integer, nullable=False)
+    pembatalan = Column(Integer, nullable=False)  # bertanda negatif, sama dengan buku
     bersih = Column(Integer, nullable=False)
-    ongkir = Column(Integer, nullable=False)
+    ongkir = Column(Integer, nullable=False)  # bertanda sesuai baris buku
     total_diterima = Column(Integer, nullable=False)
     pesanan_terjual = Column(Integer, nullable=False)
     pesanan_dibatalkan = Column(Integer, nullable=False)
@@ -414,7 +447,7 @@ class RekapBulanan(Base):
     id_buku_terakhir = Column(Integer, nullable=True)
     checksum = Column(String(64), nullable=False)
     ditutup_oleh = Column(String(50), nullable=False)
-    ditutup_pada = Column(DateTime, nullable=False)
+    ditutup_pada = Column(DateTime, nullable=False)  # UTC naif
 
 
 def _rekap_bulanan_hanya_bertambah(mapper, connection, target):
@@ -434,10 +467,10 @@ class HasilPemeriksaan(Base):
     """
     __tablename__ = "hasil_pemeriksaan"
     id = Column(Integer, primary_key=True)
-    waktu = Column(DateTime, nullable=False)
+    waktu = Column(DateTime, nullable=False)  # UTC naif
     tanggal_wib = Column(Date, nullable=False)
     nama_cek = Column(String(60), nullable=False)
-    status = Column(String(16), nullable=False)
+    status = Column(String(16), nullable=False)  # lulus | temuan | dilewati
     detail = Column(Text, nullable=False)
 
     __table_args__ = (
@@ -465,13 +498,13 @@ class SnapshotStok(Base):
     """
     __tablename__ = "snapshot_stok"
     id = Column(Integer, primary_key=True)
-    tanggal_wib = Column(Date, nullable=False)
-    produk_varian_id = Column(Integer, nullable=False)
-    nama_produk = Column(String(150), nullable=False)
+    tanggal_wib = Column(Date, nullable=False)  # hari yang ditutup (stok AKHIR hari ini)
+    produk_varian_id = Column(Integer, nullable=False)  # bukan foreign key
+    nama_produk = Column(String(150), nullable=False)  # salinan produk.nama saat diambil
     berat_kg = Column(Double, nullable=False)
     harga = Column(Integer, nullable=False)
     stok = Column(Integer, nullable=False)
-    diambil_pada = Column(DateTime, nullable=False)
+    diambil_pada = Column(DateTime, nullable=False)  # UTC naif, waktu pengambilan sebenarnya
     susulan = Column(Boolean, nullable=False, default=False, server_default="0")
 
     __table_args__ = (UniqueConstraint("tanggal_wib", "produk_varian_id", name="uq_snapshot_stok_tanggal_varian"),)
@@ -501,9 +534,9 @@ class RiwayatHarga(Base):
     __tablename__ = "riwayat_harga"
     id = Column(Integer, primary_key=True)
     produk_varian_id = Column(Integer, nullable=False)
-    harga_lama = Column(Integer, nullable=True)
+    harga_lama = Column(Integer, nullable=True)  # NULL = varian baru dibuat
     harga_baru = Column(Integer, nullable=False)
-    waktu = Column(DateTime, nullable=False)
+    waktu = Column(DateTime, nullable=False)  # UTC naif
     oleh = Column(String(50), nullable=False)
 
     __table_args__ = (Index("ix_riwayat_harga_varian_waktu", "produk_varian_id", "waktu"),)
@@ -525,9 +558,9 @@ class RiwayatStatusOrder(Base):
     __tablename__ = "riwayat_status_order"
     id = Column(Integer, primary_key=True)
     nomor_order = Column(Integer, nullable=False)
-    dari_tahap = Column(String(30), nullable=True)
+    dari_tahap = Column(String(30), nullable=True)  # NULL = pesanan baru dibuat
     ke_tahap = Column(String(30), nullable=False)
-    waktu = Column(DateTime, nullable=False)
+    waktu = Column(DateTime, nullable=False)  # UTC naif
     oleh = Column(String(50), nullable=False)
 
     __table_args__ = (Index("ix_riwayat_status_order_nomor_order_waktu", "nomor_order", "waktu"),)
@@ -601,7 +634,9 @@ class PenghapusanData(Base):
     waktu = Column(DateTime, nullable=False, default=_sekarang)
     oleh = Column(String(50), nullable=False)
     alasan = Column(String(40), nullable=False)
+    # JSON array ID pesanan, disimpan sebagai TEXT agar kompatibel dengan MySQL dan proses pemulihan lintas versi.
     nomor_order_yang_terdampak = Column(Text, nullable=False)
+    # ID pesan kontak disimpan tanpa isi/nama/telepon agar anonimisasi bisa diterapkan ulang setelah pemulihan cadangan.
     pesan_kontak_yang_terdampak = Column(Text, nullable=False, default="[]", server_default="[]")
 
     __table_args__ = (Index("ix_penghapusan_data_waktu", "waktu"),)
