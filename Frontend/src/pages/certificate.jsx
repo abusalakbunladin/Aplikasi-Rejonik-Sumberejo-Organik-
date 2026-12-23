@@ -364,7 +364,7 @@ function Why() {
               </div>
             </div>
 
-            <div className="flex flex-col items-stretch justify-center gap-7 lg:flex-row">
+            <div className="flex flex-col items-center justify-center gap-7 lg:flex-row">
               <div className="relative h-fit w-full max-w-xs">
                 <div className="min-h-60 w-full rounded-sm border-2 border-accentThrd bg-tertiary p-5 select-none">
                   <div className="flex flex-col items-center justify-center gap-7">
