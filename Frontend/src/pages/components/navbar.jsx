@@ -283,19 +283,19 @@ export default function Navbar() {
         {isOpen && (
           <motion.div
             initial={{
-              y: -300,
+              y: -12,
             }}
             animate={{
-              y: 10,
+              y: 0,
             }}
             exit={{
-              y: -300,
+              y: -12,
             }}
             transition={{
               duration: 0.2,
               ease: "easeOut",
             }}
-            className="fixed top-1/16 z-10 flex w-full flex-col gap-2 border-b-2 border-side bg-white p-4 pt-9 font-medium shadow-lg select-none lg:hidden"
+            className="fixed top-22 z-10 flex max-h-[calc(100dvh-5.5rem)] w-full flex-col gap-2 overflow-y-auto border-b-2 border-side bg-white p-4 font-medium shadow-lg select-none lg:hidden"
           >
             <Link className="w-fit" to="/" onClick={handleNavClick}>
               <motion.span
