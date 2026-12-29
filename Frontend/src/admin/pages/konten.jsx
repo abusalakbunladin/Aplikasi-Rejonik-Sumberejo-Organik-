@@ -266,7 +266,7 @@ function BagianKartu({ bagian, daftar, baru, media, terbuka, setTerbuka, aksi })
           <div className="rounded-lg border border-primary/15 bg-white p-4 text-sm text-quaternary">
             <p className="font-semibold text-primary">Statistik otomatis dari backend</p>
             <ul className="mt-2 space-y-1">
-              <li>Karung Terjual: buku penjualan.</li>
+              <li>Terjual: buku penjualan.</li>
               <li>Stok Beras: jumlah stok semua varian.</li>
               <li>Petani Mitra: jumlah pemasok terdaftar.</li>
             </ul>

@@ -41,7 +41,7 @@ export default function Hero() {
   };
 
   const itemStatistik = [
-    { label: "Karung Terjual", value: statistik?.karung_terjual },
+    { label: "Terjual", value: statistik?.karung_terjual },
     { label: "Stok Beras", value: statistik?.stok_beras },
     { label: "Petani Mitra", value: statistik?.petani_mitra },
   ];

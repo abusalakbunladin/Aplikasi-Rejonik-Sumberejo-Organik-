@@ -218,7 +218,7 @@ function Hero() {
                           1.300.000
                         </p>
                         <p className="text-xs font-semibold text-white sm:text-sm xl:hidden">
-                          Karung Terjual
+                          Terjual
                         </p>
                       </div>
 
@@ -248,7 +248,7 @@ function Hero() {
 
                   <div className="acv-t-content hidden rounded-sm xl:absolute xl:bottom-0 xl:block xl:-translate-x-10 xl:translate-y-7 xl:bg-side xl:p-1 xl:px-2">
                     <p className="text-xs font-semibold text-white sm:text-sm xl:text-lg">
-                      Karung Terjual
+                      Terjual
                     </p>
                   </div>
 

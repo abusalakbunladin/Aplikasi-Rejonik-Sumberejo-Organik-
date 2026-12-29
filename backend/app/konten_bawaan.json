@@ -90,7 +90,7 @@
    "halaman": "home",
    "nama": "pencapaian",
    "label": "Angka pencapaian",
-   "petunjuk": "Tiga angka di kotak pencapaian (mis. jumlah karung terjual).",
+   "petunjuk": "Tiga angka di kotak pencapaian (mis. jumlah Terjual).",
    "daftar": false,
    "kolom": [
     {
@@ -107,7 +107,7 @@
    "item": [
     {
      "judul": "1.300.000",
-     "subjudul": "Karung Terjual"
+     "subjudul": "Terjual"
     },
     {
      "judul": "90%",
